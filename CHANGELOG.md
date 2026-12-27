@@ -1,5 +1,10 @@
 # Thay đổi
 
+## 2.2.3 (27/12/2026)
+
+- Báo khi độ rộng ô không khớp lưới cột, lỗi làm PDF vẽ các cột rộng bằng nhau.
+- `long-documents.md`: cách đặt độ rộng cột và cỡ chữ cho số trang.
+
 ## 2.2.2 (27/12/2026)
 
 - Báo mục CAO khi mã tài liệu nội bộ (S01, S02) còn trong bài giao đi. Phiên thử trước để lọt 105 chỗ.

@@ -363,6 +363,11 @@ class BaoCao(CoTam):
         r = change_report.bao_cao(a, None, ws)[1]
         self.assertEqual((self.muc(r, "Mã tài liệu nội bộ"), self.muc(r, "con số không thấy")), (["CAO"], []))
 
+    def test_bang_lech_luoi(self):
+        b = lambda *w: ('<w:tbl><w:tblGrid><w:gridCol w:w="2000"/><w:gridCol w:w="2000"/></w:tblGrid><w:tr>'
+                        + "".join(f'<w:tc><w:tcPr><w:tcW w:type="dxa" w:w="{x}"/></w:tcPr></w:tc>' for x in w) + "</w:tr></w:tbl>")
+        self.assertEqual([change_report.bang_lech_luoi(x) for x in (b(1000, 3000), b(2000, 2000), b(4000), "")], [1, 0, 0, 0])
+
     def test_nhac_nguoi_doc(self):
         a = self.t / "a.md"
         a.write_text("# Bài\n\n" + "Chạy `change_report.py --strict` rồi mở w:pPr trong ket_qua.json để xem.\n\n" * 8 + "| Cột một | Cột hai |\n|---|---|\n" + "| nội dung dài nằm trong bảng | thêm chữ nữa |\n" * 90, encoding="utf-8")

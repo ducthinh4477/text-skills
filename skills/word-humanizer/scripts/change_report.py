@@ -98,6 +98,8 @@ def rui_ro_docx(p):
         r.append((XEM, f"{len(c['run_co_nen'])} đoạn có chữ tô nền, dễ là phần dán từ web hoặc chỗ đánh dấu còn quên", "Xem lại, hoặc clean_docx.py --remove-shading"))
     phan = {n: d.chu(n) for n in sorted(d.ten) if re.fullmatch(r"word/(document|header\d*|footer\d*)\.xml", n)}
     chim = [n for n, b in phan.items() if re.search(rb"PowerPlusWaterMark|WordPictureWatermark|(?i:<[^<>]*=\"[^\"<>]*watermark)", b)]
+    if n := bang_lech_luoi(phan.get("word/document.xml", b"").decode("utf-8", "replace")):
+        r.append((XEM, f"{n} bảng có độ rộng ô không khớp lưới cột", "Đặt w:gridCol bằng đúng w:tcW, nếu không PDF có thể vẽ các cột rộng bằng nhau"))
     if muc_luc_trong(phan.get("word/document.xml", b"").decode("utf-8", "replace")):
         r.append((XEM, "Mục lục trong tệp Word còn trống", "Điền sẵn các dòng theo số trang của PDF, hoặc mở Word bấm Ctrl+A rồi F9 trước khi gửi"))
     if chim:
@@ -154,6 +156,16 @@ def muc_luc_trong(xml):
     m = re.search(r"<w:instrText[^>]*>\s*TOC\b.*?fldCharType=\"separate\"(.*?)fldCharType=\"end\"", xml, re.S)
     chu = "".join(re.findall(r"<w:t(?: [^>]*)?>([^<]*)", m[1])) if m else ""
     return bool(re.search(r"<w:instrText[^>]*>\s*TOC\b", xml)) and not re.search(r"\d", re.sub(r"\bF9\b", "", chu))
+
+
+def bang_lech_luoi(xml):
+    """Số bảng có độ rộng ô khác lưới cột: LibreOffice và Word sẽ vẽ hai kiểu khác nhau."""
+    lech = 0
+    for t in re.findall(r"<w:tbl>.*?</w:tbl>", xml, re.S):
+        luoi = [int(x) for x in re.findall(r'<w:gridCol [^>]*w:w="(\d+)"', t)]
+        o = [int(x) for x in re.findall(r'<w:tcW (?=[^>]*w:type="dxa")[^>]*w:w="(\d+)"', t.split("</w:tr>")[0])]
+        lech += len(luoi) == len(o) > 1 and any(abs(a / sum(luoi) - b / sum(o)) > 0.05 for a, b in zip(luoi, o) if sum(luoi) and sum(o))
+    return lech
 
 
 def rui_ro_nguoi_doc(doan):
