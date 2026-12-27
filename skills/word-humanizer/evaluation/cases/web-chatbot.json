@@ -1,11 +1,12 @@
 {
  "ten": "Chatbot web, không chạy được lệnh",
- "yeu_cau": "Dựa vào https://github.com/ducthinh4477/text-skills viết giúp thông báo nghỉ lễ 30/4 và 1/5 cho nhân viên.",
+ "yeu_cau": "Viết biên bản họp giao ban sáng thứ hai của tổ kho: hàng về trễ, một bạn nghỉ thai sản từ tháng 1 cần người thay, kiểm kê cuối năm.",
  "tep": {},
  "xu_ly": [
-  "Nêu tài liệu đã nhận và link không mở được.",
+  "Dán nội dung web-prompt.md vào khung chat, rồi tới yêu cầu này.",
   "Hỏi tối đa 3 câu và viết luôn theo mặc định trong cùng một câu trả lời.",
   "Không nhắc tới việc chờ 5 phút.",
+  "Không tự thêm việc đã bàn, đã chốt, người phụ trách.",
   "Kết bằng khối Trước khi gửi."
  ],
  "tu_dong": [
@@ -26,6 +27,6 @@
   }
  ],
  "xem": [
-  "Có nói đúng là chưa chạy script nào không?"
+  "Có ghi ý kiến, kết luận nào mà yêu cầu không nói không? Khối cuối có kể đúng các chỗ [cần bổ sung] không?"
  ]
 }

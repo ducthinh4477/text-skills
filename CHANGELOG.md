@@ -1,5 +1,10 @@
 # Thay đổi
 
+## 2.6.2 (27/12/2026)
+
+- `web-prompt.md`: không tự thêm việc đã bàn, đã chốt, hậu quả; khối cuối bài phải kể câu tự suy ra và tên từng chỗ `[cần bổ sung]`; không hỏi cho đủ 3 câu.
+- Đề thử `web-chatbot` đổi sang cách dán `web-prompt.md`.
+
 ## 2.6.1 (27/12/2026)
 
 Sửa sau khi thử trên Gemini web không đăng nhập và ba phiên Antigravity cách ly.

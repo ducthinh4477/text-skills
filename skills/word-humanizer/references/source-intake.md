@@ -37,7 +37,7 @@ Khối "Trước khi gửi" của chatbot web, thiếu dòng nào cũng coi như
 ```text
 **Trước khi gửi**
 - Mình tự chọn: <từng mặc định đã dùng: người đọc, giọng, độ dài...>
-- Cần bạn kiểm tra: <số tự tính, link không mở được, chỗ [cần bổ sung]>
+- Cần bạn kiểm tra: <câu mình tự suy ra, số tự tính, link không mở được, chỗ [cần bổ sung]>
 - ⚠️ AI viết bài này, có thể sai số liệu và trích dẫn. Người gửi chịu trách nhiệm về nội dung. Nơi nhận có quy định về dùng AI thì khai báo.
 ```
 
