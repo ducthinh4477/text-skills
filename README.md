@@ -11,6 +11,8 @@ Bốn skill cho Claude Code và các trợ lý đọc được định dạng `S
 | [citation-verifier](skills/citation-verifier/SKILL.md) | Đối chiếu tài liệu tham khảo với CrossRef, DataCite, doi.org, arXiv |
 | [rubric-evaluator](skills/rubric-evaluator/SKILL.md) | Chấm thử theo rubric, mỗi điểm phải có trích dẫn; gộp thành bảng CSV |
 
+> **Đọc [cảnh báo và giới hạn trách nhiệm](DISCLAIMER.md) trước khi dùng.** AI có thể viết sai số liệu, trích dẫn, hoặc để lại dấu vết trong tệp. Sao lưu tệp gốc, và tự kiểm tra trước khi gửi.
+
 ## Cài đặt
 
 ```bash
@@ -37,6 +39,19 @@ Nói với trợ lý:
 
 Trợ lý sẽ hỏi vài câu: ai đọc, họ đọc thế nào, hay hỏi vặn chỗ nào. Không muốn trả lời thì nói "mặc định", nó sẽ viết luôn và ghi rõ đã tự chọn gì. Bộ câu hỏi ở [grill-user.md](skills/word-humanizer/references/grill-user.md).
 
+### Gửi tài liệu tham khảo rồi đi ngủ
+
+Bạn gửi tệp, thư mục hoặc link và nói "tham khảo mấy cái này để viết". Trợ lý sẽ:
+
+1. Cất bản sao vào `writing-workspace/<tên-việc>/`, tệp gốc không bị đụng tới.
+2. Hỏi ngay trong tin nhắn đầu, kèm danh sách link không mở được. **Nán lại vài phút để trả lời,** hoặc nói "mặc định" rồi đi.
+3. Chờ tối đa 5 phút, trong lúc đó vẫn đọc tài liệu. Hết giờ thì viết theo mặc định; thiếu số liệu thì để `[cần bổ sung]` chứ không bịa.
+4. Giao bài kèm `change-report.md`: đã đổi gì, tự chọn gì, còn rủi ro nào.
+
+Chatbot web không hẹn giờ được, nên nó gửi câu hỏi và bản viết theo mặc định trong cùng một câu trả lời. Cách làm cho Claude Code, OpenCode, Antigravity: [source-intake.md](skills/word-humanizer/references/source-intake.md).
+
+Trợ lý chỉ chạy được qua đêm nếu không bị hộp xin quyền chặn lại. Hãy ngồi lại tới khi nó chạy xong các lệnh đầu tiên.
+
 Hoặc chạy thẳng script:
 
 ```bash
@@ -46,11 +61,12 @@ python3 word-humanizer/scripts/inspect_docx.py essay.docx --profile office/gener
 python3 word-humanizer/scripts/clean_docx.py essay.docx -o clean.docx --dash-bullets
 python3 word-humanizer/scripts/format_docx.py clean.docx -o out.docx --profile office/general --scope headings,captions
 python3 word-humanizer/scripts/render_pages.py out.docx -o pages/
+python3 word-humanizer/scripts/change_report.py out.docx --original essay.docx -o change-report.md
 python3 document-parser/scripts/parse_essay.py essay.docx -o output/
 python3 citation-verifier/scripts/verify_citations.py output/essay_references.json
 ```
 
-Mọi script chạy trên máy bạn và không sửa tệp gốc. Chỉ `verify_citations.py` gửi dữ liệu ra ngoài: nội dung các trích dẫn được gửi tới những dịch vụ tra cứu nêu trên. `render_pages.py --pull` tải ảnh Docker về, không gửi tài liệu đi.
+Mọi script chạy trên máy bạn và không sửa tệp gốc. Chỉ `verify_citations.py` gửi dữ liệu ra ngoài: nội dung các trích dẫn được gửi tới những dịch vụ tra cứu nêu trên. `workspace.py add` tải link bạn đưa, chỉ nhận địa chỉ công khai. `render_pages.py --pull` tải ảnh Docker về, không gửi tài liệu đi.
 
 ## Skill này không làm gì
 

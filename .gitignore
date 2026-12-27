@@ -6,6 +6,8 @@ measurement-data/
 *.docx
 *.pptx
 *.xlsx
+writing-workspace/
+change-report.md
 /pages/
 page-*.png
 contact-sheet-*.png

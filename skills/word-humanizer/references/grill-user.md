@@ -2,11 +2,13 @@
 
 Viết đúng người đọc quan trọng hơn viết hay. Một báo cáo cho sếp đọc trên điện thoại và một báo cáo cho giảng viên chấm từng con số cần hai cách viết khác nhau, dù cùng nội dung.
 
+Người dùng gửi kèm tệp hoặc link tham khảo thì làm theo [source-intake.md](source-intake.md) trước: hỏi ngay, có hạn chờ. Phần dưới dùng cho nội dung câu hỏi.
+
 ## Cách hỏi
 
 1. **Đọc trước, hỏi sau.** Mở tệp, đọc tin nhắn. Điều gì đã thấy được thì không hỏi lại, chỉ nói mình hiểu như vậy.
 2. **Hỏi một lượt, tối đa 6 câu,** chọn những câu mà câu trả lời làm đổi cách viết. Mỗi câu kèm vài lựa chọn và mặc định, để người dùng trả lời bằng một chữ.
-3. **Hỏi vặn thêm một lượt** nếu câu trả lời còn chung chung. "Cho sếp đọc" thì hỏi: sếp đọc xong phải quyết định gì, và lần trước sếp hỏi vặn chỗ nào.
+3. **Hỏi vặn thêm một lượt** nếu người dùng đang trả lời mà câu trả lời còn chung chung. Họ đã im lặng thì không hỏi thêm. "Cho sếp đọc" thì hỏi: sếp đọc xong phải quyết định gì, và lần trước sếp hỏi vặn chỗ nào.
 4. **Người dùng từ chối, nói "cứ viết đi" hoặc không trả lời được thì dừng hỏi,** dùng mặc định ở dưới và ghi rõ đã dùng gì. Không hỏi lần thứ ba.
 5. Phiên chạy tự động, không có người trả lời, thì dùng mặc định ngay.
 6. Việc nhỏ như sửa một câu, xóa ký tự ẩn thì làm luôn, không hỏi.

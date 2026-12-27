@@ -1,5 +1,13 @@
 # Thay đổi
 
+## 2.1.0 (27/12/2026)
+
+- Cổng vào cho tài liệu tham khảo: `workspace.py` cất tệp và link vào không gian riêng, hỏi ngay ở tin nhắn đầu, chờ có hạn, và chỉ cho viết khi đủ dữ liệu hoặc đã ghi mặc định (`references/source-intake.md`).
+- Hướng dẫn riêng cho Claude Code, OpenCode, Antigravity, phiên chạy tự động và chatbot web.
+- `change_report.py`: báo cáo tệp bị đổi, đoạn bị đổi, số không rõ nguồn, chép nguyên văn, trích dẫn chưa kiểm, mã AI còn sót, chú thích, hình chìm, thông tin nguồn gốc ảnh. Bắt buộc giao kèm mỗi lần tạo hoặc sửa tệp.
+- Chatbot web: mỗi câu trả lời kết bằng khối "Trước khi gửi", gồm mặc định đã dùng, chỗ cần kiểm tra và câu nhắc trách nhiệm.
+- `DISCLAIMER.md`: cảnh báo rủi ro và giới hạn trách nhiệm.
+
 ## 2.0.0 (27/12/2026)
 
 Mở rộng từ tiểu luận sang văn bản văn phòng nói chung.

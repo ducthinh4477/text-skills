@@ -23,6 +23,8 @@ import generate_docs  # noqa: E402
 import inspect_docx  # noqa: E402
 import check_text as sv  # noqa: E402
 import summarize_scores as td  # noqa: E402
+import change_report  # noqa: E402
+import workspace as kg  # noqa: E402
 import format_docx  # noqa: E402
 import render_pages  # noqa: E402
 import verify_citations as vc  # noqa: E402
@@ -233,6 +235,142 @@ class DinhDang(CoTam):
         self.assertEqual([f.name for f in self.t.iterdir()], ["a.docx"])
         for k in (("-o", str(a)), (), ("--dry-run", "--scope", "abc")):
             self.assertNotEqual(chay(*k).returncode, 0)
+
+
+class KhongGian(CoTam):
+    def setUp(self):
+        super().setUp()
+        self.ws, self.viec = self.t / "ws", self.t / "viec"
+        self.viec.mkdir()
+
+    def test_cat_tai_lieu_va_giu_tep_goc(self):
+        a = tao(self.viec / "mau.docx", p("Doanh thu quý 3 là 125 tỷ"))
+        (self.viec / ".env").write_text("K=1")
+        (self.viec / "khoa.pem").write_text("x")
+        truoc = a.read_bytes()
+        kg.tao(self.ws, self.viec)
+        kg.them(self.ws, [str(self.viec)])
+        kg.them(self.ws, [str(a), str(self.t / "khong-co.pdf")])  # trùng nội dung thì không thêm lần hai
+        s = kg.doc(self.ws)["sources"]
+        self.assertEqual([Path(x["origin"]).name for x in s], ["khoa.pem", "mau.docx", "khong-co.pdf"])
+        self.assertEqual(len(kg.hong(kg.doc(self.ws))), 2)
+        self.assertIn("125", (self.ws / s[1]["text"]).read_text(encoding="utf-8"))
+        self.assertEqual(a.read_bytes(), truoc)
+        self.assertEqual([f.name for f in (self.ws / "sources").iterdir()], ["S02-mau.docx"])
+        self.assertEqual((self.ws / ".gitignore").read_text(), "*\n")
+        with self.assertRaises(kg.LoiKG):
+            kg.tao(self.ws)
+
+    def test_cong_du_du_lieu(self):
+        kg.tao(self.ws)
+        self.assertFalse(kg.cong(kg.doc(self.ws))[0])
+        self.assertNotIn("sources", kg.con_thieu(kg.doc(self.ws)))  # không gửi tài liệu thì không hỏi về tài liệu
+        kg.tra_loi(self.ws, ["reader=Trưởng phòng"])
+        self.assertNotIn("reader", kg.mac_dinh(self.ws))
+        b = kg.doc(self.ws)
+        self.assertEqual((b["answers"]["reader"]["from"], b["answers"]["type"]["from"]), ("user", "default"))
+        self.assertEqual(kg.cong(b)[:2], (True, "viết khung"))
+        (self.viec / "so.txt").write_text("Doanh thu 125 tỷ", encoding="utf-8")
+        kg.them(self.ws, [str(self.viec / "so.txt")], "facts")
+        self.assertEqual(kg.cong(kg.doc(self.ws))[1], "viết theo mặc định")
+        kg.tra_loi(self.ws, [f"{k}=x" for k in kg.HOI])
+        self.assertEqual(kg.cong(kg.doc(self.ws)), (True, "viết đủ", []))
+        with self.assertRaises(kg.LoiKG):
+            kg.tra_loi(self.ws, ["la=1"])
+
+    def test_cho_co_han(self):
+        kg.tao(self.ws)
+        self.assertFalse(kg.cho(self.ws, 0.001, 0.01))
+        kg.mac_dinh(self.ws)
+        self.assertTrue(kg.cho(self.ws, 1))
+
+    def test_cau_rang_buoc_dung_dau(self):
+        b = kg.tao(self.ws)
+        self.assertIn("trong 5 phút tới không", kg.cau_hoi(b, "5").split("\n")[0])
+        self.assertIn("làm luôn", kg.cau_hoi(b, 0).split("\n")[0])
+
+    def test_link(self):
+        kg.tao(self.ws)
+        noi_bo = [(2, 1, 6, "", ("10.0.0.5", 443))]
+        with mock.patch.object(kg.socket, "getaddrinfo", return_value=noi_bo):
+            s = kg.them(self.ws, ["https://noi-bo.example/a", "HTTP://169.254.169.254/x"])
+        self.assertTrue(all("địa chỉ nội bộ" in x["note"] for x in s))
+        with self.assertRaises(kg.LoiKG):
+            kg.cong_khai("file:///etc/passwd")
+        self.assertEqual(kg.link_tai("https://docs.google.com/document/d/AbC_1/edit?usp=sharing"), "https://docs.google.com/document/d/AbC_1/export?format=docx")
+        with mock.patch.object(kg, "tai", return_value=(("<p>" + "chữ " * 100 + "</p><script>xau()</script>").encode(), ".html")):
+            s = kg.them(self.ws, ["https://vi-du.org/bai"])
+        self.assertEqual(s[0]["note"], "đã lưu, 100 chữ")
+        with mock.patch.object(kg, "tai", return_value=(b"<p>Sign in</p>", ".html")):
+            self.assertIn("KHÔNG đọc được", kg.them(self.ws, ["https://vi-du.org/khoa"])[0]["note"])
+
+
+class BaoCao(CoTam):
+    def muc(self, r, chu):
+        return [x[0] for x in r if chu in x[1]]
+
+    def test_bat_rui_ro(self):
+        viec, ws = self.t / "viec", self.t / "ws"
+        viec.mkdir()
+        cau = "Doanh thu quý ba tăng nhờ mở thêm bốn cửa hàng mới ở khu vực miền Trung trong tháng bảy"
+        (viec / "nguon.txt").write_text(cau, encoding="utf-8")
+        (viec / "xoa.txt").write_text("x")
+        goc = tao(viec / "goc.docx", p("Doanh thu là 125 tỷ."))
+        kg.tao(ws, viec)
+        kg.them(ws, [str(viec / "nguon.txt")])
+        kg.mac_dinh(ws)
+        (viec / "xoa.txt").unlink()
+        kq = tao(self.t / "kq.docx", p("Doanh thu là 125 tỷ, chi phí 9876 triệu."), p(cau + "."), p("Theo báo cáo oaicite:3 [1]"), p("[cần bổ sung: lợi nhuận]"))
+        md, r = change_report.bao_cao(kq, goc, ws)
+        for x in ("9876", "trùng nguyên văn", "mã của trợ lý AI", "chỗ trống", "chưa kiểm tra có thật", "xóa hoặc đổi tên 1"):
+            self.assertEqual(self.muc(r, x), ["CAO"], x)
+        self.assertEqual(self.muc(r, "tự chọn"), ["CẦN XEM"])
+        self.assertIn("không chịu trách nhiệm", md)
+        self.assertIn("xoa.txt", md)
+        self.assertNotIn("Ten Rieng", md)
+
+    def test_sach_va_trong_ngoac_kep(self):
+        ws = self.t / "ws"
+        cau = "Doanh thu quý ba tăng nhờ mở thêm bốn cửa hàng mới ở khu vực miền Trung"
+        (self.t / "n.txt").write_text(cau, encoding="utf-8")
+        kg.tao(ws)
+        kg.them(ws, [str(self.t / "n.txt")])
+        kg.tra_loi(ws, [f"{k}=x" for k in kg.HOI])
+        a = tao(self.t / "a.docx", p(f"Báo cáo viết: “{cau}”."))
+        self.assertEqual([x for x in change_report.bao_cao(a, None, ws)[1] if x[0] == "CAO"], [])
+
+    def test_so_lieu_csv_va_so_tu_tinh(self):
+        ws = self.t / "ws"
+        (self.t / "n.csv").write_text("Tên,Tiền,Đơn\nA,412,1860\nB,358,2015\n", encoding="utf-8")
+        kg.tao(ws)
+        kg.them(ws, [str(self.t / "n.csv")])
+        a = self.t / "a.md"
+        a.write_text("# 2.1. Tháng 11\n\nNgày 30/11/2026 (S01), A đạt 412 triệu với 1.860 đơn, cả hai được 770 triệu, dự kiến 1.057 triệu. Nguồn: so-lieu-t11.csv\n", encoding="utf-8")
+        r = [x[1] for x in change_report.bao_cao(a, None, ws)[1] if "con số" in x[1]]
+        self.assertEqual(r, ["1 con số không thấy trong bản gốc hay tài liệu đã đọc: 1.057"])
+        self.assertEqual(self.muc(change_report.bao_cao(a, None, ws)[1], "tổng một cột trong tài liệu: 770"), ["GHI NHẬN"])
+        # số lẻ không được coi là số có dấu hàng nghìn
+        self.assertEqual([change_report.gon(x) for x in ("1.860", "0.125", "12,5", "1.23", "1,234,567")], ["1860", "0.125", "12,5", "1.23", "1234567"])
+
+    def test_tin_nhan_co_du_muc_cao(self):
+        r = [("CAO", "Lỗi một", "Sửa"), ("CAO", "Lỗi hai", "Sửa"), ("CẦN XEM", "Ba", "Xem")]
+        t = change_report.tin_nhan(r, None, "b.md")
+        for x in ("còn 2 việc", "Lỗi một", "Lỗi hai", "chịu trách nhiệm"):
+            self.assertIn(x, t)
+
+    def test_trich_dan_da_kiem(self):
+        a = tao(self.t / "a.docx", p("Theo nghiên cứu [1] thì đúng."))
+        f = self.t / "v.json"
+        for tt, muc in (("VERIFIED_VALID", "GHI NHẬN"), ("ID_NOT_FOUND", "CAO")):
+            kq = [dict(id=1, raw_citation="x", status=tt)]
+            f.write_text(json.dumps(vc.tong_ket(kq)), encoding="utf-8")
+            self.assertEqual([x[0] for x in change_report.bao_cao(a, None, None, f)[1] if "rích dẫn" in x[1]], [muc])
+
+    def test_dong_lenh(self):
+        a = tao(self.t / "a.docx", p("[cần bổ sung: số]"))
+        s = str(SK / "word-humanizer/scripts/change_report.py")
+        chay = lambda *k: subprocess.run([sys.executable, s, str(a), *k], capture_output=True).returncode
+        self.assertEqual((chay("-o", str(self.t / "b.md")), chay("--strict"), chay("-o", str(a))), (0, 1, 1))
 
 
 class XemTrang(CoTam):

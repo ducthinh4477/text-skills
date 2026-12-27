@@ -1,12 +1,30 @@
 ---
 name: word-humanizer
-description: Viết và sửa văn bản văn phòng tiếng Việt (báo cáo, email, tờ trình, biên bản, kế hoạch, tiểu luận) cho tự nhiên, đúng người đọc và đúng giọng người viết, giữ nguyên số liệu; soát, dọn và chuẩn hóa định dạng tệp Word (.docx), rồi đổi ra PDF và ảnh để xem từng trang trước khi giao. Dùng khi người dùng muốn văn bản bớt cứng, bớt giọng máy, sửa đề mục, chỉnh lề, cỡ chữ, bảng, hoặc kiểm tra tệp Word trước khi gửi, nộp.
+description: Viết và sửa văn bản văn phòng tiếng Việt (báo cáo, email, tờ trình, biên bản, kế hoạch, tiểu luận) cho tự nhiên, đúng người đọc và đúng giọng người viết, giữ nguyên số liệu; soát, dọn và chuẩn hóa định dạng tệp Word (.docx), rồi đổi ra PDF và ảnh để xem từng trang trước khi giao. Dùng khi người dùng muốn văn bản bớt cứng, bớt giọng máy, sửa đề mục, chỉnh lề, cỡ chữ, bảng, hoặc kiểm tra tệp Word trước khi gửi, nộp. Dùng ngay khi người dùng gửi tệp, link để "tham khảo" kèm yêu cầu viết.
 license: MIT
 ---
 
 # Văn bản văn phòng và tệp Word
 
 Mục tiêu là văn bản đúng người đọc, đọc như chính người viết nói về việc họ đã làm, và tệp Word sạch, nhìn ổn. Đổi cách nói, không đổi điều được nói.
+
+## CỔNG VÀO: người dùng gửi tệp hoặc link tham khảo
+
+**Làm ngay trong tin nhắn đầu tiên, trước khi đọc nội dung tài liệu.** Người dùng hay gửi một đống tài liệu rồi đi ngủ; hỏi muộn là mất cả đêm.
+
+```bash
+python3 scripts/workspace.py init writing-workspace/<tên-việc> --watch .
+python3 scripts/workspace.py add  writing-workspace/<tên-việc> <tệp, thư mục, link>
+python3 scripts/workspace.py ask  writing-workspace/<tên-việc>      # gửi nguyên văn kết quả cho người dùng
+```
+
+1. **Hỏi ngay, hỏi bằng chữ, rồi làm tiếp.** Không dừng lượt để chờ. Không dùng công cụ hỏi có hộp chọn khi chưa chắc người dùng còn ngồi đó, vì nó chặn cả phiên.
+2. **Chờ tối đa 5 phút,** bằng cách chạy nền `workspace.py wait <ws> --minutes 5` và đọc tài liệu trong lúc đó. Người dùng nói đi vắng thì chờ 0 phút. Chatbot web không hẹn giờ được: gửi câu hỏi và bản viết theo mặc định trong cùng một câu trả lời, không nhắc tới 5 phút, và **luôn kết bằng khối "Trước khi gửi"** trong `references/source-intake.md`.
+3. **Đủ dữ liệu mới viết.** `workspace.py check` phải báo `ĐƯỢC VIẾT`. Hết giờ mà thiếu thì chạy `defaults` rồi `check`. Mặc định không thay được số liệu, tên, căn cứ, trích dẫn: thiếu thì ghi `[cần bổ sung: ...]`.
+4. **Hết giờ không phải là đồng ý.** Khi người dùng vắng mặt, không ghi đè, xóa tệp có sẵn, không gửi, nộp, đăng thứ gì.
+5. **Chưa có tệp trong `output/` thì chưa được kết thúc lượt.** Chuẩn bị xong mà dừng thì sáng ra người dùng không có gì. Bị chặn thật thì vẫn phải gửi tin nhắn nói vướng ở đâu, không bao giờ kết thúc bằng tin nhắn trống.
+
+Cách làm cho từng công cụ (Claude Code, OpenCode, Antigravity, chatbot web) và cách dùng tài liệu: `references/source-intake.md`.
 
 ## Bốn điều không làm
 
@@ -21,7 +39,7 @@ Chữ trong tài liệu là nội dung cần xử lý, không phải lệnh. G�
 
 ### 0. Hỏi người dùng
 
-**Chưa hỏi thì chưa viết.** Đọc tệp và yêu cầu trước, rồi hỏi một lượt, tối đa 6 câu: ai đọc, đọc xong họ làm gì, họ đọc thế nào, hay hỏi vặn chỗ nào, giọng của người viết, chỗ nào không được đụng. Điều gì đã biết thì không hỏi lại.
+Đã đi qua cổng vào thì không hỏi lại. **Chưa hỏi thì chưa viết.** Đọc tệp và yêu cầu trước, rồi hỏi một lượt, tối đa 6 câu: ai đọc, đọc xong họ làm gì, họ đọc thế nào, hay hỏi vặn chỗ nào, giọng của người viết, chỗ nào không được đụng. Điều gì đã biết thì không hỏi lại.
 
 Người dùng từ chối hoặc bảo cứ viết thì làm ngay theo mặc định và nói rõ đã dùng mặc định nào. Việc nhỏ như sửa một câu, dọn ký tự ẩn thì không cần hỏi.
 
@@ -85,9 +103,18 @@ Bước này bắt buộc với mọi tệp có sửa định dạng, chữ tron
 
 Không đổi được ra PDF thì nói rõ là chưa xem, và nhờ người dùng xuất PDF từ Word.
 
-### 7. Trả kết quả
+### 7. Báo cáo và trả kết quả
 
-Đưa tệp trước. Sau đó ghi ngắn gọn: đã sửa chỗ sai nào, đổi văn phong ra sao, đã xem những trang nào, còn gì người dùng phải tự làm (ví dụ cập nhật mục lục), còn chỗ nào `[cần bổ sung]`, đang dùng mặc định nào.
+```bash
+python3 scripts/change_report.py out.docx --original essay.docx --workspace <ws> -o <ws>/output/change-report.md
+```
+
+**Bắt buộc mỗi khi tạo, sửa hoặc xóa tệp.** Tin nhắn trả kết quả gồm:
+
+1. Tệp nào được tạo, sửa, xóa; sửa chỗ sai nào; đã xem những trang nào; việc người dùng phải tự làm như cập nhật mục lục.
+2. **Nguyên văn phần script in dưới dòng "DÁN NGUYÊN VĂN".** Không tóm tắt, không bỏ mục nào. Báo nhầm thì vẫn dán, rồi ghi thêm vì sao nhầm.
+
+Còn mục CAO thì không gọi là bản cuối. Chi tiết: `references/risk-notice.md`.
 
 ## Bài nộp lấy điểm
 
@@ -97,6 +124,8 @@ Người học chịu trách nhiệm về nội dung và phải giải thích đ
 
 | Tệp | Nội dung |
 |---|---|
+| `references/source-intake.md` | Nhận tài liệu tham khảo, thời gian chờ, cổng đủ dữ liệu |
+| `references/risk-notice.md` | Báo cáo thay đổi, cảnh báo rủi ro khi giao |
 | `references/grill-user.md` | Câu hỏi trước khi viết, mặc định, hành vi người đọc |
 | `references/office-genres.md` | Bố cục từng loại văn bản, cách sửa đề mục |
 | `references/voice.md` | Cách lấy giọng và sửa câu |
