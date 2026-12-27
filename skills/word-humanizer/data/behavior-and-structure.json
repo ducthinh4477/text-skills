@@ -1,5 +1,5 @@
 {
- "phien_ban": "2.3.1",
+ "phien_ban": "2.4.0",
  "cap_nhat": "2026-12-27",
  "mo_ta": "Một tệp dữ liệu dùng chung: hành vi viết, dấu hiệu từ ngữ có số đo, dấu vết cấu trúc .docx, quy ước văn phong và quy định trình bày.",
  "hanh_vi": {
@@ -827,18 +827,18 @@
    },
    "loi": {
     "chu_xanh": {
-     "ten": "Chữ, đường kẻ màu xanh dương",
+     "ten": "Chữ, đường kẻ trong Word màu xanh dương",
      "tru": 30,
      "toi_da": 30,
      "muc": "CAO",
      "sua": "format_docx.py --scope black-white đổi về đen"
     },
-    "hinh_xanh": {
-     "ten": "Hình có màu xanh dương",
+    "chu_mau_trong_hinh": {
+     "ten": "Chữ trong hình không phải đen hoặc trắng",
      "tru": 30,
      "toi_da": 30,
      "muc": "CAO",
-     "sua": "Vẽ lại bằng templates/figures.ipynb; ảnh chụp màn hình thì chuyển sang thang xám"
+     "sua": "Chữ trong hình để màu đen; chỉ khối, mũi tên, cột, đường mới có màu"
     },
     "chu_trong_hinh": {
      "ten": "Tiêu đề hoặc lời giải thích nằm trong hình",
@@ -847,6 +847,20 @@
      "muc": "CAO",
      "sua": "Bỏ khỏi hình, đưa vào tên hình và đoạn văn bên dưới"
     },
+    "so_trong_so_do": {
+     "ten": "Khối trong sơ đồ bị đánh số",
+     "tru": 10,
+     "toi_da": 20,
+     "muc": "CAO",
+     "sua": "Bỏ '1.', 'GĐ 1', 'Bước 1'; mũi tên đã cho biết thứ tự"
+    },
+    "hinh_khong_mau": {
+     "ten": "Hình tự vẽ chỉ có đen trắng xám",
+     "tru": 5,
+     "toi_da": 15,
+     "muc": "CẦN XEM",
+     "sua": "Tô màu khối, mũi tên, cột, đường; chữ giữ màu đen"
+    },
     "chu_mau": {
      "ten": "Chữ, nền, đường kẻ không phải đen trắng",
      "tru": 5,
@@ -854,19 +868,12 @@
      "muc": "CẦN XEM",
      "sua": "format_docx.py --scope black-white"
     },
-    "hinh_mau": {
-     "ten": "Hình có màu khác đen, trắng, xám",
-     "tru": 10,
-     "toi_da": 20,
-     "muc": "CẦN XEM",
-     "sua": "Vẽ lại bằng templates/figures.ipynb hoặc chuyển sang thang xám"
-    },
     "hinh_ngoai_notebook": {
      "ten": "Hình không khớp kết quả của notebook nào",
      "tru": 5,
      "toi_da": 15,
      "muc": "CẦN XEM",
-     "sua": "Hình tự vẽ thì tạo từ templates/figures.ipynb; ảnh chụp, ảnh người dùng đưa thì tự xem có chữ giải thích không"
+     "sua": "Hình tự vẽ thì tạo từ templates/figures.ipynb; ảnh chụp, ảnh người dùng đưa thì tự xem có chữ màu, chữ giải thích không"
     },
     "hinh_thieu_loi": {
      "ten": "Hình thiếu tên hình hoặc đoạn giải thích ngay bên dưới",
@@ -875,12 +882,26 @@
      "muc": "CẦN XEM",
      "sua": "Thêm tên hình, rồi một đoạn nói người đọc nên nhìn gì"
     },
+    "cau_dan_hinh": {
+     "ten": "Câu ngay trước hình không kết bằng dấu hai chấm",
+     "tru": 2,
+     "toi_da": 6,
+     "muc": "CẦN XEM",
+     "sua": "Viết 'chia thành ba giai đoạn:' rồi đặt hình ngay dưới, bỏ 'như minh họa trên Hình 7.1'"
+    },
     "bang_khac_luoi": {
      "ten": "Bảng không phải Table Grid đơn giản",
      "tru": 3,
      "toi_da": 15,
      "muc": "CẦN XEM",
      "sua": "format_docx.py --scope table-grid"
+    },
+    "o_bang": {
+     "ten": "Ô bảng căn chưa đúng loại dữ liệu",
+     "tru": 3,
+     "toi_da": 15,
+     "muc": "CẦN XEM",
+     "sua": "format_docx.py --scope cell-align"
     },
     "nghieng_nho": {
      "ten": "Chữ nghiêng cỡ nhỏ hơn thân bài",
@@ -889,6 +910,27 @@
      "muc": "CẦN XEM",
      "sua": "format_docx.py --scope italics"
     },
+    "can_doan": {
+     "ten": "Đoạn văn chưa căn đều hai bên, hoặc đề mục căn khác mẫu",
+     "tru": 3,
+     "toi_da": 15,
+     "muc": "CẦN XEM",
+     "sua": "format_docx.py --scope body,headings"
+    },
+    "thut": {
+     "ten": "Đoạn văn chưa thụt đầu dòng, hình hoặc tên hình lệch giữa",
+     "tru": 3,
+     "toi_da": 15,
+     "muc": "CẦN XEM",
+     "sua": "format_docx.py --scope indent"
+    },
+    "danh_sach": {
+     "ten": "Danh sách sát lề trái",
+     "tru": 3,
+     "toi_da": 15,
+     "muc": "CẦN XEM",
+     "sua": "format_docx.py --scope indent"
+    },
     "ngoac_day": {
      "ten": "Ngoặc tròn quá nhiều hoặc liên tục",
      "tru": 3,
@@ -896,6 +938,10 @@
      "muc": "CẦN XEM",
      "sua": "Đưa ý trong ngoặc vào câu, tách câu mới, hoặc bỏ"
     }
+   },
+   "o_bang": {
+    "ngan": 16,
+    "so_dai": 7
    }
   }
  },

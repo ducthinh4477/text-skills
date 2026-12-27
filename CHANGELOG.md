@@ -1,5 +1,16 @@
 # Thay đổi
 
+## 2.4.0 (27/12/2026)
+
+Sửa theo góp ý trên bản 21 trang của phiên thử 2.3.0. Luật màu ở bản 2.3 bị hiểu sai: chỉ **chữ** phải đen trắng, còn khối, mũi tên, cột trong hình phải có màu.
+
+- Notebook mẫu: chữ đen, khối và mũi tên có màu, từ chối khối đánh số. Thêm hàm `so_do`, chữ chỉ xuống dòng khi rộng hơn khối.
+- `format_docx.py` thêm `indent` (thụt đầu dòng, lùi danh sách, căn giữa hình) và `cell-align` (căn ô bảng theo loại dữ liệu của cột).
+- Mẫu `office/general` và `university/general`: căn đều hai bên, thụt đầu dòng 1,27 cm, đề mục căn trái. `office/government` thêm thụt 1 đến 1,27 cm.
+- `check_style.py` thêm các luật trên và `--profile`, để mẫu của trường có chương căn giữa không bị trừ. Bỏ luật cấm màu trong hình.
+- `table-rows` giữ câu dẫn kết bằng dấu hai chấm cùng trang với danh sách hoặc hình ngay sau nó.
+- Câu ngay trước hình kết bằng dấu hai chấm, thay cho "như minh họa trên Hình 7.1".
+
 ## 2.3.1 (27/12/2026)
 
 Sửa theo phiên thử bản 2.3.0: đề cũ, cùng mô hình, điểm trình bày từ 0 lên 100, nhưng xem bằng mắt vẫn thấy ba chỗ script bỏ qua.

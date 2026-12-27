@@ -205,12 +205,10 @@ def rui_ro_nguoi_doc(doan):
     return r
 
 
-def rui_ro_trinh_bay(kq, ws, notebook):
+def rui_ro_trinh_bay(kq, ws, notebook, mau):
     """Mỗi loại lỗi trình bày một dòng, kèm điểm trừ. Notebook tìm trong không gian làm việc nếu không chỉ rõ."""
-    k = cham(kq, notebook or (sorted(Path(ws).rglob("*.ipynb")) if ws else []))
+    k = cham(kq, notebook or (sorted(Path(ws).rglob("*.ipynb")) if ws else []), mau)
     r = [(x["muc"], f"Trình bày, trừ {x['tru']}: {x['ten']}, {x['so']} chỗ. Ví dụ {x['vi_du'][0]}", x["sua"]) for x in k["loi"]]
-    if k["anh_chua_kiem_mau"]:
-        r.append((XEM, f"{k['anh_chua_kiem_mau']} ảnh chưa kiểm được màu", "Cài pymupdf hoặc pillow rồi chạy lại, hoặc mở từng ảnh xem"))
     return r, f"Điểm trình bày: **{k['diem']}/100**, {'đạt' if k['dat'] else 'chưa đạt'} (cần {k['muc_dat']} và không còn lỗi CAO)."
 
 
@@ -246,7 +244,7 @@ def rui_ro_tep(b, ws):
     return r, doi
 
 
-def bao_cao(ket_qua, goc=None, ws=None, trich=None, notebook=None):
+def bao_cao(ket_qua, goc=None, ws=None, trich=None, notebook=None, mau="office/general"):
     kq = Path(ket_qua)
     doan = doc_tep(kq)
     goc_doan = doc_tep(goc) if goc else None
@@ -259,7 +257,7 @@ def bao_cao(ket_qua, goc=None, ws=None, trich=None, notebook=None):
     r = rui_ro_chu(doan, goc_doan, nguon_khac, bool(goc or nguon)) + rui_ro_nguoi_doc(doan) + rui_ro_trich_dan("\n".join(t for _, t, *_ in doan), trich)
     diem = None
     if kq.suffix.lower() == ".docx":
-        them, diem = rui_ro_trinh_bay(kq, ws, notebook)
+        them, diem = rui_ro_trinh_bay(kq, ws, notebook, mau)
         r += rui_ro_docx(kq) + them
     doi = None
     if b:
@@ -317,13 +315,14 @@ def main():
     p.add_argument("--workspace", type=Path)
     p.add_argument("--citations", type=Path, help="tệp *_verified.json của citation-verifier")
     p.add_argument("--notebook", type=Path, nargs="*", help="notebook tạo ra các hình; mặc định tìm trong --workspace")
+    p.add_argument("--profile", default="office/general", help="mẫu đã dùng cho tệp; mặc định %(default)s")
     p.add_argument("-o", "--output", type=Path)
     p.add_argument("--strict", action="store_true", help="mã thoát 1 nếu còn mục CAO")
     a = p.parse_args()
     if a.output and a.output.resolve() in {x.resolve() for x in (a.tep, a.original, a.citations) if x}:
         sys.exit("Lỗi: báo cáo phải ghi ra tệp khác")
     try:
-        md, r = bao_cao(a.tep, a.original, a.workspace, a.citations, a.notebook)
+        md, r = bao_cao(a.tep, a.original, a.workspace, a.citations, a.notebook, a.profile)
         if a.output:
             a.output.write_text(md, encoding="utf-8")
     except (LoiTep, OSError, ValueError, KeyError) as e:

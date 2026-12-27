@@ -28,6 +28,8 @@ Gọi theo đường dẫn, bỏ đuôi: `--profile university/it/hcmute-form5`.
 | `than_bai`, `bang`, `ten_bang`, `ten_hinh`, `tai_lieu_tham_khao` | Quy cách từng loại đoạn |
 | `co` | Cỡ chữ (pt) |
 | `dam`, `nghieng`, `hoa` | `true` là phải có, `false` là không được có, bỏ trống là không xét |
+| `thut` | Thụt đầu dòng của thân bài, tính bằng cm |
+| `danh_sach` | Danh sách: `dau` là vị trí dấu, `chu` là vị trí chữ của cấp 1, tính bằng cm |
 | `can` | `left`, `center`, `right`, `both` |
 
-`co`, `gian_dong` và lề nhận một số hoặc một khoảng `[13, 14]`. Giá trị đã nằm trong khoảng thì giữ nguyên.
+`co`, `gian_dong`, `thut` và lề nhận một số hoặc một khoảng `[13, 14]`. Giá trị đã nằm trong khoảng thì giữ nguyên.

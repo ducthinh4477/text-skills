@@ -28,7 +28,9 @@
   }
  },
  "than_bai": {
-  "co": 12
+  "co": 12,
+  "can": "both",
+  "thut": 1.27
  },
  "bang": {
   "co": 11
@@ -44,5 +46,9 @@
   "dam": false,
   "can": "center",
   "vi_tri": "dưới hình"
+ },
+ "danh_sach": {
+  "dau": 0.63,
+  "chu": 1.27
  }
 }

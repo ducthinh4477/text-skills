@@ -65,10 +65,13 @@ Tài liệu trợ lý viết được chấm từ 100 điểm, cần 90 và khô
 | Luật | Trừ | Tự sửa được |
 |---|---|---|
 | Không có màu xanh dương trong chữ, đường kẻ | 30 | Có |
-| Không có màu xanh dương trong hình | 30 | Không, phải vẽ lại |
+| Chữ trong hình màu đen; khối, mũi tên, cột thì có màu | 30 với chữ, 5 với khối | Không, phải vẽ lại |
+| Khối trong sơ đồ không đánh số | 10 mỗi khối | Không |
 | Hình không chứa tiêu đề hay lời giải thích | 15 mỗi chỗ | Không |
-| Chữ, đường kẻ chỉ đen trắng; hình chỉ đen, trắng, xám | 5 đến 10 mỗi chỗ | Chữ thì có |
-| Hình tự vẽ tạo từ [notebook mẫu](skills/word-humanizer/templates/figures.ipynb), có tên hình và đoạn giải thích bên dưới | 5 mỗi hình | Không |
+| Chữ, đường kẻ trong Word chỉ đen trắng | 5 mỗi chỗ | Có |
+| Đoạn văn căn đều, thụt đầu dòng 1,27 cm; đề mục căn trái; danh sách không sát lề | 3 mỗi chỗ | Có |
+| Bảng: hàng đầu, cột số, cột chữ ngắn căn giữa; cột chữ dài căn trái | 3 mỗi bảng | Có |
+| Hình tự vẽ tạo từ [notebook mẫu](skills/word-humanizer/templates/figures.ipynb), có câu dẫn, tên hình và đoạn giải thích | 5 mỗi hình | Không |
 | Bảng dùng Table Grid đơn giản | 3 mỗi bảng | Có |
 | Không có chữ nghiêng cỡ nhỏ | 3 mỗi chỗ | Có |
 | Không dồn ngoặc tròn | 3 mỗi chỗ | Không |
@@ -107,7 +110,7 @@ python3 word-humanizer/scripts/check_text.py essay.docx
 python3 word-humanizer/scripts/inspect_docx.py essay.docx --profile office/general
 python3 word-humanizer/scripts/clean_docx.py essay.docx -o clean.docx --dash-bullets
 python3 word-humanizer/scripts/format_docx.py clean.docx -o out.docx --profile office/general --scope headings,captions
-python3 word-humanizer/scripts/check_style.py out.docx
+python3 word-humanizer/scripts/check_style.py out.docx --profile office/general
 python3 word-humanizer/scripts/render_pages.py out.docx -o pages/
 python3 word-humanizer/scripts/change_report.py out.docx --original essay.docx -o change-report.md
 python3 document-parser/scripts/parse_essay.py essay.docx -o output/

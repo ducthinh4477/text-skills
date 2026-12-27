@@ -40,8 +40,9 @@ Dùng công cụ có sẵn: `python-docx`, `docx` của npm, hoặc `pandoc`. Y�
 - Đề mục dùng kiểu `Heading 1`, `Heading 2` có sẵn, không tô đậm bằng tay. Mục lục là trường TOC thật.
 - Danh sách dùng kiểu danh sách, không gõ dấu `-` đầu dòng. Hàng đầu của bảng đặt lặp lại khi sang trang.
 - Bảng tạo với kiểu `Table Grid` (python-docx: `doc.add_table(r, c, style="Table Grid")`), không tô nền, không đặt viền riêng.
+- Căn lề, thụt đầu dòng, lùi danh sách, căn ô bảng để `format_docx.py` làm. Đừng tự đặt lại sau khi đã chạy.
 - Không đặt màu chữ ở bất cứ đâu, kể cả bìa. Không dùng chữ nghiêng nhỏ cho lưu ý, nguồn, đầu trang.
-- Hình vẽ bằng `templates/figures.ipynb`, trong hình không có tiêu đề hay lời giải thích. Cách làm ở mục "Vẽ hình" trong `formatting.md`.
+- Hình vẽ bằng `templates/figures.ipynb`: chữ đen, khối và mũi tên có màu, không tiêu đề, không lời giải thích, không đánh số khối. Cách làm ở mục "Vẽ hình" trong `formatting.md`.
 - Tên bảng, tên hình dùng kiểu `Caption`. Có số trang ở chân trang. Sang trang bằng ngắt trang, không bằng nhiều dòng trống.
 - Độ rộng cột đặt ở **cả hai** nơi: `w:gridCol` trong `w:tblGrid` và `w:tcW` của từng ô (python-docx: `table.columns[i].width` và `cell.width`). Thiếu một nơi thì PDF vẽ các cột rộng bằng nhau.
 - Trường số trang (`PAGE`, `NUMPAGES`) phải có phông, cỡ ngay trên run chứa trường, nếu không số sẽ to hơn chữ "Trang" bên cạnh.

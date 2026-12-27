@@ -76,7 +76,7 @@ class Kho(unittest.TestCase):
                 self.assertTrue((f.parent / d).exists(), f"{f}: {d}")
 
     def test_moi_mau_dung_khoa(self):
-        khoa = {"ten", "nguon", "le", "phong", "gian_dong", "de_muc", "than_bai", "bang", "ten_bang", "ten_hinh", "tai_lieu_tham_khao"}
+        khoa = {"ten", "nguon", "le", "phong", "gian_dong", "de_muc", "than_bai", "bang", "ten_bang", "ten_hinh", "tai_lieu_tham_khao", "danh_sach"}
         self.assertGreaterEqual(len(inspect_docx.cac_mau()), 4)
         for m in inspect_docx.cac_mau():
             q = inspect_docx.nap_mau(m)
@@ -248,6 +248,7 @@ def png(*mau):
 
 
 class TrinhBay(CoTam):
+    D = p("CHƯƠNG 1", "H1").replace("<w:pStyle", '<w:jc w:val="left"/><w:pStyle')
     GIAI = "Hình trên cho thấy số lượng của cả hai nhóm đều tăng sau khi đổi cách làm việc."
 
     def tep(self, *than, anh=None, ten="a.docx", dau_trang=""):
@@ -284,11 +285,14 @@ class TrinhBay(CoTam):
         a = self.tep(p("CHƯƠNG 1", "H1"), p("Đoạn thân bài đủ dài để lấy cỡ chữ."), p("xanh", rpr='<w:color w:val="0563C1" w:themeColor="hyperlink"/>'), p("xám", rpr='<w:color w:val="555555"/>'),
                      p("Lưu ý nhỏ", rpr='<w:i/><w:sz w:val="20"/>'), p("nghiêng cùng cỡ", rpr="<w:i/>"), p("Nơi nhận:", rpr='<w:i/><w:sz w:val="24"/>'), to,
                      dau_trang=p("Đầu trang", rpr='<w:i/><w:color w:val="1F4E79"/><w:sz w:val="18"/>'))
-        self.assertEqual(self.loi(a), {"chu_xanh": 4, "chu_mau": 1, "nghieng_nho": 2, "bang_khac_luoi": 1})
+        self.assertEqual({k: n for k, n in self.loi(a).items() if k not in ("thut", "can_doan", "o_bang")}, {"chu_xanh": 4, "chu_mau": 1, "nghieng_nho": 2, "bang_khac_luoi": 1})
         self.assertFalse(check_style.cham(a)["dat"])
         b, pv = self.t / "b.docx", ["black-white", "table-grid", "italics"]
         format_docx.chuan_hoa(a, b, DinhDang.Q, pv)
-        k = check_style.cham(b)
+        self.assertEqual(set(self.loi(b)) - {"thut", "can_doan", "o_bang"}, set())
+        c = self.t / "c.docx"
+        format_docx.chuan_hoa(a, c, DinhDang.Q)
+        k = check_style.cham(c)
         self.assertEqual((k["diem"], k["dat"], k["loi"]), (100, True, []))
         self.assertFalse(+format_docx.chuan_hoa(b, None, DinhDang.Q, pv)[0])
         x, y = Docx(a), Docx(b)
@@ -310,30 +314,78 @@ class TrinhBay(CoTam):
 
     def test_hinh_khop_notebook_va_loi_giai_thich(self):
         xam = png((0, 0, 0), (128, 128, 128), (255, 255, 255))
-        du = (p("CHƯƠNG 1", "H1"), self.hinh(), p("Hình 1.1. Số lượng theo nhóm"), p(self.GIAI))
+        du = (self.D, self.hinh(), p("Hình 1.1. Số lượng theo nhóm"), p(self.GIAI))
         a = self.tep(*du, anh=xam)
-        self.assertEqual(self.loi(a, self.nb(xam)), {})
-        self.assertEqual(self.loi(a), {"hinh_ngoai_notebook": 1})
-        self.assertEqual(self.loi(self.tep(*du[:2], p("Đoạn khác."), anh=xam), self.nb(xam)), {"hinh_thieu_loi": 1})
-        self.assertEqual(self.loi(self.tep(self.hinh(), *du[:1], p(self.GIAI), anh=xam)), {})  # hình trên bìa là logo
+        hinh = lambda *k: {a: n for a, n in self.loi(*k).items() if a.startswith("hinh_") and a != "hinh_khong_mau"}
+        self.assertEqual(hinh(a, self.nb(xam)), {})
+        self.assertEqual(hinh(a), {"hinh_ngoai_notebook": 1})
+        self.assertEqual(hinh(self.tep(*du[:2], p("Đoạn khác."), anh=xam), self.nb(xam)), {"hinh_thieu_loi": 1})
+        self.assertEqual(hinh(self.tep(self.hinh(), *du[:1], p(self.GIAI), anh=xam)), {})  # hình trên bìa là logo
 
-    def test_mau_trong_hinh(self):
-        for mau, m in (((79, 129, 189), "hinh_xanh"), ((200, 30, 30), "hinh_mau")):
+    def test_khoi_phai_co_mau(self):
+        for mau, thieu in (((79, 129, 189), 0), ((200, 30, 30), 0), ((120, 120, 120), 1)):
             anh = png((255, 255, 255), mau)
-            if check_style.mau_anh(anh) == "?":
+            if check_style.co_mau(anh) is None:
                 self.skipTest("máy không có thư viện đọc ảnh")
-            a = self.tep(p("CHƯƠNG 1", "H1"), self.hinh(), p("Hình 1.1. Số lượng"), p(self.GIAI), anh=anh)
-            self.assertEqual(self.loi(a, self.nb(anh)), {m: 1})
+            a = self.tep(self.D, self.hinh(), p("Hình 1.1. Số lượng"), p(self.GIAI), anh=anh)
+            self.assertEqual(self.loi(a, self.nb(anh)).get("hinh_khong_mau", 0), thieu)
+
+    def test_chu_mau_va_danh_so_trong_ma_ve(self):
+        muc = lambda ma: {k: len(v) for k, v in check_style.doc_notebook(self.nb(ma=ma))[1].items() if v}
+        for ma, n in (('ax.text(0, 0, "Viết", color="blue")', {"chu_mau_trong_hinh": 1}), ('ax.text(0, 0, "Viết", color="black", bbox=dict(facecolor="#F8CBAD"))', {}),
+                      ('ax.bar_label(ax.bar(x, so, color="#C55A11"), padding=2)', {}), ('ax.tick_params(axis="x", labelcolor="#1F4E79")', {"chu_mau_trong_hinh": 1}),
+                      ('so_do(["1. Đọc", "Viết"], "a")', {"so_trong_so_do": 1}), ('so_do(["GĐ 1: Chuẩn bị", "Bước 2"], "a")', {"so_trong_so_do": 2}),
+                      ('so_do(["Đọc", "Viết 2 bản"], "a")', {}), ('ax.set_xticks(x, ["Giai đoạn 1", "Giai đoạn 2"])', {})):
+            self.assertEqual(muc(ma), n, ma)
+
+    def test_can_le_thut_dong_danh_sach_roi_tu_sua(self):
+        trai = lambda x: x.replace("<w:pPr>", '<w:pPr><w:jc w:val="left"/>', 1)
+        a = self.tep(self.D, trai(p(DinhDang.DAI)), p("Ý thứ nhất trong danh sách.", so=1), self.hinh(), p("Hình 1.1. Số lượng"), p("Mục lục\t12"), p("- gõ tay"), anh=png((0, 0, 0)))
+        k = self.loi(a)
+        self.assertEqual((k["can_doan"], k["thut"], k["danh_sach"]), (1, 2, 1))
+        b = self.t / "b.docx"
+        format_docx.chuan_hoa(a, b, DinhDang.Q)
+        self.assertEqual({"can_doan", "thut", "danh_sach"} & set(self.loi(b)), set())
+        d = Docx(b)
+        self.assertEqual([x.thut() for x in d.doan[:7]], [(0, 0), (0, 720), (720, -363), (0, 0), (0, 0), (0, 0), (0, 0)])
+        jc = lambda x: format_docx.gia_tri(x.pp("jc"))
+        self.assertEqual([jc(d.doan[i]) for i in (0, 1, 3, 4)], ["left", "both", "center", "center"])
+        self.assertFalse(+format_docx.chuan_hoa(b, None, DinhDang.Q)[0])
+
+    def test_cau_dan_di_cung_danh_sach(self):
+        a = self.tep(self.D, p("Phòng cần làm ba việc:"), p("Việc một", so=1), p("Câu này kết thúc."), p("Việc hai", so=1))
+        format_docx.chuan_hoa(a, self.t / "b.docx", DinhDang.Q, ["table-rows"])
+        self.assertEqual([x.pp("keepNext") is not None for x in Docx(self.t / "b.docx").doan], [False, True, False, False, False])
+
+    def test_mau_cua_truong_giu_chuong_can_giua(self):
+        a = self.tep(p("CHƯƠNG 1", "H1"))
+        self.assertIn("can_doan", {x["ma"] for x in check_style.cham(a)["loi"]})
+        self.assertNotIn("can_doan", {x["ma"] for x in check_style.cham(a, (), "university/it/hcmute-form5")["loi"]})
+
+    def test_can_o_bang(self):
+        dam = lambda x: p(x, rpr="<w:b/>")
+        o = lambda *h: "<w:tr>" + "".join(f"<w:tc>{x}</w:tc>" for x in h) + "</w:tr>"
+        to = "<w:tbl><w:tblPr/>" + o(*map(dam, ("Lỗi", "Mức", "Trừ", "Số tiền", "Cách xử lý"))) + "".join(
+            o(p(x), p("Cần xem"), p("5"), p("12.500.000"), p("Đưa ý trong ngoặc vào câu hoặc bỏ")) for x in ("Chữ màu", "Bảng", "Ngoặc", "Hình")) + "</w:tbl>"
+        nhan = "<w:tbl><w:tblPr/>" + "".join(o(dam(x), p("Giá trị khá dài để căn trái")) for x in ("Người nhận", "Mục đích", "Ngày lập", "Nguồn")) + "</w:tbl>"
+        a, b = self.tep(self.D, to, nhan), self.t / "b.docx"
+        self.assertIn("o_bang", self.loi(a))
+        format_docx.chuan_hoa(a, b, DinhDang.Q, ["cell-align"])
+        d = Docx(b)
+        can = [format_docx.gia_tri(x.pp("jc")) for x in d.doan if x.trong_bang]
+        self.assertEqual(can[:10], ["center"] * 5 + ["left", "center", "center", "right", "left"])
+        self.assertEqual(set(can[25:]), {"left"})  # bảng nhãn và giá trị không có hàng tiêu đề
+        self.assertNotIn("o_bang", self.loi(b))
 
     def test_chu_giai_thich_trong_ma_ve(self):
         for ma, n in (('ax.set_title("Kết quả")', 1), ('plt.suptitle("x")', 1), ('df.plot(kind="bar", title="x")', 1), ('ax.annotate("Đỉnh", xy=(1, 2))', 1),
                       ('ax.annotate("", xy=(1, 2))', 0), ('ax.set_xlabel("Tháng")', 0), ('ax.text(0, 0, "Viết")', 0), ('ax.legend(title="Nhóm")', 0),
                       ('ax.text(0, 0, "Doanh thu tăng mạnh nhờ mở thêm bốn cửa hàng mới")', 1), ("# ax.set_title(ten)", 0)):
-            self.assertEqual(len(check_style.doc_notebook(self.nb(ma=ma))[1]), n, ma)
+            self.assertEqual(len(check_style.doc_notebook(self.nb(ma=ma))[1]["chu_trong_hinh"]), n, ma)
 
     def test_notebook_mau_sach(self):
         f = SK / "word-humanizer/templates/figures.ipynb"
-        self.assertEqual(check_style.doc_notebook([f]), (set(), []))  # chưa chạy, không có ảnh cũ
+        self.assertEqual(check_style.doc_notebook([f]), (set(), dict(chu_trong_hinh=[], chu_mau_trong_hinh=[], so_trong_so_do=[])))  # chưa chạy, không có ảnh cũ
         for o in json.loads(f.read_text(encoding="utf-8"))["cells"]:
             if o["cell_type"] == "code":
                 compile("".join(o["source"]), "figures.ipynb", "exec")
@@ -345,9 +397,9 @@ class TrinhBay(CoTam):
         self.assertEqual(sv.ngoac([(i, "Một câu (phụ).") for i in range(3)], ng)["lien_tiep"], [[0, 1, 2]])
 
     def test_bao_cao_co_diem(self):
-        a = self.tep(p("CHƯƠNG 1", "H1"), p("xanh", rpr='<w:color w:val="0563C1"/>'))
+        a = self.tep(self.D, p("xanh", rpr='<w:color w:val="0563C1"/>'))
         md, r = change_report.bao_cao(a)
-        self.assertIn("Điểm trình bày: **70/100**, chưa đạt", md)
+        self.assertIn("Điểm trình bày: **67/100**, chưa đạt", md)
         self.assertEqual([x[0] for x in r if "xanh dương" in x[1]], ["CAO"])
 
 
@@ -437,7 +489,7 @@ class BaoCao(CoTam):
         kq = tao(self.t / "kq.docx", p("Doanh thu là 125 tỷ, chi phí 9876 triệu."), p(cau + "."), p("Theo báo cáo oaicite:3 [1]"), p("[cần bổ sung: lợi nhuận]"))
         md, r = change_report.bao_cao(kq, goc, ws)
         for x in ("9876", "trùng nguyên văn", "mã của trợ lý AI", "chỗ trống", "chưa kiểm tra có thật", "xóa hoặc đổi tên 1"):
-            self.assertEqual(self.muc(r, x), ["CAO"], x)
+            self.assertEqual(self.muc(r, x)[:1], ["CAO"], x)
         self.assertEqual(self.muc(r, "tự chọn"), ["CẦN XEM"])
         self.assertIn("không chịu trách nhiệm", md)
         self.assertIn("xoa.txt", md)

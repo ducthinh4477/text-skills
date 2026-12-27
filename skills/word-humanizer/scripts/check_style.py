@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Chấm trình bày .docx theo luật: chữ đen trắng, bảng Table Grid, hình từ notebook, ít ngoặc tròn. Trừ điểm từ 100.
+"""Chấm trình bày .docx theo luật: chữ đen trắng, căn lề, thụt dòng, bảng, hình, ngoặc tròn. Trừ điểm từ 100.
 
-  python3 check_style.py out.docx --notebook output/figures.ipynb
+  python3 check_style.py out.docx --profile office/general --notebook output/figures.ipynb
   python3 check_style.py out.docx --strict        # mã thoát 1 nếu còn lỗi CAO hoặc dưới mức đạt
 
 Mức trừ nằm ở quy_uoc.trinh_bay trong data/behavior-and-structure.json. Hình trên bìa (trước đề mục cấp 1 đầu tiên)
@@ -19,6 +19,7 @@ from pathlib import Path
 
 from check_text import DU_LIEU, ngoac
 from docx_reader import Doan, Docx, LoiTep, bat, gia_tri, w
+from inspect_docx import CANH, lech_doan, nap_mau, phan_loai
 
 A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
@@ -26,6 +27,12 @@ PHAN_CHU = r"word/(?:document|header\d*|footer\d*|footnotes|endnotes)\.xml"
 NHAN_DAI = 40  # nhãn trục, tên khối dài hơn mức này là lời giải thích
 VE_CHU = (r"plt\.title\s*\(|\.set_title\s*\(|\.suptitle\s*\(|\.figtext\s*\(|\.annotate\s*\((?!\s*(?:\"\"|'')\s*,)|[(,]\s*title\s*=(?!=)"
           r"|\.(?:text|set_[xy]label|[xy]label)\s*\([^\n]*?(?:\"[^\"\n]{%d,}\"|'[^'\n]{%d,}')" % (NHAN_DAI, NHAN_DAI))
+
+# màu của chữ trong hình; facecolor, edgecolor của khối thì được phép
+CHU_MAU = (r"\.(?:text|set_[xy]label|[xy]label|tick_params|legend|bar_label)\s*\((?:[^()]|\((?:[^()]|\([^()]*\))*\))*?(?<![a-z_])(?:color|labelcolor|colors|c)\s*=\s*"
+           r"[\"'](?!black|white|k[\"']|w[\"']|0[\"']|1[\"']|#000|#fff|#FFF)")
+SO_DO = r"\bso_do\s*\(|\.annotate\s*\(\s*(?:\"\"|'')|\bFancyArrow|\.arrow\s*\("
+DANH_SO = r"[\"'](?:\(?\d{1,2}[.):]\s*[^\W\d]|(?i:GĐ|giai đoạn|bước|step|phase)\s*\d)[^\"'\n]*"
 
 
 def loai_mau(r, g, b):
@@ -99,6 +106,55 @@ def bang_lech(d, t):
     return None
 
 
+def cot_cua(t):
+    """[(hàng, cột, ô)] có tính ô gộp ngang."""
+    for i, h in enumerate(t.findall(w("tr"))):
+        k = 0
+        for o in h.findall(w("tc")):
+            yield i, k, o
+            k += int(gia_tri(o.find(f"{w('tcPr')}/{w('gridSpan')}"), mac_dinh="1"))
+
+
+def can_o(d, t, luat):
+    """{ô: cách căn}. Hàng đầu, cột số, cột chữ ngắn căn giữa; số dài căn phải để so được hàng; còn lại căn trái."""
+    o = list(cot_cua(t))
+    x_cua = {id(x.p): x for x in d.doan}
+    chu = lambda n: " ".join(x_cua[id(p)].chu.strip() for p in n.iter(w("p")) if id(p) in x_cua).strip()
+
+    def dam(n):
+        r = [(x_cua[id(p)], z) for p in n.iter(w("p")) if id(p) in x_cua for z in x_cua[id(p)].run if x_cua[id(p)].chu_cua(z).strip()]
+        return bool(r) and all(bat(x.rp(z, "b")) for x, z in r)
+    hang = t.findall(w("tr"))
+    dau = [n for i, _, n in o if i == 0]
+    # bảng "nhãn: giá trị" không có hàng tiêu đề: cột đầu in đậm từ trên xuống
+    co_dau = len(hang) > 1 and (hang[0].find(f"{w('trPr')}/{w('tblHeader')}") is not None or all(dam(n) for n in dau if chu(n))) \
+        and not all(dam(n) for i, k, n in o if k == 0 and i)
+    cot = {}
+    for i, k, n in o:
+        if (i or not co_dau) and chu(n):
+            cot.setdefault(k, []).append(chu(n))
+    kieu = {}
+    for k, v in cot.items():
+        dai, so = max(map(len, v)), all(re.fullmatch(r"[\s\d.,%+\-−–/:≈<>]*\d[\s\d.,%+\-−–/:]*|[-–]", c) for c in v)
+        ma = all(re.fullmatch(r"[A-Z]{0,4}\d{1,4}", c) for c in v)
+        kieu[k] = "right" if so and dai > luat["so_dai"] else "center" if so or ma or k and dai <= luat["ngan"] else "left"
+    return {n: "center" if co_dau and i == 0 else kieu.get(k, "left") for i, k, n in o}
+
+
+def lech_o(d, t, luat):
+    """[(ô, đoạn, cách căn cần có)] của các ô căn sai. Bỏ qua ô chứa danh sách."""
+    x_cua, ra = {id(x.p): x for x in d.doan}, []
+    for n, can in can_o(d, t, luat).items():
+        for p in n.findall(w("p")):
+            x = x_cua.get(id(p))
+            if x is None or not x.chu.strip() or x.danh_sach():
+                continue
+            nay = gia_tri(x.pp("jc"), mac_dinh="left")
+            if {"start": "left", "end": "right"}.get(nay, nay) != can:
+                ra.append((n, x, can))
+    return ra
+
+
 def diem_anh(b):
     """Tối đa khoảng 300.000 điểm ảnh rải đều, hoặc None nếu máy không có thư viện đọc ảnh."""
     try:
@@ -121,32 +177,30 @@ def diem_anh(b):
     return Counter(zip(rgb[0::buoc], rgb[1::buoc], rgb[2::buoc]))
 
 
-def mau_anh(b):
-    """'xanh', 'mau', None (đen trắng xám) hoặc '?' nếu không đọc được. Bỏ qua nhiễu dưới 0,03% số điểm."""
+def co_mau(b):
+    """Hình có màu hay không; None nếu không đọc được ảnh. Bỏ qua nhiễu dưới 0,03% số điểm."""
     d = diem_anh(b)
-    if d is None:
-        return "?"
-    dem = Counter()
-    for (r, g, x), k in d.items():
-        dem[loai_mau(r, g, x) if max(r, g, x) - min(r, g, x) >= 40 else None] += k
-    nguong = 0.0003 * sum(d.values())
-    return "xanh" if dem["xanh"] > nguong else "mau" if dem["mau"] > nguong else None
+    return None if d is None else sum(k for m, k in d.items() if max(m) - min(m) >= 24) > 0.0003 * sum(d.values())
 
 
 def doc_notebook(tep):
-    """(mã băm các ảnh PNG do notebook in ra, các dòng mã vẽ chữ trong hình)."""
-    anh, chu = set(), []
+    """(mã băm các ảnh PNG do notebook in ra, {mã lỗi: các dòng mã vi phạm})."""
+    anh, loi = set(), dict(chu_trong_hinh=[], chu_mau_trong_hinh=[], so_trong_so_do=[])
     for f in tep:
         nb = json.loads(Path(f).read_text(encoding="utf-8"))
         for o in nb.get("cells", []):
             if o.get("cell_type") != "code":
                 continue
             ma = "".join(o.get("source", []))
-            chu += [f"{Path(f).name}: {m[0].strip()[:60]}" for m in re.finditer(VE_CHU, re.sub(r"legend\([^()]*\)|#[^\n]*", "", ma))]
+            tim = lambda mau, chu: [f"{Path(f).name}: {m[0].strip()[:60]}" for m in re.finditer(mau, chu)]
+            sach = re.sub(r"(?m)^\s*#[^\n]*|\s# [^\n]*", "", ma)
+            loi["chu_trong_hinh"] += tim(VE_CHU, re.sub(r"legend\([^()]*\)", "", sach))
+            loi["chu_mau_trong_hinh"] += [x[-60:] for x in tim(CHU_MAU, sach)]
+            loi["so_trong_so_do"] += tim(DANH_SO, sach) if re.search(SO_DO, sach) and "def luu(" not in sach else []
             for r in o.get("outputs", []):
                 if png := r.get("data", {}).get("image/png"):
                     anh.add(hashlib.sha256(base64.b64decode("".join(png))).hexdigest())
-    return anh, chu
+    return anh, loi
 
 
 def cac_hinh(d):
@@ -172,10 +226,10 @@ def thieu_loi(d, x):
     return not ten or not any(len(y.chu.split()) >= 12 and y not in ten and not y.cap_de_muc() for y in sau)
 
 
-def soat_trinh_bay(tep, notebook=()):
-    """{mã lỗi: [ví dụ]} theo quy_uoc.trinh_bay, và số ảnh chưa kiểm được màu."""
+def soat_trinh_bay(tep, notebook=(), mau="office/general"):
+    """{mã lỗi: [ví dụ]} theo quy_uoc.trinh_bay. Căn lề, thụt dòng so với mẫu trong profiles/."""
     luat = json.loads(DU_LIEU.read_text(encoding="utf-8"))["quy_uoc"]["trinh_bay"]
-    d, loi, mu = Docx(tep), {k: [] for k in luat["loi"]}, 0
+    q, d, loi = nap_mau(mau), Docx(tep), {k: [] for k in luat["loi"]}
     try:
         co = co_than(d)
         for n, doan in cac_phan(d):
@@ -196,51 +250,61 @@ def soat_trinh_bay(tep, notebook=()):
             dau = next(t.iter(w("p")), None)
             if not la_bo_cuc(t, so.get(dau, 0) < bia) and (vi := bang_lech(d, t)):
                 loi["bang_khac_luoi"].append(f"bảng thứ {i}: {vi}")
-        anh, chu = doc_notebook(notebook)
-        loi["chu_trong_hinh"] = chu
+            if so.get(dau, 0) >= bia and not la_bo_cuc(t) and (sai := lech_o(d, t, luat["o_bang"])):
+                n, x, can = sai[0]
+                loi["o_bang"].append(f"bảng thứ {i}: {len(sai)} ô, ví dụ “{x.chu.strip()[:25]}” nên căn {CANH[can]}")
+        for x, loai, cap, _ in phan_loai(d):
+            can = (q.get("de_muc", {}).get(str(cap), {}) if cap else q.get("than_bai", {}) if loai == "than_bai" else {}).get("can")
+            nay = gia_tri(x.pp("jc"), mac_dinh="left")
+            if can and {"start": "left", "end": "right"}.get(nay, nay) != can and (cap or len(x.chu.strip()) > 60):
+                loi["can_doan"].append(f"đoạn {x.so} nên căn {CANH[can]}: {x.chu.strip()[:40]}")
+        for ma, x, *_ in lech_doan(d, q):
+            loi["danh_sach" if ma == "danh_sach" else "thut"].append(f"đoạn {x.so}: {x.chu.strip()[:40] or 'hình'}")
+        anh, trong_hinh = doc_notebook(notebook)
+        loi.update(trong_hinh)
         for i, (x, ten) in enumerate(cac_hinh(d), 1):
             nhan = f"hình thứ {i} ({Path(ten).name})"
             if thieu_loi(d, x):
                 loi["hinh_thieu_loi"].append(nhan)
+            truoc = next((y for y in reversed(d.doan[:x.so]) if y.chu.strip()), None)
+            if truoc is not None and not x.trong_bang and not truoc.chu.strip().endswith(":") and not re.match(r"(?:Hình|Biểu đồ|Sơ đồ|Ảnh)\s", truoc.chu.strip()):
+                loi["cau_dan_hinh"].append(f"{nhan}: …{truoc.chu.strip()[-45:]}")
             b = d.chu("word/" + ten) or b""
             if ten.startswith("charts/"):
                 loi["hinh_ngoai_notebook"].append(nhan + ", biểu đồ của Word")
-                if re.search(rb'schemeClr val="(?:accent|tx2|dk2|hlink)', b) or b"schemeClr" not in b and b"srgbClr" not in b:
-                    loi["hinh_xanh"].append(nhan + ", dùng màu chủ đề")
                 continue
             if hashlib.sha256(b).hexdigest() not in anh:
                 loi["hinh_ngoai_notebook"].append(nhan)
-            m = mau_anh(b)
-            mu += m == "?"
-            if m in ("xanh", "mau"):
-                loi["hinh_xanh" if m == "xanh" else "hinh_mau"].append(nhan)
+            elif co_mau(b) is False:
+                loi["hinh_khong_mau"].append(nhan)
         k = ngoac([(x.so, x.chu) for x in d.doan if x.chu.strip()], luat["ngoac"])
         loi["ngoac_day"] = [f"đoạn {i}: {n} cặp" for i, n in k["doan_day"]] + [f"{len(c)} đoạn liền nhau đều có ngoặc, từ đoạn {c[0]}" for c in k["lien_tiep"]]
         if k["vuot"]:
             loi["ngoac_day"].append(f"cả bài {k['so_cap']} cặp, {k['tren_1000']}/1.000 chữ (mức {luat['ngoac']['tren_1000']})")
     finally:
         d.zip.close()
-    return {k: v for k, v in loi.items() if v}, mu, luat
+    return {k: v for k, v in loi.items() if v}, luat
 
 
-def cham(tep, notebook=()):
-    loi, mu, luat = soat_trinh_bay(tep, notebook)
+def cham(tep, notebook=(), mau="office/general"):
+    loi, luat = soat_trinh_bay(tep, notebook, mau)
     muc = [dict(ma=k, **{a: luat["loi"][k][a] for a in ("ten", "muc", "sua")}, so=len(v), vi_du=v,
                 tru=min(luat["loi"][k]["tru"] * len(v), luat["loi"][k]["toi_da"])) for k, v in loi.items()]
     muc.sort(key=lambda x: (x["muc"] != "CAO", -x["tru"]))
     diem = max(0, 100 - sum(x["tru"] for x in muc))
-    return dict(diem=diem, dat=diem >= luat["diem_dat"] and not any(x["muc"] == "CAO" for x in muc), muc_dat=luat["diem_dat"], loi=muc, anh_chua_kiem_mau=mu)
+    return dict(diem=diem, dat=diem >= luat["diem_dat"] and not any(x["muc"] == "CAO" for x in muc), muc_dat=luat["diem_dat"], loi=muc)
 
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("tep", type=Path)
     p.add_argument("--notebook", type=Path, nargs="*", default=[], help="notebook .ipynb đã chạy, nơi tạo ra các hình")
+    p.add_argument("--profile", default="office/general", help="mẫu căn lề, thụt dòng; mặc định %(default)s")
     p.add_argument("--strict", action="store_true")
     p.add_argument("--json", action="store_true")
     a = p.parse_args()
     try:
-        k = cham(a.tep, a.notebook)
+        k = cham(a.tep, a.notebook, a.profile)
     except (LoiTep, OSError, ValueError) as e:
         sys.exit(f"Lỗi: {e}")
     if a.json:
@@ -250,8 +314,6 @@ def main():
         for x in k["loi"]:
             print(f"\n-{x['tru']}  [{x['muc']}] {x['ten']}: {x['so']} chỗ\n    Sửa: {x['sua']}")
             print("\n".join(f"    · {v}" for v in x["vi_du"][:6]))
-        if k["anh_chua_kiem_mau"]:
-            print(f"\n{k['anh_chua_kiem_mau']} ảnh chưa kiểm được màu. Cài pymupdf hoặc pillow, hoặc mở từng ảnh xem.")
     sys.exit(1 if a.strict and not k["dat"] else 0)
 
 

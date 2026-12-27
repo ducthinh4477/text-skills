@@ -97,16 +97,17 @@ Chỉ chuẩn hóa phần người dùng đồng ý, chọn bằng `--scope`. T�
 **Luật trình bày, có trừ điểm.** Tài liệu trợ lý viết phải đạt từ 90/100 và không còn lỗi CAO mới được giao:
 
 ```bash
-python3 scripts/check_style.py out.docx --notebook <ws>/output/figures.ipynb --strict
+python3 scripts/check_style.py out.docx --profile office/general --notebook <ws>/output/figures.ipynb --strict
 ```
 
-1. Chữ, đường kẻ chỉ đen trên nền trắng. **Màu xanh dương bị trừ nặng nhất,** kể cả trong hình.
-2. Bảng dùng kiểu `Table Grid` có sẵn, không tô nền, không viền riêng.
-3. Không dùng chữ nghiêng cỡ nhỏ hơn thân bài. Lưu ý, nguồn, đầu trang viết chữ đứng.
-4. Hình tự vẽ phải tạo từ notebook `templates/figures.ipynb`. **Cấm tiêu đề, lời giải thích trong hình;** đưa vào tên hình và đoạn văn ngay bên dưới.
-5. Ngoặc tròn dùng ít: không quá hai cặp một đoạn, không để ba đoạn liền nhau đều có.
+1. **Chữ chỉ màu đen,** kể cả chữ trong hình; xanh dương bị trừ nặng nhất. Khối, mũi tên, cột, đường trong hình thì ngược lại, phải có màu.
+2. Đoạn văn căn đều hai bên, thụt đầu dòng 1,27 cm. Đề mục căn trái. Danh sách lùi vào, dấu ở giữa khoảng tab. Hình và tên hình căn giữa.
+3. Bảng dùng kiểu `Table Grid` có sẵn, không tô nền. Hàng đầu, cột số, cột chữ ngắn căn giữa; cột chữ dài căn trái.
+4. Không dùng chữ nghiêng cỡ nhỏ hơn thân bài. Lưu ý, nguồn, đầu trang viết chữ đứng.
+5. Hình tự vẽ phải tạo từ notebook `templates/figures.ipynb`. **Cấm tiêu đề, lời giải thích, số thứ tự trong khối.** Câu dẫn kết bằng dấu hai chấm, rồi hình, tên hình, đoạn giải thích.
+6. Ngoặc tròn dùng ít: không quá hai cặp một đoạn, không để ba đoạn liền nhau đều có.
 
-`format_docx.py` tự sửa ba luật đầu. Hai luật sau phải tự viết lại, vẽ lại. Tệp của người dùng thì chỉ báo điểm, họ đồng ý mới sửa; mẫu của cơ quan, trường có màu thì theo mẫu đó.
+`format_docx.py` tự sửa bốn luật đầu trong Word. Hai luật sau phải tự viết lại, vẽ lại. Nơi nhận có mẫu riêng thì đổi `--profile` ở cả `format_docx.py`, `check_style.py`, `change_report.py`. Tệp của người dùng thì chỉ báo điểm, họ đồng ý mới sửa; mẫu của cơ quan, trường có màu thì theo mẫu đó.
 
 Mẫu trình bày: `profiles/README.md`. Quy tắc: `references/formatting.md`. Ý nghĩa dấu vết trong tệp: `references/docx-traces.md`.
 
@@ -152,6 +153,6 @@ Người học chịu trách nhiệm về nội dung và phải giải thích đ
 | `references/docx-traces.md` | Dấu vết trong .docx, đúng và sai tới đâu |
 | `references/measurements.md` | Bảng số đo, tự sinh |
 | `profiles/` | Mẫu lề, phông, cỡ chữ: `office/`, `university/` theo ngành |
-| `templates/figures.ipynb` | Notebook vẽ hình đen trắng, chép ra rồi thay số liệu |
+| `templates/figures.ipynb` | Notebook vẽ hình chữ đen, khối màu; chép ra rồi thay số liệu |
 | `data/behavior-and-structure.json` | Hành vi viết, dấu hiệu từ ngữ, dấu vết .docx, quy ước, mức trừ điểm trình bày |
 | `scripts/` | Python 3.9 trở lên. Riêng `render_pages.py` cần LibreOffice hoặc Docker, và `pymupdf`; vẽ hình cần `nbconvert`, `ipykernel`, `matplotlib` |

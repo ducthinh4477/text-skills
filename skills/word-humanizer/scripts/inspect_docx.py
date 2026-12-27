@@ -140,10 +140,41 @@ def phan_loai(d):
                 yield x, "ten_tham_khao", 0, r
                 continue
         ngan = len(t.split()) <= 40
-        loai = "de_muc" if cap else "ten_bang" if ngan and re.match(r"Bảng \d+(?:\.\d+)*\s*[.:]\s", t) else \
-            "ten_hinh" if ngan and re.match(r"Hình \d+(?:\.\d+)*\s*[.:]\s", t) else \
+        loai = "de_muc" if cap else "ten_bang" if ngan and re.match(r"Bảng (?:[A-Z]\.)?\d+(?:\.\d+)*\s*[.:]\s", t) else \
+            "ten_hinh" if ngan and re.match(r"Hình (?:[A-Z]\.)?\d+(?:\.\d+)*\s*[.:]\s", t) else \
             "tai_lieu_tham_khao" if tham_khao else "bang" if x.trong_bang else "than_bai"
         yield x, loai, cap, r
+
+
+def co_hinh(x):
+    """Đoạn chỉ chứa hình đặt cùng dòng chữ, không phải hình trôi."""
+    return not x.chu.strip() and any(n.tag.endswith(("}inline", "}pict", "}blip")) for n in x.p.iter()) and not any(n.tag.endswith("}anchor") for n in x.p.iter())
+
+
+def lech_doan(d, q):
+    """(mã, đoạn, lùi trái, lùi dòng đầu) của đoạn cần chỉnh thụt lề; hình chưa căn giữa có mã "hinh"."""
+    thut, ds = q.get("than_bai", {}).get("thut"), q.get("danh_sach")
+    dau_bai = next((x.so for x in d.doan if x.cap_de_muc() == 1 and x.chu.strip()), 0)
+    for x in d.doan:
+        if x.so >= dau_bai and not x.trong_bang and co_hinh(x) and (gia_tri(x.pp("jc")) != "center" or any(x.thut())):
+            yield "hinh", x, 0, 0
+    for x, loai, cap, r in phan_loai(d):
+        trai, dau = x.thut()
+        canh, kieu = gia_tri(x.pp("jc"), mac_dinh="left"), (x.chuoi[0]["ten"] or "").lower() if x.chuoi else ""
+        if loai in ("ten_bang", "ten_hinh") and canh == "center" and (trai or dau):
+            yield "ten", x, 0, 0
+        if loai != "than_bai" or x.trong_bang:
+            continue
+        if n := x.danh_sach():
+            bac = max(n[1], int(m[1]) - 1 if (m := re.search(r"list (?:bullet|number) (\d)$", kieu)) else 0)
+            if ds and trai + dau < 567 * (ds["dau"] + ds["chu"] * bac) - 170:
+                yield "danh_sach", x, round(567 * ds["chu"] * (bac + 1)), -round(567 * (ds["chu"] - ds["dau"]))
+        elif thut and canh not in ("center", "right", "end") and not trai and not kieu.startswith("toc") and not re.search(r"\t\s*\d+$|^[-+•]\s", x.chu.strip()) \
+                and not re.search(DON_CACH, x.phong(r) or "") and dich(dau / 567, thut, 0.06) is not None:
+            yield "thut", x, 0, round(567 * dich(dau / 567, thut, 0.06))
+
+
+TEN_THUT = {"thut": "đoạn văn chưa thụt đầu dòng đúng mẫu", "danh_sach": "danh sách sát lề trái", "hinh": "hình chưa căn giữa", "ten": "tên hình, tên bảng bị thụt nên lệch giữa"}
 
 
 def quy_cach(d, q):
@@ -185,6 +216,8 @@ def quy_cach(d, q):
             them(f"{nhan} căn {CANH.get(canh, canh)}, quy định căn {CANH[y['can']]}", x)
         if loai == "than_bai" and len(t) > 60 and "gian_dong" in q and x.gian_dong() is not None and dich(x.gian_dong(), q["gian_dong"]) is not None:
             them(f"giãn dòng {x.gian_dong()}, quy định {viet(q['gian_dong'])}", x)
+    for ma, x, *_ in lech_doan(d, q):
+        them(TEN_THUT[ma], x)
     loi += [f"{k}: {len(v)} đoạn (số {', '.join(map(str, v[:6]))}{'...' if len(v) > 6 else ''})"
             for k, v in sorted(gom.items(), key=lambda kv: -len(kv[1]))]
     return loi

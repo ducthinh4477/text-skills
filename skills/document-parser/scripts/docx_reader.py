@@ -94,18 +94,21 @@ class Docx:
         return [self._kieu[m] for m in da_qua]
 
     def _doc_danh_sach(self):
-        self.cap_ds = {}
+        self.cap_ds, self.thut_ds = {}, {}
         n = self.xml("word/numbering.xml")
         if n is None:
             return
-        khung = {}
+        khung, lui = {}, {}
         for a in n.iter(w("abstractNum")):
             khung[a.get(w("abstractNumId"))] = {
                 c.get(w("ilvl")): (gia_tri(c.find(w("numFmt")), mac_dinh="decimal"),
                                    gia_tri(c.find(w("lvlText")), mac_dinh=""),
                                    int(gia_tri(c.find(w("start")), mac_dinh="1")))
                 for c in a.findall(w("lvl"))}
+            lui[a.get(w("abstractNumId"))] = {c.get(w("ilvl")): c.find(f"{w('pPr')}/{w('ind')}") for c in a.findall(w("lvl"))}
         for m in n.iter(w("num")):
+            for cap, v in lui.get(gia_tri(m.find(w("abstractNumId"))), {}).items():
+                self.thut_ds[(m.get(w("numId")), cap)] = v
             for cap, v in khung.get(gia_tri(m.find(w("abstractNumId"))), {}).items():
                 self.cap_ds[(m.get(w("numId")), cap)] = v
 
@@ -176,6 +179,22 @@ class Doan:
         if s is None or not s.get(w("line")):
             return 1.0
         return round(int(s.get(w("line"))) / 240, 2) if s.get(w("lineRule"), "auto") == "auto" else None
+
+    def thut(self):
+        """(lùi trái, lùi dòng đầu) tính bằng twip, 567 twip là 1 cm. Dòng đầu âm nghĩa là lùi treo."""
+        n, rieng = self.pp("numPr"), [] if self.pPr is None else [self.pPr.find(w("ind"))]
+        ds = [] if n is None else [self.doc.thut_ds.get((gia_tri(n.find(w("numId"))), gia_tri(n.find(w("ilvl")), mac_dinh="0")))]
+        kieu = [k["pPr"].find(w("ind")) for k in self.chuoi if k["pPr"] is not None]
+        so_rieng = self.pPr is not None and self.pPr.find(w("numPr")) is not None
+        trai = dau = None
+        for i in [*rieng, *(ds + kieu if so_rieng else kieu + ds)]:
+            if i is None:
+                continue
+            if trai is None:
+                trai = i.get(w("left"), i.get(w("start")))
+            if dau is None:
+                dau = "-" + i.get(w("hanging")) if i.get(w("hanging")) else i.get(w("firstLine"))
+        return int(float(trai or 0)), int(float(dau or 0))
 
     def cap_de_muc(self):
         for k in self.chuoi:

@@ -8,14 +8,16 @@
 --scope chọn phần được phép sửa, cách nhau bằng dấu phẩy:
   margins       lề trang                     captions     tên hình, tên bảng
   font          phông chữ                    tables       cỡ chữ trong bảng
-  headings      mọi đề mục                   table-rows   không cắt hàng, giữ bảng ngắn trọn một trang
+  headings      mọi đề mục                   table-rows   không cắt hàng, giữ bảng ngắn, câu dẫn, hình cùng trang
   headings-2    chỉ đề mục cấp 2 (1-9)       body         thân bài: cỡ, căn lề, giãn dòng
   references    tài liệu tham khảo          black-white  chữ, đường kẻ về đen, bỏ tô nền (cả bìa, đầu trang, chân trang)
   table-grid    bảng về Table Grid trơn      italics      chữ nghiêng nhỏ hơn thân bài thành chữ đứng
+  cell-align    căn ô bảng theo loại dữ liệu indent       thụt đầu dòng, danh sách không sát lề, hình căn giữa
 Mặc định là tất cả. Phần không chọn được giữ nguyên từng byte. Bìa (trước đề mục cấp 1 đầu tiên) chỉ chịu tác động của lề trang,
 black-white, table-grid và italics.
 """
 import argparse
+import json
 import re
 import sys
 import zipfile
@@ -23,11 +25,11 @@ from collections import Counter
 from pathlib import Path
 from xml.parsers import expat
 
-from check_style import PHAN_CHU, bang_lech, cac_phan, co_than, het_bia, la_bo_cuc, la_nghieng_nho, ma_luoi
+from check_style import DU_LIEU, PHAN_CHU, bang_lech, cac_phan, co_than, het_bia, la_bo_cuc, la_nghieng_nho, lech_o, ma_luoi
 from docx_reader import Docx, LoiTep, bat, gia_tri, w
-from inspect_docx import DON_CACH, TEN_LE, TEN_LOAI, dich, nap_mau, phan_loai, quy_cach
+from inspect_docx import DON_CACH, TEN_LE, TEN_LOAI, co_hinh, dich, lech_doan, nap_mau, phan_loai, quy_cach
 
-PHAM_VI = ("margins", "font", "headings", "captions", "tables", "table-rows", "body", "references", "black-white", "table-grid", "italics")
+PHAM_VI = ("margins", "font", "headings", "captions", "tables", "table-rows", "body", "references", "black-white", "table-grid", "italics", "cell-align", "indent")
 PHAN = {"ten_bang": "captions", "ten_hinh": "captions", "bang": "tables", "than_bai": "body", "tai_lieu_tham_khao": "references"}
 HANG_GIU = 30  # bảng dài hơn mức này thì cho sang trang, chỉ lặp hàng đầu
 RPR = ("rStyle rFonts b bCs i iCs caps smallCaps strike dstrike outline shadow emboss imprint noProof snapToGrid vanish webHidden color "
@@ -38,6 +40,8 @@ PPR = ("pStyle keepNext keepLines pageBreakBefore framePr widowControl numPr sup
 
 TBLPR = ("tblStyle tblpPr tblOverlap bidiVisual tblStyleRowBandSize tblStyleColBandSize tblW jc tblCellSpacing tblInd tblBorders shd tblLayout "
          "tblCellMar tblLook tblCaption tblDescription tblPrChange").split()
+TCPR = "cnfStyle tcW gridSpan hMerge vMerge tcBorders shd noWrap tcMar textDirection tcFitText vAlign hideMark".split()
+TEN_LECH = {"thut": "thân bài: thụt đầu dòng", "danh_sach": "danh sách: lùi vào giữa khoảng tab", "hinh": "hình: căn giữa", "ten": "tên hình, tên bảng: bỏ thụt để vào giữa"}
 TABLE_GRID = ('<w:style w:type="table" w:styleId="TableGrid"><w:name w:val="Table Grid"/><w:uiPriority w:val="39"/><w:pPr><w:spacing w:after="0" w:line="240" '
               'w:lineRule="auto"/></w:pPr><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblBorders>'
               + "".join(f'<w:{c} w:val="single" w:sz="4" w:space="0" w:color="auto"/>' for c in ("top", "left", "bottom", "right", "insideH", "insideV"))
@@ -112,7 +116,7 @@ class Sua:
         sua = []
         for nut, hop, tt in self.dat.values():
             h = nut.tim("w:" + hop)
-            thu_tu = {"rPr": RPR, "pPr": PPR, "tblPr": TBLPR}.get(hop)
+            thu_tu = {"rPr": RPR, "pPr": PPR, "tblPr": TBLPR, "tcPr": TCPR}.get(hop)
             con = [(c.ten[2:] if c.ten.startswith("w:") else c.ten, self.b[c.dau:c.het]) for c in h.con] if h else []
             for ten, moi in tt.items():
                 con = [(t, x) for t, x in con if t != ten]
@@ -265,6 +269,12 @@ def sua_than(d, q, pv, b):
             dem["tên bảng: giữ cùng trang với bảng"] += 1
     if "table-rows" in pv:
         sua_bang(d, s, P, dem)
+        bia = het_bia(d)
+        for x, sau in zip(d.doan, d.doan[1:]):
+            dan = x.chu.strip().endswith(":") and (co_hinh(sau) or sau.danh_sach())
+            if x.so >= bia and not x.trong_bang and not sau.trong_bang and (dan or co_hinh(x)) and not bat(x.pp("keepNext")):
+                s.them(P[x.so], "pPr", "keepNext", "<w:keepNext/>")
+                dem["câu dẫn, hình: giữ cùng trang với phần sau"] += 1
     b2 = None
     le = [x for x in s.goc.duyet("w:pgMar") if "moi" in x.a]
     s.dat = {k: v for k, v in s.dat.items() if v}
@@ -320,14 +330,15 @@ def den_trang(b, la_kieu, dem):
     return re.sub(rb"<w:style\b.*?</w:style>" if la_kieu else rb"(?s).+", mot, b, flags=re.S)
 
 
-def trinh_bay(tep, pv, dem):
+def trinh_bay(tep, pv, dem, q):
     """Luật trình bày trong quy_uoc.trinh_bay: {tên phần: nội dung mới}. Chạy sau khi cỡ chữ đã đúng mẫu."""
     d, thay = Docx(tep), {}
     co, bia, luoi = co_than(d), het_bia(d), ma_luoi(d)
     for n, doan in cac_phan(d):
         s = Sua(d.chu(n))
+        P = list(cac_nut(s.goc, "w:p"))
         if "italics" in pv:
-            for x, p in zip(doan, cac_nut(s.goc, "w:p")):
+            for x, p in zip(doan, P):
                 for r, nr in zip(x.run, cac_run(p)):
                     if la_nghieng_nho(x, r, co):
                         for t in ("i", "iCs"):
@@ -347,6 +358,27 @@ def trinh_bay(tep, pv, dem):
                         for ten in ("tcBorders", "shd"):
                             s.them(o, "tcPr", ten, None)
                 dem["bảng về Table Grid"] += 1
+        if "indent" in pv and n == "word/document.xml":
+            for ma, x, trai, dau in lech_doan(d, q):
+                pp = P[x.so].tim("w:pPr")
+                cu = pp.tim("w:ind") if pp else None
+                a = {k: v for k, v in (cu.a if cu else {}).items() if k in ("w:right", "w:end")}
+                a.update({"w:left": str(trai), "w:hanging" if dau < 0 else "w:firstLine": str(abs(dau))})
+                s.them(P[x.so], "pPr", "ind", "<w:ind " + " ".join(f'{k}="{v}"' for k, v in a.items()) + "/>")
+                if ma == "hinh":
+                    s.them(P[x.so], "pPr", "jc", '<w:jc w:val="center"/>')
+                dem[TEN_LECH[ma]] += 1
+        if "cell-align" in pv and n == "word/document.xml":
+            luat = json.loads(DU_LIEU.read_text(encoding="utf-8"))["quy_uoc"]["trinh_bay"]["o_bang"]
+            so, o_nut = {x.p: x.so for x in doan}, dict(zip((id(o) for o in d.goc.iter(w("tc"))), s.goc.duyet("w:tc")))
+            for t in d.than.iter(w("tbl")):
+                if so.get(next(t.iter(w("p")), None), 0) < bia or la_bo_cuc(t) or not (sai := lech_o(d, t, luat)):
+                    continue
+                for o, x, can in sai:
+                    s.them(P[x.so], "pPr", "jc", f'<w:jc w:val="{can}"/>')
+                for o in t.iter(w("tc")):
+                    s.them(o_nut[id(o)], "tcPr", "vAlign", '<w:vAlign w:val="center"/>')
+                dem["ô bảng: căn theo loại dữ liệu"] += len(sai)
         thay[n] = s.ap() if s.dat else d.chu(n)
     if (kieu := d.chu("word/styles.xml")) and dem["bảng về Table Grid"] and not luoi:
         thay["word/styles.xml"] = kieu.replace(b"</w:styles>", TABLE_GRID + b"</w:styles>")
@@ -381,8 +413,8 @@ def chuan_hoa(vao, ra, q, pv=PHAM_VI):
         thay = {"word/document.xml": b, **({"word/styles.xml": d2.chu("word/styles.xml")} if nguon is tam else {})}
         d2.zip.close()
         ghi(vao, tam, thay)
-        if pv & {"black-white", "table-grid", "italics"}:
-            thay.update(trinh_bay(tam, pv, dem))
+        if pv & {"black-white", "table-grid", "italics", "cell-align", "indent"}:
+            thay.update(trinh_bay(tam, pv, dem, q))
             ghi(vao, tam, thay)
         kq = Docx(tam)
         if [x.chu for x in kq.doan] != [x.chu for x in d.doan]:
