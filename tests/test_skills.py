@@ -353,6 +353,16 @@ class BaoCao(CoTam):
                          f'<w:t>{chu}</w:t><w:fldChar w:fldCharType="end"/>')
         self.assertEqual([change_report.muc_luc_trong(x) for x in (f("Bấm F9 để cập nhật"), f("1. Mở đầu 3"), "<w:p/>")], [True, False, False])
 
+    def test_ma_noi_bo_va_so_trang_muc_luc(self):
+        ws = self.t / "ws"
+        (self.t / "n.txt").write_text("Bán 412 triệu.", encoding="utf-8")
+        kg.tao(ws)
+        kg.them(ws, [str(self.t / "n.txt")])
+        a = self.t / "a.md"
+        a.write_text("Kết quả bán hàng\t18\n\nBán 412 triệu (S01).\n", encoding="utf-8")
+        r = change_report.bao_cao(a, None, ws)[1]
+        self.assertEqual((self.muc(r, "Mã tài liệu nội bộ"), self.muc(r, "con số không thấy")), (["CAO"], []))
+
     def test_nhac_nguoi_doc(self):
         a = self.t / "a.md"
         a.write_text("# Bài\n\n" + "Chạy `change_report.py --strict` rồi mở w:pPr trong ket_qua.json để xem.\n\n" * 8 + "| Cột một | Cột hai |\n|---|---|\n" + "| nội dung dài nằm trong bảng | thêm chữ nữa |\n" * 90, encoding="utf-8")

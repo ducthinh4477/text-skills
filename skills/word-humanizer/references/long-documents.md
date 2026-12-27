@@ -19,6 +19,7 @@ Lỗi hay gặp nhất của bài dài: trợ lý đọc nhiều tài liệu r�
 - **Quản lý, khách hàng, người không làm kỹ thuật:** gọi bằng tên việc, không gọi bằng tên tệp, tên hàm, tùy chọn lệnh. "Bước báo cáo rủi ro", không phải "`change_report.py --strict`". Thuật ngữ bắt buộc thì giải nghĩa ở lần đầu.
 - Chi tiết kỹ thuật gom vào phụ lục ở cuối, phần chính chỉ nói nó có ý nghĩa gì với người nhận.
 - Mỗi chương trả lời một câu hỏi người nhận sẽ hỏi: dùng được việc gì, sai thì sao, tốn gì, bắt đầu từ đâu. Có ví dụ thật thì kể một ví dụ, đừng liệt kê đủ mọi tính năng.
+- Mỗi mục trong phần chính giữ ba tới năm con số người nhận dùng để quyết định, bảng số đầy đủ để phụ lục. Đọc liền một đoạn mười con số thì không ai nhớ số nào.
 - Đề mục đọc riêng cũng hiểu: "Ba việc nên thử trước", không phải "Phân tích và đánh giá tổng quan".
 
 ## Bảng
@@ -47,4 +48,10 @@ Trường TOC chỉ có nội dung khi Word cập nhật, nên tệp mới tạo
 
 ## Xem bằng mắt
 
-Đếm trang bằng tệp PDF đã đổi ra, không đoán từ số chữ. Mở **từng** trang, không chỉ ảnh ghép. Ghi vào báo cáo: đã xem trang nào, thấy lỗi gì, sửa mấy vòng.
+Đếm trang bằng tệp PDF đã đổi ra, không đoán từ số chữ. Mở **từng** trang, không chỉ ảnh ghép. Trong bài dài hay sót:
+
+- Trang trống từ một phần ba trở lên vì bảng bị đẩy sang trang sau: đưa đoạn văn kế tiếp lên trước bảng.
+- Số trang, tên bảng, đầu trang khác cỡ hoặc khác phông với chữ bên cạnh.
+- Cột chữ dài và cột chữ ngắn rộng bằng nhau: cột dài phải rộng hơn.
+
+Ghi vào báo cáo: đã xem trang nào, thấy lỗi gì, sửa mấy vòng.

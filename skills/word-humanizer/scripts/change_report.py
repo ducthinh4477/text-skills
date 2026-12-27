@@ -127,12 +127,14 @@ def rui_ro_chu(doan, goc, nguon, tep_nguon_co):
     for mau in MA_AI:
         if m := re.findall(mau, toan, re.M):
             r.append((CAO, f"Còn câu hoặc mã của trợ lý AI trong bài: {str(m[0])[:60]!r} ({len(m)} chỗ)", "Xóa, và kiểm tra nguồn mà nó trỏ tới"))
+    if nguon and (m := re.findall(r"\bS\d{2}\b", toan)):
+        r.append((CAO, f"Mã tài liệu nội bộ còn trong bài: {', '.join(sorted(set(m))[:6])} ({len(m)} chỗ)", "Người đọc không biết S01 là gì. Thay bằng tên tài liệu, hoặc bỏ"))
     if m := re.findall(CHO_TRONG, toan):
         r.append((CAO, f"Còn {len(m)} chỗ trống chưa điền: {', '.join(m[:4])}", "Người viết phải điền, trợ lý không được bịa"))
     if tep_nguon_co:
         co = set(cac_so("\n".join([*(t for _, t, *_ in goc or []), *nguon.values()])))
         # bỏ mã tài liệu, ngày tháng, số mục, số hình: không phải số liệu
-        so = re.sub(CHO_TRONG, " ", re.sub(KHONG_PHAI_SO_LIEU, " ", toan))
+        so = re.sub(CHO_TRONG, " ", re.sub(KHONG_PHAI_SO_LIEU, " ", re.sub(r"(?m)\t\s*\d+$", "", toan)))  # bỏ số trang trong mục lục
         co |= {gon(x) for x in co}
         la = sorted(x for x in set(cac_so(so)) if gon(x) not in co and len(re.sub(r"\D", "", x)) >= 2)
         tong = tong_cot(nguon)

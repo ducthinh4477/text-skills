@@ -1,5 +1,11 @@
 # Thay đổi
 
+## 2.2.2 (27/12/2026)
+
+- Báo mục CAO khi mã tài liệu nội bộ (S01, S02) còn trong bài giao đi. Phiên thử trước để lọt 105 chỗ.
+- `long-documents.md`: giới hạn số liệu trong phần chính, các lỗi trình bày hay sót khi xem trang.
+- Số trang trong mục lục không còn bị coi là số lạ.
+
 ## 2.2.1 (27/12/2026)
 
 Sửa theo kết quả một phiên Antigravity cách ly viết báo cáo 19 trang bằng bản 2.2.0.

@@ -22,6 +22,7 @@ Còn mục CAO thì không gọi là bản cuối, không nói "đã sẵn sàng
 | Trích dẫn chưa kiểm hoặc sai | CAO | AI hay ghép tên thật với bài không có thật |
 | Con số không có trong bản gốc hay tài liệu | CAO | Có thể là số bịa |
 | Trùng nguyên văn từ 12 chữ với tài liệu tham khảo | CAO | Dễ bị coi là đạo văn. Bài của chính người dùng thì bỏ qua |
+| Mã tài liệu nội bộ S01, S02 còn trong bài | CAO | Người đọc không hiểu |
 | Chỗ trống `[cần bổ sung]`, `TODO` | CAO | Gửi đi là lộ bài chưa xong |
 | Tệp có sẵn bị sửa hoặc xóa | CAO | Có thể mất dữ liệu |
 | Theo dõi sửa đổi, chú thích còn trong Word | CAO | Người nhận đọc được cả lời trao đổi nội bộ |
