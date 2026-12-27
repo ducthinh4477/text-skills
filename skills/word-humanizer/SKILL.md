@@ -33,7 +33,7 @@ Cách làm cho từng công cụ (Claude Code, OpenCode, Antigravity, chatbot we
 
 ## Bốn điều không làm
 
-1. **Không bịa.** Số liệu, trải nghiệm, khó khăn, nguyên nhân chỉ lấy từ bài và lời người dùng. Thiếu thì ghi `[cần bổ sung: ...]`.
+1. **Không bịa.** Số liệu, trải nghiệm, khó khăn, nguyên nhân chỉ lấy từ bài và lời người dùng. Thiếu thì ghi `[cần bổ sung: ...]`. Nguồn nói tới đâu viết tới đó: sổ ghi "máy dừng vì hỏng van" thì không viết cả 5 lần dừng đều do van. Đề nghị không có trong nguồn thì ghi rõ là đề xuất của người viết.
 2. **Không cố ý viết sai.** Không chèn lỗi chính tả hay kiến thức sai để "giống người". Sự không hoàn hảo thể hiện bằng hạn chế có thật của đề tài.
 3. **Không sửa dấu vết quá trình làm bài.** Không đổi tác giả, thời gian chỉnh sửa, số lần lưu, rsid, và không giả lịch sử gõ. Những thứ đó phải đúng với thực tế.
 4. **Không hứa qua được máy dò AI.** Skill không chấm điểm "giống AI". Người dùng hỏi thì nói thẳng, kèm số đo ở `references/measurements.md`.
@@ -142,7 +142,8 @@ python3 scripts/change_report.py out.docx --original essay.docx --workspace <ws>
 **Bắt buộc mỗi khi tạo, sửa hoặc xóa tệp.** Tin nhắn trả kết quả gồm:
 
 1. Tệp nào được tạo, sửa, xóa; sửa chỗ sai nào; đã xem những trang nào; việc người dùng phải tự làm như cập nhật mục lục.
-2. **Nguyên văn phần script in dưới dòng "DÁN NGUYÊN VĂN".** Không tóm tắt, không bỏ mục nào. Báo nhầm thì vẫn dán, rồi ghi thêm vì sao nhầm.
+2. **Câu tự suy ra:** nguyên nhân, đánh giá, đề nghị trong bài mà nguồn không ghi. Đọc lại từng câu có "do", "vì", "nên", "cho thấy" và từng đề nghị, đối chiếu với nguồn. Máy không bắt được lỗi này, kể cả khi điểm là 100.
+3. **Nguyên văn phần script in dưới dòng "DÁN NGUYÊN VĂN".** Không tóm tắt, không bỏ mục nào. Báo nhầm thì vẫn dán, rồi ghi thêm vì sao nhầm.
 
 Còn mục CAO thì không gọi là bản cuối. Chi tiết: `references/risk-notice.md`.
 

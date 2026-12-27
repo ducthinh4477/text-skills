@@ -298,6 +298,7 @@ def bao_cao(ket_qua, goc=None, ws=None, trich=None, notebook=None, mau="office/g
     md = [f"# Báo cáo thay đổi: {kq.name}", "", f"Còn **{sum(x[0] == CAO for x in r)} mục CAO**, {sum(x[0] == XEM for x in r)} mục cần xem.", "", *([diem, ""] if diem else []), "## 1. Tệp", ""]
     md.append(f"- Kết quả: {kq.name}")
     if doi is not None and b.get("watch"):
+        md.append("\nTrong thư mục của bạn, không tính `writing-workspace/`:\n")
         for ten, k in (("Tạo mới", "moi"), ("Sửa", "sua"), ("Xóa hoặc đổi tên", "xoa")):
             md.append(f"- {ten}: " + (", ".join(doi[k][:20]) + (f" và {len(doi[k]) - 20} tệp nữa" if len(doi[k]) > 20 else "") if doi[k] else "không"))
     else:
@@ -320,7 +321,7 @@ def bao_cao(ket_qua, goc=None, ws=None, trich=None, notebook=None, mau="office/g
     md += ["", "## 3. Rủi ro", ""]
     md += ["| Mức | Vấn đề | Nên làm |", "|---|---|---|", *(f"| {a} | {o(x)} | {o(y)} |" for a, x, y in r)] if r else ["Script không thấy gì bất thường."]
     md += ["", "## 4. Điều trợ lý tự chọn", ""]
-    md += [f"- {HOI[k][0]} {v['value']}" for k, v in b["answers"].items() if v["from"] == "default"] or ["Không có."] if b else ["Không dùng không gian làm việc nên không có bản ghi."]
+    md += [f"- {HOI[k][0]} **Tự chọn:** {v['value']}" for k, v in b["answers"].items() if v["from"] == "default"] or ["Không có."] if b else ["Không dùng không gian làm việc nên không có bản ghi."]
     md += ["", "## 5. Cảnh báo và giới hạn trách nhiệm", "", CANH_BAO, ""]
     return "\n".join(md), r
 
@@ -334,7 +335,7 @@ def tin_nhan(r, ws, tep):
         ra.append(f"\nCòn {khac} mục nên xem trong `{tep}`.")
     md = [(k, v) for k, v in json.loads((Path(ws) / "brief.json").read_text(encoding="utf-8"))["answers"].items() if v["from"] == "default"] if ws else []
     if md:
-        ra += ["\n**Bạn chưa trả lời nên mình tự chọn,** sai chỗ nào thì nói để mình sửa:"] + [f"- {HOI[k][0]} {v['value']}" for k, v in md]
+        ra += ["\n**Bạn chưa trả lời nên mình tự chọn,** sai chỗ nào thì nói để mình sửa:"] + [f"- {HOI[k][0]} **Tự chọn:** {v['value']}" for k, v in md]
     return "\n".join(ra + ["\n⚠️ AI đã viết hoặc sửa tệp này. Bạn kiểm tra số liệu, trích dẫn trước khi gửi; người gửi chịu trách nhiệm về nội dung."])
 
 

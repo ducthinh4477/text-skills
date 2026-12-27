@@ -1,5 +1,10 @@
 # Thay đổi
 
+## 2.6.3 (27/12/2026)
+
+- Không mở rộng nguyên nhân ra ngoài điều nguồn ghi; tin nhắn trả kết quả phải kể các câu tự suy ra. Phiên thử đạt 100/100 vẫn gán cả 5 lần dừng máy cho một lỗi mà sổ chỉ nhắc chung.
+- Báo cáo thay đổi: nói rõ mục "Tạo mới" không tính `writing-workspace/`; tách câu hỏi khỏi phần trợ lý tự chọn.
+
 ## 2.6.2 (27/12/2026)
 
 - `web-prompt.md`: không tự thêm việc đã bàn, đã chốt, hậu quả; khối cuối bài phải kể câu tự suy ra và tên từng chỗ `[cần bổ sung]`; không hỏi cho đủ 3 câu.
