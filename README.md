@@ -28,7 +28,7 @@ Dùng cho một dự án thì chép vào `.claude/skills/` của dự án đó. 
 
 ### Chatbot web
 
-Bản miễn phí thường không mở được link GitHub. Hãy chép nội dung [web-prompt.md](web-prompt.md) vào khung chat, rồi viết việc cần làm vào cuối. Cách này không có các script kiểm tra tệp Word.
+Chatbot mở được link GitHub, như ChatGPT: gửi link kho kèm việc cần làm và yêu cầu làm theo [web-prompt.md](web-prompt.md). Chatbot không mở được link: chép nội dung tệp đó vào khung chat, rồi viết việc cần làm vào cuối. Cả hai cách đều không chạy các script kiểm tra tệp Word.
 
 ### Yêu cầu
 

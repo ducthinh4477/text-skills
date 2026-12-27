@@ -1,5 +1,9 @@
 # Thay đổi
 
+## 2.6.5 (27/12/2026)
+
+- README: sửa câu nói chatbot miễn phí thường không mở được link GitHub. ChatGPT không đăng nhập mở được; Gemini không đăng nhập thì không.
+
 ## 2.6.4 (27/12/2026)
 
 - Đọc được phông theo chủ đề của Word. Trước đây đề mục trong tệp python-docx ra Calibri mà script không thấy, nên không đổi và vẫn chấm 100.
