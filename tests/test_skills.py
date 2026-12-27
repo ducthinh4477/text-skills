@@ -31,7 +31,7 @@ import workspace as kg  # noqa: E402
 import format_docx  # noqa: E402
 import render_pages  # noqa: E402
 import verify_citations as vc  # noqa: E402
-from docx_reader import Docx, LoiTep  # noqa: E402
+from docx_reader import Docx, LoiTep, w  # noqa: E402
 from make_docx import bang, p, tao  # noqa: E402
 
 DL = json.loads((SK / "word-humanizer/data/behavior-and-structure.json").read_text(encoding="utf-8"))
@@ -535,6 +535,23 @@ class BaoCao(CoTam):
                        ("Có năm nhóm lỗi.", 0), ("Xem Bảng 3.1. Phòng có năm nhóm.", 0), ("Bảng 9.9 có năm nhóm.", 0)):
             d = Docx(tao(self.t / "a.docx", p(cau), p("Bảng 3.1. Mức trừ điểm"), bang(*hang)))
             self.assertEqual(len(change_report.dem_lech_bang(d)), n, cau)
+
+    def test_bang_phan_cong_khop_than_bai(self):
+        than = [p("Kho Redis giữ tạm kết quả."), p("Trang quản lý có 9 tab, chạy qua api-gate."), p("Dữ liệu gồm 1.250 đơn.")]
+        for viec, n in (("Dựng kho Redis", 0), ("Làm trang quản lý 9 tab", 0), ("Làm trang quản lý 9 trang", 1), ("Chạy qua api-gate", 0), ("Chạy qua api-main", 1),
+                        ("Lưu tạm bằng Memcached", 1), ("Trong tuần đầu làm kho", 0), ("Nạp 1.250 đơn", 0), ("Gọi 12 khách", 1)):
+            d = Docx(tao(self.t / "a.docx", *than, bang(("STT", "Họ và tên", "Nhiệm vụ"), ("1", "Lan Anh", viec))))
+            self.assertEqual(len(change_report.bang_viec_lech(d)), n, viec)
+        d = Docx(tao(self.t / "a.docx", *than, bang(("Tên", "Vai trò"), ("Memcached", "Kho tạm"))))
+        self.assertEqual(change_report.bang_viec_lech(d), [])
+
+    def test_co_chu_lan_trong_cot(self):
+        o = lambda *x: "<w:tc>" + "".join(x) + "</w:tc>"
+        to = '<w:sz w:val="32"/>'
+        for hang, n in ((o(p("Khảo sát cửa hàng"), p("Vẽ hình", rpr=to)), 1), (o(p("Khảo sát cửa hàng"), p("Vẽ hình")), 0)):
+            t = f'<w:tbl><w:tr>{o(p("Nhiệm vụ", rpr=to))}</w:tr><w:tr>{hang}</w:tr></w:tbl>'
+            d = Docx(tao(self.t / "a.docx", p("Mở đầu"), t))
+            self.assertEqual([len(check_style.co_lan_lon(d, x)) for x in d.than.iter(w("tbl"))], [n])
 
     def test_bang_lech_luoi(self):
         b = lambda *w: ('<w:tbl><w:tblGrid><w:gridCol w:w="2000"/><w:gridCol w:w="2000"/></w:tblGrid><w:tr>'

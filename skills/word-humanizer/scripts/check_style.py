@@ -155,6 +155,23 @@ def lech_o(d, t, luat):
     return ra
 
 
+def co_lan_lon(d, t):
+    """[(đoạn, cỡ, cỡ chung)] của các đoạn khác cỡ với phần lớn cùng cột, tính từ hàng thứ hai. Hay gặp khi dán chữ vào ô."""
+    x_cua, cot, ra = {id(x.p): x for x in d.doan}, {}, []
+    for i, k, n in cot_cua(t):
+        for x in (x_cua[id(p)] for p in n.iter(w("p")) if i and id(p) in x_cua):
+            for r in x.run:
+                if (c := len(x.chu_cua(r).strip())) and x.co_chu(r):
+                    cot.setdefault(k, []).append((x, x.co_chu(r), c))
+    for v in cot.values():
+        dem = Counter()
+        for _, co, c in v:
+            dem[co] += c
+        chung = dem.most_common(1)[0][0]
+        ra += {x.so: (x, co, chung) for x, co, _ in v if co != chung}.values()
+    return ra
+
+
 def diem_anh(b):
     """Tối đa khoảng 300.000 điểm ảnh rải đều, hoặc None nếu máy không có thư viện đọc ảnh."""
     try:
@@ -253,6 +270,8 @@ def soat_trinh_bay(tep, notebook=(), mau="office/general"):
             if so.get(dau, 0) >= bia and not la_bo_cuc(t) and (sai := lech_o(d, t, luat["o_bang"])):
                 n, x, can = sai[0]
                 loi["o_bang"].append(f"bảng thứ {i}: {len(sai)} ô, ví dụ “{x.chu.strip()[:25]}” nên căn {CANH[can]}")
+            if so.get(dau, 0) >= bia and not la_bo_cuc(t):
+                loi["co_o_bang"] += [f"bảng thứ {i}: “{x.chu.strip()[:30]}” cỡ {c:g}, cả cột cỡ {chung:g}" for x, c, chung in co_lan_lon(d, t)]
         for x, loai, cap, _ in phan_loai(d):
             can = (q.get("de_muc", {}).get(str(cap), {}) if cap else q.get("than_bai", {}) if loai == "than_bai" else {}).get("can")
             nay = gia_tri(x.pp("jc"), mac_dinh="left")

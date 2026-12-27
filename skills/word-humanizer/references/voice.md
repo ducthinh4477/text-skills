@@ -25,6 +25,20 @@ Mỗi quy tắc cần thấy ít nhất hai lần. Thấy một lần thì coi l
 
 Giữ nguyên câu họ viết, trừ lỗi rõ ràng. Sửa lỗi nào thì báo lỗi đó.
 
+## Học từ lần người dùng sửa lại
+
+Người dùng nhận bản của trợ lý rồi sửa tiếp thì đó là bài mẫu tốt nhất. Đặt ba bản cạnh nhau: bản gốc, bản trợ lý, bản họ chốt.
+
+| Thấy | Hiểu là |
+|---|---|
+| Họ lấy nguyên câu của trợ lý | Kiểu câu đó dùng tiếp được |
+| Họ trả lại chữ cũ | Trợ lý đã đổi thứ không cần đổi, ví dụ tên cột |
+| Họ bỏ phần trong ngoặc, đưa ý vào câu | Giải thích trong câu, không mở ngoặc |
+| Họ bỏ từ dịch, giữ tên gốc | Đừng dịch tên sản phẩm, tên kỹ thuật |
+| Họ tách một câu thành nhiều dòng | Mỗi dòng một việc |
+
+Bản họ chốt vẫn phải soát. Người dùng có thể giữ lại lỗi do trợ lý đưa vào, như một chữ mà bài không có. Báo riêng những chỗ đó, kèm câu trong bài làm chứng, và để họ quyết định.
+
 ## Lỗi logic hay gặp
 
 | Câu | Vấn đề | Sửa |

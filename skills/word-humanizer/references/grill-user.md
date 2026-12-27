@@ -44,11 +44,29 @@ Bảng này là kinh nghiệm biên tập, không phải kết quả đo. Ngư�
 |---|---|---|
 | Quản lý, người duyệt | Đọc vài dòng đầu rồi tìm con số và việc cần quyết | Kết luận và đề nghị ở đầu, mỗi đoạn một ý, số quan trọng nằm trong câu chứ không chỉ trong bảng |
 | Giảng viên, người chấm | Dò số giữa chữ và bảng, hỏi "vì sao" | Nói lý do chọn, nguồn số, hạn chế có thật; thuật ngữ thống nhất |
+| Người chấm nghiêm khắc, giữ nguyên tắc | Đọc bảng từ trên xuống, gọi từng người trình bày, tìm từng mục trong tệp Word | Mọi việc nêu ra đều có mục trong bài; gọi tên y như bài; theo đúng mẫu đã giao, không tự thêm cột, thêm phần |
 | Đồng nghiệp làm tiếp | Tìm đúng bước mình cần | Đề mục gọi tên việc, bước đánh số, ghi rõ tệp và người phụ trách |
 | Khách hàng | Hỏi "tôi được gì, phải làm gì, bao giờ" | Trả lời ba câu đó trước, bớt từ nội bộ |
 | Kế toán, kiểm toán, pháp chế | Đối chiếu từng con số, từng điều khoản | Đủ đơn vị, kỳ số liệu, căn cứ; không làm tròn trong chữ khi bảng ghi số lẻ |
 | Cơ quan nhà nước | Kiểm thể thức rồi mới đọc nội dung | Đúng mẫu, đúng thẩm quyền, căn cứ còn hiệu lực |
 | Người đọc trên điện thoại | Kéo nhanh, ít mở bảng rộng | Đoạn ngắn, bảng tối đa 3 cột, việc cần làm để riêng một dòng |
+
+## Dự đoán trước, sửa sau
+
+Người dùng tả thói quen của người đọc thì đừng sửa ngay. Viết ra dự đoán trước, để họ thấy vì sao câu bị đổi và chặn lại nếu đoán sai.
+
+1. **Tách điều đã biết và điều đoán.** "Yêu cầu nộp .docx" là điều đã biết. "Chắc sẽ dò từng mục" là lời đoán của người dùng, ghi đúng như vậy, không biến thành tính cách của người đọc.
+2. **Mỗi thói quen đổi ra một việc phải làm.** Không đổi ra được việc nào thì bỏ qua, đừng nhắc cho đủ.
+3. **Sửa, rồi đưa bảng Trước, Sau, Lý do.** Lý do nói người đọc sẽ vướng ở đâu, không nói "cho hay hơn".
+
+| Người dùng kể | Loại | Dự đoán | Việc phải làm |
+|---|---|---|---|
+| "Thầy không nhận thứ gì ngoài tệp Word" | Đã biết | Mở bài dò xem việc này nằm ở đâu | Mỗi dòng trong bảng phải chỉ ra được một mục trong bài |
+| "Thầy gọi từng người lên, theo bảng" | Đã biết | Nghe từ người đầu đến người cuối | Xếp người, xếp việc theo thứ tự các mục của bài |
+| "Thầy ít dùng công nghệ mới" | Người dùng đoán | Vướng ở tên công cụ | Giữ tên công cụ, thêm vài chữ nói nó làm gì |
+| "Phải giống mẫu thầy đưa" | Đã biết | Thấy khác mẫu là hỏi | Giữ nguyên tên cột, số cột, thứ tự cột |
+
+Người dùng lo người chấm soi dấu vết AI thì nói thẳng: skill không che việc dùng AI. Việc nên làm là khai báo theo quy định, viết đúng điều đã làm và tập giải thích từng dòng.
 
 ## Ghi lại
 

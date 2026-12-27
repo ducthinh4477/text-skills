@@ -12,6 +12,27 @@ Dùng để kiểm bố cục, không phải khuôn bắt buộc. Cơ quan đã 
 | Quy trình, hướng dẫn | Khi nào dùng, ai dùng | Bước đánh số, kết quả của mỗi bước, xử lý khi lỗi | Gộp hai thao tác vào một bước, đổi tên nút giữa chừng |
 | Tiểu luận, báo cáo môn học | Bài toán và dữ liệu thật | Cách làm, số đo, hạn chế, tài liệu tham khảo | Lý thuyết dài hơn phần tự làm |
 
+## Bảng phân công nhiệm vụ
+
+Hỏi trước bảng này để làm gì: kế hoạch thực hiện và thứ tự báo cáo, hay chia việc làm tệp, làm slide, thuyết trình. Hai loại viết khác nhau, nhầm là hỏng cả bảng.
+
+1. **Mỗi dòng một việc,** bắt đầu bằng động từ. Không dồn nhiều việc vào một câu nối bằng dấu phẩy.
+2. **Xếp theo thứ tự của bài:** việc nào phải có trước thì đứng trước, cả trong một người lẫn giữa các người.
+3. **Việc nào cũng tìm được trong bài.** Dò từng dòng, ghi số mục. Không thấy mục nào thì hỏi người dùng, đừng tự viết thêm vào bài.
+4. **Gọi đúng tên bài đã gọi.** Bài viết "9 tab" thì bảng không viết "9 trang chức năng". Không thêm chữ làm đổi nghĩa, như "định kỳ" cho việc chỉ chạy một lần.
+5. **Giải thích thuật ngữ ngay trong câu,** không mở ngoặc: "kho Redis, nơi giữ tạm kết quả". Tên sản phẩm để nguyên, không dịch gượng.
+6. **Không đổi tên cột, thêm cột, đổi thứ tự người** khi người dùng không yêu cầu. Thấy nên đổi thì đề xuất riêng.
+7. Các dòng trong ô cùng cỡ chữ, và có gạch đầu dòng để không dính vào nhau khi xuống hàng.
+
+| Trước | Sau | Lý do |
+|---|---|---|
+| Khảo sát, nhập liệu, làm sạch, vẽ biểu đồ | - Khảo sát 40 cửa hàng<br>- Nhập và làm sạch phiếu khảo sát<br>- Vẽ biểu đồ doanh thu theo quận | Bốn việc dính một câu, người nghe không biết đang nói tới việc nào |
+| Xây dựng cache (Redis) | Lưu tạm kết quả tra cứu bằng Redis để trang mở nhanh hơn | Người đọc biết công cụ làm gì mà không cần ngoặc |
+| Xử lý đơn hàng định kỳ | Nạp đơn hàng quý 3 vào cơ sở dữ liệu | Bài chỉ nạp một lần, "định kỳ" là sai |
+| Quản lý quá trình bằng Git | Quản lý phiên bản mã nguồn bằng Git | "Quá trình" không nói rõ quản lý cái gì |
+
+`change_report.py` báo tên riêng và con số có trong cột nhiệm vụ mà thân bài không có. Từ ngữ thường như "định kỳ" thì script không thấy, phải tự dò.
+
 ## Đề mục
 
 Đọc riêng mục lục, người khác phải đoán được bài nói gì. Mục lục mà mục nào cũng cùng một nhịp thì trông như điền khuôn.

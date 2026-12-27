@@ -1,5 +1,5 @@
 {
- "phien_ban": "2.4.0",
+ "phien_ban": "2.5.0",
  "cap_nhat": "2026-12-27",
  "mo_ta": "Một tệp dữ liệu dùng chung: hành vi viết, dấu hiệu từ ngữ có số đo, dấu vết cấu trúc .docx, quy ước văn phong và quy định trình bày.",
  "hanh_vi": {
@@ -902,6 +902,13 @@
      "toi_da": 15,
      "muc": "CẦN XEM",
      "sua": "format_docx.py --scope cell-align"
+    },
+    "co_o_bang": {
+     "ten": "Chữ trong cùng một cột của bảng có cỡ khác nhau",
+     "tru": 3,
+     "toi_da": 9,
+     "muc": "CẦN XEM",
+     "sua": "format_docx.py --scope tables, hoặc chọn cả cột trong Word rồi đặt lại một cỡ"
     },
     "nghieng_nho": {
      "ten": "Chữ nghiêng cỡ nhỏ hơn thân bài",

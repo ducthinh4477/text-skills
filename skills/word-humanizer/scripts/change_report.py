@@ -32,6 +32,8 @@ KHONG_PHAI_SO_LIEU = (r"(?im)\bS\d{2}\b|\b(?:tháng|ngày|quý|năm|mục|chươ
                       r"|\[\d{1,3}\]|https?://\S+|\b\d{1,3}(?:\.\d{1,3}){3}\b|[\w-]+\.(?:csv|xlsx?|docx?|pdf|txt|md|pptx?)\b|^\W*\d{1,2}(?:\.\d{1,2})*\.?\s")
 SO_CHU = {t: i for i, t in enumerate("hai ba bốn năm sáu bảy tám chín mười".split(), 2)}
 DEM = re.compile(r"\b(" + "|".join(SO_CHU) + r"|\d{1,2}) (?:nhóm|loại|lỗi|mục|mẫu|bộ|thành phần|dấu|tiêu chí|rủi ro|bước|chức năng|công cụ|hạng mục|đầu việc|yêu cầu|phương án)\b", re.I)
+COT_VIEC = r"(?i)(?:nội dung )?(?:nhiệm vụ|công việc|phần việc|đầu việc|phân công)\b"
+TEN_LATIN = r"[A-Za-z][A-Za-z0-9]*(?:[-.][A-Za-z0-9]+)*"
 CANH_BAO = """Trợ lý AI đã viết hoặc sửa tệp này. Người gửi, người nộp chịu trách nhiệm về nội dung.
 
 - Kiểm tra lại số liệu, tên riêng, căn cứ và từng trích dẫn trước khi dùng. AI có thể sai mà câu văn vẫn trôi chảy.
@@ -105,6 +107,8 @@ def rui_ro_docx(p):
         r.append((XEM, f"{n} bảng có độ rộng ô không khớp lưới cột", "Đặt w:gridCol bằng đúng w:tcW, nếu không PDF có thể vẽ các cột rộng bằng nhau"))
     if m := dem_lech_bang(d):
         r.append((XEM, f"Số đếm trong câu khác số hàng của bảng: {'; '.join(m[:4])}", "Đếm lại rồi sửa câu hoặc bảng"))
+    if m := bang_viec_lech(d):
+        r.append((XEM, f"Bảng phân công nói khác thân bài: {'; '.join(m[:5])}", "Gọi đúng tên và số mà thân bài dùng. Việc chưa có trong thân bài thì viết thêm, hoặc bỏ khỏi bảng"))
     if muc_luc_trong(phan.get("word/document.xml", b"").decode("utf-8", "replace")):
         r.append((XEM, "Mục lục trong tệp Word còn trống", "Điền sẵn các dòng theo số trang của PDF, hoặc mở Word bấm Ctrl+A rồi F9 trước khi gửi"))
     if chim:
@@ -182,6 +186,31 @@ def dem_lech_bang(d):
                 n = int(SO_CHU.get(k[1].lower(), k[1] if k[1].isdigit() else 0)) if k else 0
                 if n and m[1] in ten and ten[m[1]] - n not in (0, 1):
                     ra.append(f"Bảng {m[1]} có {ten[m[1]]} hàng, câu viết “{k[0]}”")
+    return list(dict.fromkeys(ra))
+
+
+def bang_viec_lech(d):
+    """Tên riêng, con số có trong cột nhiệm vụ mà phần còn lại của bài không có. Người chấm dò từng mục với bài sẽ hỏi ngay."""
+    ra, x_cua = [], {x.p: x for x in d.doan}
+    for t in d.than.iter(w("tbl")):
+        hang = [h.findall(w("tc")) for h in t.findall(w("tr"))]
+        chu = lambda o: [x_cua[p].chu.strip() for p in o.iter(w("p")) if p in x_cua and x_cua[p].chu.strip()]
+        cot = next((k for k, o in enumerate(hang[0]) if re.match(COT_VIEC, " ".join(chu(o)))), None) if len(hang) > 1 else None
+        if cot is None:
+            continue
+        trong = set(t.iter(w("p")))
+        than = "\n".join(x.chu for x in d.doan if x.p not in trong).lower()
+        co = lambda c: re.search(rf"(?<!\w){re.escape(c.lower())}(?!\w)", than)
+        for dong in (c for h in hang[1:] if len(h) > cot for c in chu(h[cot])):
+            for m in re.finditer(rf"(?<![\w-]){TEN_LATIN}(?: {TEN_LATIN})*(?![\w-])", dong):
+                # chữ đầu câu viết hoa là bình thường, không phải tên riêng
+                for k in re.finditer(TEN_LATIN, m[0]):
+                    if (m.start() + k.start() and k[0][0].isupper() or re.search(r"[-\d]|[a-z][A-Z]", k[0])) and not co(k[0]):
+                        ra.append(f"“{k[0]}” không có trong thân bài")
+            for so, dv in re.findall(r"(?<![\w.,])(\d+) ([^\W\d]+)", dong):
+                if not co(f"{so} {dv}"):
+                    khac = re.findall(rf"(?<![\w.,]){so} ([^\W\d]+)", than)
+                    ra.append(f"bảng ghi “{so} {dv}”, thân bài " + (f"ghi “{so} {max(set(khac), key=khac.count)}”" if khac else f"không có số {so}"))
     return list(dict.fromkeys(ra))
 
 

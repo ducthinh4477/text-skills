@@ -1,5 +1,15 @@
 # Thay đổi
 
+## 2.5.0 (27/12/2026)
+
+Rút từ một lần sửa bảng phân công theo thói quen của người chấm. Ví dụ trong kho đều là giả định.
+
+- `grill-user.md`: dự đoán trước, sửa sau; tách điều đã biết với lời đoán; thêm kiểu người chấm nghiêm khắc, dò từng mục với tệp Word.
+- `office-genres.md`: bảng phân công nhiệm vụ, bảy quy tắc và bốn ví dụ trước, sau, lý do.
+- `voice.md`: so bản gốc, bản trợ lý và bản người dùng chốt để học giọng, nhưng vẫn soát bản đã chốt.
+- `change_report.py`: báo tên riêng, con số có trong cột nhiệm vụ mà thân bài không có.
+- `check_style.py`: báo chữ khác cỡ trong cùng một cột của bảng.
+
 ## 2.4.0 (27/12/2026)
 
 Sửa theo góp ý trên bản 21 trang của phiên thử 2.3.0. Luật màu ở bản 2.3 bị hiểu sai: chỉ **chữ** phải đen trắng, còn khối, mũi tên, cột trong hình phải có màu.
