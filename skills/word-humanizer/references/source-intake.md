@@ -27,8 +27,9 @@ Hỏi xong **không dừng lượt để chờ**, và không kết thúc lượt
 | Đang chạy ở đâu | Cách hỏi | Khi không có trả lời |
 |---|---|---|
 | Có lệnh chạy nền và báo khi xong (Claude Code, OpenCode) | Hỏi bằng chữ trong tin nhắn, chạy nền `workspace.py wait <ws> --minutes 5`, đọc tài liệu trong lúc chờ | Lệnh báo `HẾT GIỜ` thì chạy `defaults`, `check`, rồi viết |
-| Không chắc có chạy nền (Antigravity và công cụ khác) | Hỏi bằng chữ, rồi đọc hết tài liệu ngay trong lượt đó | Đọc xong mà chưa có trả lời thì chạy `defaults`, `check`, rồi viết |
-| Chạy tự động, không có người (`claude -p`, `opencode run`, `agy -p`) | Không hỏi | `defaults` ngay từ đầu, ghi câu hỏi vào báo cáo |
+| Antigravity chạy bằng `agy -p` | Không hỏi. Lệnh chạy nền được chờ tới khi xong, trừ khi người dùng đặt `--print-timeout` ([tài liệu](https://antigravity.google/docs/changelog)) | `defaults` ngay từ đầu |
+| Không chắc có chạy nền (Antigravity có giao diện, công cụ khác) | Hỏi bằng chữ, rồi đọc hết tài liệu ngay trong lượt đó | Đọc xong mà chưa có trả lời thì chạy `defaults`, `check`, rồi viết |
+| Chạy tự động, không có người (`claude -p`, `opencode run`) | Không hỏi | `defaults` ngay từ đầu, ghi câu hỏi vào báo cáo |
 | Chatbot web | Không có đồng hồ: trả lời xong là dừng, không tự viết tiếp được. Gửi tối đa 3 câu hỏi và **bản viết theo mặc định trong cùng một câu trả lời**. Không hỏi "trả lời trong 5 phút". Cuối tin là khối "Trước khi gửi" bên dưới | Người dùng trả lời lúc nào thì sửa lại lúc đó |
 
 Khối "Trước khi gửi" của chatbot web, thiếu dòng nào cũng coi như trả lời chưa xong:

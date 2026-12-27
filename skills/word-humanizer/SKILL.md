@@ -22,7 +22,7 @@ python3 scripts/workspace.py ask  writing-workspace/<tên-việc>      # gửi n
 
 1. **Hỏi ngay, hỏi bằng chữ, rồi làm tiếp.** Không dừng lượt để chờ. Không dùng công cụ hỏi có hộp chọn khi chưa chắc người dùng còn ngồi đó, vì nó chặn cả phiên.
 2. **Chờ tối đa 5 phút,** bằng cách chạy nền `workspace.py wait <ws> --minutes 5` và đọc tài liệu trong lúc đó. Người dùng nói đi vắng thì chờ 0 phút. Chatbot web không hẹn giờ được: gửi câu hỏi và bản viết theo mặc định trong cùng một câu trả lời, không nhắc tới 5 phút, và **luôn kết bằng khối "Trước khi gửi"** trong `references/source-intake.md`.
-3. **Đủ dữ liệu mới viết.** `workspace.py check` phải báo `ĐƯỢC VIẾT`. Hết giờ mà thiếu thì chạy `defaults` rồi `check`. Mặc định không thay được số liệu, tên, căn cứ, trích dẫn: thiếu thì ghi `[cần bổ sung: ...]`.
+3. **Đủ dữ liệu mới viết.** `workspace.py check` phải báo `ĐƯỢC VIẾT`. Hết giờ mà thiếu thì chạy `defaults` rồi `check`. Mặc định không thay được số liệu, tên, căn cứ, trích dẫn: thiếu thì ghi `[cần bổ sung: ...]`. Không có số liệu nào thì vẫn viết khung ra tệp, đừng chỉ hỏi xin rồi dừng.
 4. **Hết giờ không phải là đồng ý.** Khi người dùng vắng mặt, không ghi đè, xóa tệp có sẵn, không gửi, nộp, đăng thứ gì.
 5. **Chưa có tệp trong `output/` thì chưa được kết thúc lượt.** Chuẩn bị xong mà dừng thì sáng ra người dùng không có gì. Bị chặn thật thì vẫn phải gửi tin nhắn nói vướng ở đâu, không bao giờ kết thúc bằng tin nhắn trống.
 6. **Tin nhắn cuối phải chứa nguyên khối cảnh báo** mà `change_report.py` in ra, kể cả bài ngắn. Người dùng chỉ đọc tin nhắn, ít khi mở báo cáo.
@@ -74,7 +74,7 @@ Script chỉ gợi ý chỗ cần đọc lại. Từ bị đánh dấu `!` khôn
 - Thuật ngữ nhắc lại thì giữ nguyên từ, đừng đổi từ đồng nghĩa.
 - Không tăng độ dài nếu người dùng không yêu cầu.
 
-Các thói quen viết và cách xử lý: `references/writing-behaviors.md`.
+Các thói quen viết và cách xử lý: `references/writing-behaviors.md`. Viết mới từ 10 trang trở lên, hoặc tạo tệp Word từ đầu: `references/long-documents.md`.
 
 ### 4. Đối chiếu
 
@@ -131,6 +131,7 @@ Người học chịu trách nhiệm về nội dung và phải giải thích đ
 | `references/risk-notice.md` | Báo cáo thay đổi, cảnh báo rủi ro khi giao |
 | `references/grill-user.md` | Câu hỏi trước khi viết, mặc định, hành vi người đọc |
 | `references/office-genres.md` | Bố cục từng loại văn bản, cách sửa đề mục |
+| `references/long-documents.md` | Viết văn bản dài, tạo tệp Word từ đầu |
 | `references/voice.md` | Cách lấy giọng và sửa câu |
 | `references/writing-behaviors.md` | 11 hiệu ứng tâm lý, độ chắc chắn và cách dùng |
 | `references/formatting.md` | Chuẩn hóa định dạng, cách xem trang, hình, bảng, danh sách |

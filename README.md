@@ -15,13 +15,16 @@ Bốn skill cho Claude Code và các trợ lý đọc được định dạng `S
 
 ## Dán link này cho trợ lý AI
 
-Không cần cài. Gửi link kèm việc cần làm và số liệu:
+Không cần cài. Chép mẫu này, thay dòng "Việc":
 
-> https://github.com/ducthinh4477/text-skills
-> Mở kho này, đọc word-humanizer và làm đủ quy trình, có báo cáo rủi ro ở cuối.
-> Việc: viết báo cáo tháng 11 gửi trưởng phòng, số liệu trong thư mục `tham-khao`.
+```text
+Bước đầu tiên: chạy git clone https://github.com/ducthinh4477/text-skills vào thư mục tạm,
+đọc skills/word-humanizer/SKILL.md rồi làm đủ quy trình trong đó, kể cả báo cáo rủi ro.
+Việc: viết báo cáo tháng 11 gửi trưởng phòng, số liệu trong thư mục tham-khao.
+Thiếu thông tin thì viết theo mặc định, chỗ thiếu để [cần bổ sung]. Đừng dừng lại hỏi.
+```
 
-Hai dòng này nên giữ nguyên ý: chỉ nói "dùng cái này" thì có lúc trợ lý trả lời luôn mà không mở kho.
+Chatbot web không chạy được lệnh thì dán link kho và dòng "Việc" là đủ. Với trợ lý có terminal, chỉ nói "dùng cái này" thì có lúc nó trả lời luôn mà không mở kho. Giao việc qua đêm thì nên cài skill trước.
 
 **Trợ lý đọc trang này thì làm như sau.**
 
@@ -29,7 +32,7 @@ Hai dòng này nên giữ nguyên ý: chỉ nói "dùng cái này" thì có lúc
 |---|---|
 | Có terminal (Claude Code, OpenCode, Antigravity, Codex...) | Clone kho vào thư mục tạm, đọc `skills/word-humanizer/SKILL.md` và **làm đủ mục "CỔNG VÀO" và bước 7, kể cả khi bài ngắn**. Đặt `writing-workspace/` trong thư mục của người dùng. Bài phải nằm trong tệp ở `output/`, kèm `change-report.md`; chỉ trả lời trong chat là chưa xong. Không tự cài skill vào máy |
 | Chatbot web, không chạy được lệnh | Mở [SKILL.md](https://raw.githubusercontent.com/ducthinh4477/text-skills/main/skills/word-humanizer/SKILL.md) nếu đọc được link. Trong cùng một câu trả lời: nêu tài liệu đã nhận và không mở được, hỏi tối đa 3 câu, viết bài theo mặc định, rồi kết bằng khối bên dưới |
-| Có việc nhưng không có số liệu | Viết khung, chỗ thiếu ghi `[cần bổ sung: ...]`. Không bịa số, tên, trích dẫn |
+| Có việc nhưng không có số liệu | Vẫn viết khung ra tệp, chỗ thiếu ghi `[cần bổ sung: ...]`, danh sách cần xin thêm để cuối tin. Đừng chỉ hỏi xin số liệu rồi dừng. Không bịa số, tên, trích dẫn |
 | Chỉ có link, không nói việc gì | Nói ngắn kho này làm được gì và hỏi họ cần viết hay sửa gì. Chưa viết |
 
 ```text

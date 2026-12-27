@@ -1,5 +1,12 @@
 # Thay đổi
 
+## 2.2.0 (27/12/2026)
+
+- `references/long-documents.md`: chia trang, viết từng phần, tạo tệp Word từ đầu.
+- README: mẫu dán link bắt đầu bằng lệnh `git clone`, vì "dùng cái này" có lúc bị trợ lý trả lời luôn mà không mở kho.
+- Không có số liệu thì vẫn phải giao khung, không chỉ hỏi xin rồi dừng.
+- Antigravity `agy -p`: lệnh chạy nền được chờ tới khi xong, theo tài liệu của hãng.
+
 ## 2.1.1 (27/12/2026)
 
 - README có mục "Dán link này cho trợ lý AI", cho người chỉ gửi link kho kèm việc cần làm mà không cài skill. Trước đó, chạy thử cho thấy agent bỏ qua không gian riêng và báo cáo, còn chatbot web thiếu câu hỏi và cảnh báo.
