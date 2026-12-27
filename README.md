@@ -56,6 +56,24 @@ Cần Python 3.9 trở lên, không cần cài thêm thư viện. Hai việc c�
 
 - Đọc PDF: `pip install pymupdf` hoặc lệnh `pdftotext`.
 - Xem trang tài liệu Word: `pip install pymupdf`, cùng với LibreOffice hoặc Docker. Không có hai thứ này thì tự xuất PDF từ Word rồi đưa vào script.
+- Vẽ hình: `pip install nbconvert ipykernel matplotlib`. Không có thì trợ lý dùng bảng thay hình.
+
+## Luật trình bày
+
+Tài liệu trợ lý viết được chấm từ 100 điểm, cần 90 và không còn lỗi nặng mới giao.
+
+| Luật | Trừ | Tự sửa được |
+|---|---|---|
+| Không có màu xanh dương trong chữ, đường kẻ | 30 | Có |
+| Không có màu xanh dương trong hình | 30 | Không, phải vẽ lại |
+| Hình không chứa tiêu đề hay lời giải thích | 15 mỗi chỗ | Không |
+| Chữ, đường kẻ chỉ đen trắng; hình chỉ đen, trắng, xám | 5 đến 10 mỗi chỗ | Chữ thì có |
+| Hình tự vẽ tạo từ [notebook mẫu](skills/word-humanizer/templates/figures.ipynb), có tên hình và đoạn giải thích bên dưới | 5 mỗi hình | Không |
+| Bảng dùng Table Grid đơn giản | 3 mỗi bảng | Có |
+| Không có chữ nghiêng cỡ nhỏ | 3 mỗi chỗ | Có |
+| Không dồn ngoặc tròn | 3 mỗi chỗ | Không |
+
+Nơi nhận có mẫu riêng thì sửa mức trừ ở mục `quy_uoc.trinh_bay` của [tệp dữ liệu](skills/word-humanizer/data/behavior-and-structure.json). Script không đọc được chữ trong ảnh chụp, nên ảnh không từ notebook vẫn phải xem bằng mắt.
 
 ## Dùng thử
 
@@ -89,6 +107,7 @@ python3 word-humanizer/scripts/check_text.py essay.docx
 python3 word-humanizer/scripts/inspect_docx.py essay.docx --profile office/general
 python3 word-humanizer/scripts/clean_docx.py essay.docx -o clean.docx --dash-bullets
 python3 word-humanizer/scripts/format_docx.py clean.docx -o out.docx --profile office/general --scope headings,captions
+python3 word-humanizer/scripts/check_style.py out.docx
 python3 word-humanizer/scripts/render_pages.py out.docx -o pages/
 python3 word-humanizer/scripts/change_report.py out.docx --original essay.docx -o change-report.md
 python3 document-parser/scripts/parse_essay.py essay.docx -o output/
@@ -113,7 +132,7 @@ Dữ liệu về cách viết nằm trong một tệp: [`behavior-and-structure.
 | `hanh_vi` | 11 hiệu ứng, định luật về hành vi con người, kèm nguồn, độ chắc chắn và cách dùng khi soát bài |
 | `dau_hieu` | Từ ngữ, ký tự và số lần xuất hiện ở văn người, văn AI |
 | `cau_truc_docx` | Dấu vết trong `.docx`, ý nghĩa và cách giải thích khác |
-| `quy_uoc` | Xưng hô, khẩu ngữ, từ nối không dùng; sửa theo giọng của bạn |
+| `quy_uoc` | Xưng hô, khẩu ngữ, từ nối không dùng, luật trình bày và mức trừ điểm; sửa theo ý bạn |
 | `phan_phoi` | Phân phối nhịp câu và tỷ lệ báo nhầm |
 
 Mẫu lề, phông, cỡ chữ tách riêng trong [`profiles/`](skills/word-humanizer/profiles/README.md): `office/` cho cơ quan, công ty; `university/` chia theo ngành như `it/`, `management/`. Khoa hoặc công ty bạn có quy định riêng thì thêm một tệp `.json`.
@@ -132,6 +151,7 @@ skills/<tên>/SKILL.md          hướng dẫn cho trợ lý
 skills/<tên>/scripts/          mã Python
 skills/<tên>/references/       tài liệu đọc khi cần
 skills/word-humanizer/data/    dữ liệu về cách viết
+skills/word-humanizer/templates/  notebook vẽ hình
 skills/word-humanizer/profiles/
   office/                      mẫu cho cơ quan, công ty
   university/it/               mẫu theo ngành

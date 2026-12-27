@@ -14,6 +14,7 @@ import re
 import sys
 from pathlib import Path
 
+from check_style import cham
 from check_text import DU_LIEU, cac_so, doc_tep, so_voi_goc, soat
 from docx_reader import Docx, LoiTep
 from inspect_docx import ky_tu, phan_cau_truc, thong_tin
@@ -178,6 +179,15 @@ def rui_ro_nguoi_doc(doan):
     return r
 
 
+def rui_ro_trinh_bay(kq, ws, notebook):
+    """Mỗi loại lỗi trình bày một dòng, kèm điểm trừ. Notebook tìm trong không gian làm việc nếu không chỉ rõ."""
+    k = cham(kq, notebook or (sorted(Path(ws).rglob("*.ipynb")) if ws else []))
+    r = [(x["muc"], f"Trình bày, trừ {x['tru']}: {x['ten']}, {x['so']} chỗ. Ví dụ {x['vi_du'][0]}", x["sua"]) for x in k["loi"]]
+    if k["anh_chua_kiem_mau"]:
+        r.append((XEM, f"{k['anh_chua_kiem_mau']} ảnh chưa kiểm được màu", "Cài pymupdf hoặc pillow rồi chạy lại, hoặc mở từng ảnh xem"))
+    return r, f"Điểm trình bày: **{k['diem']}/100**, {'đạt' if k['dat'] else 'chưa đạt'} (cần {k['muc_dat']} và không còn lỗi CAO)."
+
+
 def rui_ro_trich_dan(toan, f):
     if f:
         kq = json.loads(Path(f).read_text(encoding="utf-8"))
@@ -210,7 +220,7 @@ def rui_ro_tep(b, ws):
     return r, doi
 
 
-def bao_cao(ket_qua, goc=None, ws=None, trich=None):
+def bao_cao(ket_qua, goc=None, ws=None, trich=None, notebook=None):
     kq = Path(ket_qua)
     doan = doc_tep(kq)
     goc_doan = doc_tep(goc) if goc else None
@@ -221,14 +231,17 @@ def bao_cao(ket_qua, goc=None, ws=None, trich=None):
         g = " ".join(tu("\n".join(t for _, t, *_ in goc_doan)))
         nguon_khac = {k: v for k, v in nguon.items() if " ".join(tu(v))[:4000] != g[:4000]}
     r = rui_ro_chu(doan, goc_doan, nguon_khac, bool(goc or nguon)) + rui_ro_nguoi_doc(doan) + rui_ro_trich_dan("\n".join(t for _, t, *_ in doan), trich)
-    r += rui_ro_docx(kq) if kq.suffix.lower() == ".docx" else []
+    diem = None
+    if kq.suffix.lower() == ".docx":
+        them, diem = rui_ro_trinh_bay(kq, ws, notebook)
+        r += rui_ro_docx(kq) + them
     doi = None
     if b:
         them, doi = rui_ro_tep(b, ws)
         r += them
     r.sort(key=lambda x: (CAO, XEM, GHI).index(x[0]))
     o = lambda s: str(s).replace("|", "/").replace("\n", " ")
-    md = [f"# Báo cáo thay đổi: {kq.name}", "", f"Còn **{sum(x[0] == CAO for x in r)} mục CAO**, {sum(x[0] == XEM for x in r)} mục cần xem.", "", "## 1. Tệp", ""]
+    md = [f"# Báo cáo thay đổi: {kq.name}", "", f"Còn **{sum(x[0] == CAO for x in r)} mục CAO**, {sum(x[0] == XEM for x in r)} mục cần xem.", "", *([diem, ""] if diem else []), "## 1. Tệp", ""]
     md.append(f"- Kết quả: {kq.name}")
     if doi is not None and b.get("watch"):
         for ten, k in (("Tạo mới", "moi"), ("Sửa", "sua"), ("Xóa hoặc đổi tên", "xoa")):
@@ -277,13 +290,14 @@ def main():
     p.add_argument("--original", type=Path)
     p.add_argument("--workspace", type=Path)
     p.add_argument("--citations", type=Path, help="tệp *_verified.json của citation-verifier")
+    p.add_argument("--notebook", type=Path, nargs="*", help="notebook tạo ra các hình; mặc định tìm trong --workspace")
     p.add_argument("-o", "--output", type=Path)
     p.add_argument("--strict", action="store_true", help="mã thoát 1 nếu còn mục CAO")
     a = p.parse_args()
     if a.output and a.output.resolve() in {x.resolve() for x in (a.tep, a.original, a.citations) if x}:
         sys.exit("Lỗi: báo cáo phải ghi ra tệp khác")
     try:
-        md, r = bao_cao(a.tep, a.original, a.workspace, a.citations)
+        md, r = bao_cao(a.tep, a.original, a.workspace, a.citations, a.notebook)
         if a.output:
             a.output.write_text(md, encoding="utf-8")
     except (LoiTep, OSError, ValueError, KeyError) as e:

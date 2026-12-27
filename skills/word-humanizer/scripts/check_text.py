@@ -67,6 +67,21 @@ def cac_so(chu):
     return Counter(re.findall(r"\d+(?:[.,:/]\d+)*%?", chu))
 
 
+def ngoac(van, nguong):
+    """Đếm cặp ngoặc tròn có chữ bên trong. Bỏ qua trích dẫn có năm và lời gọi hàm như f()."""
+    dem = [(i, len([m for m in re.findall(r"\(([^()]*)\)", t) if re.search(r"\w", m) and not re.search(r"\b(?:19|20)\d\d[a-z]?$", m)])) for i, t in van]
+    chuoi, lien = [], []
+    for i, n in [*dem, (None, 0)]:
+        if n:
+            lien.append(i)
+        else:
+            chuoi += [lien] if len(lien) >= nguong["doan_lien_tiep"] else []
+            lien = []
+    so_cap, so_chu = sum(n for _, n in dem), sum(len(t.split()) for _, t in van) or 1
+    mat_do = round(1000 * so_cap / so_chu, 1)
+    return dict(so_cap=so_cap, tren_1000=mat_do, vuot=so_cap >= 5 and mat_do > nguong["tren_1000"], doan_day=[(i, n) for i, n in dem if n >= nguong["moi_doan"]], lien_tiep=chuoi)
+
+
 def soat(doan, du_lieu):
     qu = du_lieu["quy_uoc"]
     van = [(i, t) for i, t, de_muc, bang in doan if not de_muc and not bang]
@@ -80,6 +95,8 @@ def soat(doan, du_lieu):
     kq["bang"] = dict(so_chu=trong_bang, ty_le=round(trong_bang / tong, 3), nhieu=tong >= 800 and trong_bang / tong > NGUONG_BANG)
     kq["ma_ky_thuat"] = dict(so_lan=sum(ma.values()), tren_1000=round(1000 * sum(ma.values()) / tong, 1), hay_gap=dict(ma.most_common(6)),
                              nhieu=sum(ma.values()) >= 10 and 1000 * sum(ma.values()) / tong > NGUONG_MA)
+
+    kq["ngoac"] = ngoac([(i, t) for i, t, *_ in doan], qu["trinh_bay"]["ngoac"])
 
     kq["dau_hieu"] = []
     for m in du_lieu["dau_hieu"]["muc"]:
@@ -141,6 +158,12 @@ def in_ra(k, pp):
         m = k["ma_ky_thuat"]
         print(f"\nTên tệp, lệnh, mã: {m['so_lan']} lần, {m['tren_1000']}/1.000 chữ ({', '.join(m['hay_gap'])})."
               "\n  Người đọc không làm kỹ thuật thì gọi bằng tên việc, đưa mã vào phụ lục. Người đọc là kỹ thuật thì bỏ qua.")
+    g = k["ngoac"]
+    if g["vuot"] or g["doan_day"] or g["lien_tiep"]:
+        print(f"\nNgoặc tròn: {g['so_cap']} cặp, {g['tren_1000']}/1.000 chữ"
+              + (f"; dồn nhiều ở đoạn {', '.join(str(i) for i, _ in g['doan_day'][:8])}" if g["doan_day"] else "")
+              + (f"; liền nhau từ đoạn {', '.join(str(c[0]) for c in g['lien_tiep'][:8])}" if g["lien_tiep"] else "")
+              + ".\n  Đưa ý trong ngoặc vào câu, tách câu mới, hoặc bỏ.")
     print("\nTừ AI hay dùng (dấu ! là nhiều hơn 2 lần mức người viết):")
     for d in k["dau_hieu"] or []:
         print(f"  {'!' if d['vuot'] else ' '} {d['ten']}: {d['so_lan']} lần, {d['tren_1000']}/1.000 chữ "

@@ -1,5 +1,14 @@
 # Thay đổi
 
+## 2.3.0 (27/12/2026)
+
+Luật trình bày có trừ điểm, theo góp ý khi đọc bản 19 trang của phiên thử trước. Chấm lại bằng bản này, tệp đó được 0/100.
+
+- `check_style.py`: chấm từ 100. Trừ nặng nhất là màu xanh dương, kể cả trong hình; rồi tới lời giải thích nằm trong hình, bảng khác Table Grid, chữ nghiêng nhỏ, dồn ngoặc tròn. Mức trừ sửa được trong `quy_uoc.trinh_bay`.
+- `templates/figures.ipynb`: notebook vẽ hình đen trắng, tự từ chối hình có tiêu đề, chữ dài hoặc có màu. Ảnh trong Word được so với ảnh notebook in ra.
+- `format_docx.py` thêm ba phần `black-white`, `table-grid`, `italics`. Chạy mặc định thì có cả ba; muốn giữ màu của mẫu thì chọn bằng `--scope`.
+- `change_report.py` ghi điểm trình bày và từng lỗi. `check_text.py` nhắc khi dồn ngoặc tròn.
+
 ## 2.2.3 (27/12/2026)
 
 - Báo khi độ rộng ô không khớp lưới cột, lỗi làm PDF vẽ các cột rộng bằng nhau.

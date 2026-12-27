@@ -26,6 +26,8 @@ Còn mục CAO thì không gọi là bản cuối, không nói "đã sẵn sàng
 | Chỗ trống `[cần bổ sung]`, `TODO` | CAO | Gửi đi là lộ bài chưa xong |
 | Tệp có sẵn bị sửa hoặc xóa | CAO | Có thể mất dữ liệu |
 | Theo dõi sửa đổi, chú thích còn trong Word | CAO | Người nhận đọc được cả lời trao đổi nội bộ |
+| Màu xanh dương trong chữ hoặc hình, lời giải thích nằm trong hình | CAO | Bị trừ điểm nặng khi chấm trình bày |
+| Bảng khác Table Grid, chữ nghiêng nhỏ, dồn ngoặc tròn, hình không từ notebook | CẦN XEM | Điểm trừ nhỏ, cộng dồn thì chưa đạt 90 |
 | Hình chìm, thông tin nguồn gốc ảnh (C2PA, IPTC), ký tự ẩn, chữ tô nền | CẦN XEM | Có thể của bên khác, hoặc sót khi dán |
 | Tên người tạo, công cụ tạo tệp | GHI NHẬN | Liên quan tới thông tin cá nhân |
 

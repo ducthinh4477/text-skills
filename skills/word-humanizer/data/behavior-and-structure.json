@@ -1,5 +1,5 @@
 {
- "phien_ban": "2.2.3",
+ "phien_ban": "2.3.0",
  "cap_nhat": "2026-12-27",
  "mo_ta": "Một tệp dữ liệu dùng chung: hành vi viết, dấu hiệu từ ngữ có số đo, dấu vết cấu trúc .docx, quy ước văn phong và quy định trình bày.",
  "hanh_vi": {
@@ -816,7 +816,88 @@
   "ky_hieu_dau_dong": [
    "-",
    "+"
-  ]
+  ],
+  "trinh_bay": {
+   "luu_y": "Luật trình bày của skill, do người dùng đặt ra, không phải số đo văn người hay văn AI. Bắt đầu từ 100 điểm, mỗi lỗi trừ 'tru' điểm, một loại lỗi trừ tối đa 'toi_da'. Nơi nhận quy định khác thì sửa ở đây.",
+   "diem_dat": 90,
+   "ngoac": {
+    "moi_doan": 3,
+    "doan_lien_tiep": 3,
+    "tren_1000": 6
+   },
+   "loi": {
+    "chu_xanh": {
+     "ten": "Chữ, đường kẻ màu xanh dương",
+     "tru": 30,
+     "toi_da": 30,
+     "muc": "CAO",
+     "sua": "format_docx.py --scope black-white đổi về đen"
+    },
+    "hinh_xanh": {
+     "ten": "Hình có màu xanh dương",
+     "tru": 30,
+     "toi_da": 30,
+     "muc": "CAO",
+     "sua": "Vẽ lại bằng templates/figures.ipynb; ảnh chụp màn hình thì chuyển sang thang xám"
+    },
+    "chu_trong_hinh": {
+     "ten": "Tiêu đề hoặc lời giải thích nằm trong hình",
+     "tru": 15,
+     "toi_da": 30,
+     "muc": "CAO",
+     "sua": "Bỏ khỏi hình, đưa vào tên hình và đoạn văn bên dưới"
+    },
+    "chu_mau": {
+     "ten": "Chữ, nền, đường kẻ không phải đen trắng",
+     "tru": 5,
+     "toi_da": 15,
+     "muc": "CẦN XEM",
+     "sua": "format_docx.py --scope black-white"
+    },
+    "hinh_mau": {
+     "ten": "Hình có màu khác đen, trắng, xám",
+     "tru": 10,
+     "toi_da": 20,
+     "muc": "CẦN XEM",
+     "sua": "Vẽ lại bằng templates/figures.ipynb hoặc chuyển sang thang xám"
+    },
+    "hinh_ngoai_notebook": {
+     "ten": "Hình không khớp kết quả của notebook nào",
+     "tru": 5,
+     "toi_da": 15,
+     "muc": "CẦN XEM",
+     "sua": "Hình tự vẽ thì tạo từ templates/figures.ipynb; ảnh chụp, ảnh người dùng đưa thì tự xem có chữ giải thích không"
+    },
+    "hinh_thieu_loi": {
+     "ten": "Hình thiếu tên hình hoặc đoạn giải thích ngay bên dưới",
+     "tru": 5,
+     "toi_da": 15,
+     "muc": "CẦN XEM",
+     "sua": "Thêm tên hình, rồi một đoạn nói người đọc nên nhìn gì"
+    },
+    "bang_khac_luoi": {
+     "ten": "Bảng không phải Table Grid đơn giản",
+     "tru": 3,
+     "toi_da": 15,
+     "muc": "CẦN XEM",
+     "sua": "format_docx.py --scope table-grid"
+    },
+    "nghieng_nho": {
+     "ten": "Chữ nghiêng cỡ nhỏ hơn thân bài",
+     "tru": 3,
+     "toi_da": 15,
+     "muc": "CẦN XEM",
+     "sua": "format_docx.py --scope italics"
+    },
+    "ngoac_day": {
+     "ten": "Ngoặc tròn quá nhiều hoặc liên tục",
+     "tru": 3,
+     "toi_da": 15,
+     "muc": "CẦN XEM",
+     "sua": "Đưa ý trong ngoặc vào câu, tách câu mới, hoặc bỏ"
+    }
+   }
+  }
  },
  "phan_phoi": {
   "nguon": "ngocminhta/FAIDSet, commit e2927dd1, giấy phép MIT: đoạn khóa luận và tóm tắt bài báo tiếng Việt",

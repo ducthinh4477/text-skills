@@ -45,10 +45,38 @@ LibreOffice ngắt trang gần giống Word, không giống hẳn. Cần số tr
 
 - Mỗi hình, bảng được nhắc trong phần chữ, và đứng gần chỗ nhắc.
 - Đánh số theo chương: Hình 2.1, Bảng 2.1.
-- Khối trong sơ đồ ghi tên ngắn, giải thích để ở phần chữ.
-- Bảng không tô nền, có viền mảnh, hàng đầu in đậm và lặp lại khi sang trang.
+- Bảng dùng kiểu `Table Grid` có sẵn của Word: viền đen mảnh, không tô nền, hàng đầu in đậm và lặp lại khi sang trang.
+- Dưới mỗi hình là tên hình, rồi một đoạn văn nói người đọc nên nhìn gì và số đó nghĩa là gì.
 - Cột số căn phải hoặc căn theo dấu thập phân thì dễ so hơn. Khoa yêu cầu căn giữa thì theo khoa.
 - Số trong phần chữ, bảng và hình phải khớp nhau, cùng cách viết dấu thập phân.
+
+### Vẽ hình
+
+Hình tự vẽ phải tạo từ notebook, để ai cũng chạy lại được và số trong hình có chỗ đối chiếu:
+
+```bash
+cp templates/figures.ipynb <ws>/output/figures.ipynb       # thay số liệu, xóa ô ví dụ không dùng
+cd <ws>/output && python3 -m nbconvert --to notebook --execute --inplace figures.ipynb
+```
+
+- Chèn nguyên tệp trong `figures/` vào Word. `check_style.py` so mã băm của ảnh với ảnh notebook in ra, chụp lại hoặc nén lại là không khớp.
+- Trong hình chỉ có tên trục, đơn vị, tên nhóm, tên khối, con số. **Không tiêu đề, không ghi chú, không mũi tên kèm lời, không nguồn.**
+- Chỉ đen, trắng, xám. Phân biệt nhóm bằng độ đậm, gạch chéo, kiểu nét.
+- Giao kèm `figures.ipynb` cùng tệp Word.
+- Máy không chạy được notebook thì không vẽ hình. Dùng bảng, và nói rõ lý do.
+- Ảnh chụp màn hình, ảnh người dùng đưa thì không cần notebook, nhưng chuyển sang thang xám nếu họ đồng ý.
+
+## Màu, chữ nghiêng, ngoặc tròn
+
+- Mọi chữ màu đen, kể cả đề mục, liên kết, đầu trang, chân trang. Kiểu Heading và Caption mặc định của `python-docx` là **màu xanh**, phải chạy `format_docx.py` mới về đen.
+- Cần nhấn mạnh thì in đậm, và dùng ít. Chữ nghiêng nhỏ khó đọc khi in, nên lưu ý và nguồn viết chữ đứng.
+- Ngoặc tròn làm câu đứt quãng. Ý quan trọng thì đưa vào câu, ý phụ thì bỏ. Giữ ngoặc cho trích dẫn, tên viết tắt ở lần đầu.
+
+| Dồn ngoặc | Viết lại |
+|---|---|
+| Doanh thu (quý ba) tăng (12%) nhờ cửa hàng mới (bốn điểm) | Doanh thu quý ba tăng 12% nhờ bốn cửa hàng mới |
+
+Đây là luật riêng của skill, không phải dấu hiệu bài do AI viết: trong bộ đã đo, văn người dùng ngoặc còn nhiều hơn văn AI. Mức trừ điểm nằm ở `quy_uoc.trinh_bay` trong `data/behavior-and-structure.json`.
 
 ## Nhắc tới chương, mục khác
 

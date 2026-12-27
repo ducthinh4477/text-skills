@@ -38,13 +38,16 @@ Dùng công cụ có sẵn: `python-docx`, `docx` của npm, hoặc `pandoc`. Y�
 
 - Đề mục dùng kiểu `Heading 1`, `Heading 2` có sẵn, không tô đậm bằng tay. Mục lục là trường TOC thật.
 - Danh sách dùng kiểu danh sách, không gõ dấu `-` đầu dòng. Hàng đầu của bảng đặt lặp lại khi sang trang.
+- Bảng tạo với kiểu `Table Grid` (python-docx: `doc.add_table(r, c, style="Table Grid")`), không tô nền, không đặt viền riêng.
+- Không đặt màu chữ ở bất cứ đâu, kể cả bìa. Không dùng chữ nghiêng nhỏ cho lưu ý, nguồn, đầu trang.
+- Hình vẽ bằng `templates/figures.ipynb`, trong hình không có tiêu đề hay lời giải thích. Cách làm ở mục "Vẽ hình" trong `formatting.md`.
 - Tên bảng, tên hình dùng kiểu `Caption`. Có số trang ở chân trang. Sang trang bằng ngắt trang, không bằng nhiều dòng trống.
 - Độ rộng cột đặt ở **cả hai** nơi: `w:gridCol` trong `w:tblGrid` và `w:tcW` của từng ô (python-docx: `table.columns[i].width` và `cell.width`). Thiếu một nơi thì PDF vẽ các cột rộng bằng nhau.
-- Trường số trang (`PAGE`, `NUMPAGES`) phải có phông, cỡ, màu ngay trên run chứa trường, nếu không số sẽ to hơn chữ "Trang" bên cạnh.
+- Trường số trang (`PAGE`, `NUMPAGES`) phải có phông, cỡ ngay trên run chứa trường, nếu không số sẽ to hơn chữ "Trang" bên cạnh.
 - Đặt ngôn ngữ `vi-VN`, phông có đủ dấu tiếng Việt. Đừng để sót ký hiệu Markdown như `**`, `#`, `|`.
 - Không điền tên tác giả giả. Để nguyên thông tin công cụ tạo tệp.
 
-Sau đó **luôn** chạy `format_docx.py` với đủ mọi phần (bảng ngắn mới không bị cắt sang trang), rồi `inspect_docx.py`, `render_pages.py`.
+Sau đó **luôn** chạy `format_docx.py` với đủ mọi phần (bảng ngắn mới không bị cắt sang trang), rồi `check_style.py --strict`, `inspect_docx.py`, `render_pages.py`. Chưa đạt 90 điểm thì sửa tiếp, chưa giao.
 
 Trường TOC chỉ có nội dung khi Word cập nhật, nên tệp mới tạo mở ra sẽ thấy trang mục lục trắng. Đổi PDF một lần để biết số trang từng đề mục, ghi sẵn các dòng đó vào phần kết quả của trường TOC (giữa `separate` và `end`), rồi đổi PDF lần nữa để kiểm. Tệp Word và PDF giao đi phải cùng một nội dung: PDF luôn được đổi ra từ đúng tệp Word cuối cùng.
 

@@ -10,8 +10,10 @@
   font          phông chữ                    tables       cỡ chữ trong bảng
   headings      mọi đề mục                   table-rows   không cắt hàng, giữ bảng ngắn trọn một trang
   headings-2    chỉ đề mục cấp 2 (1-9)       body         thân bài: cỡ, căn lề, giãn dòng
-  references    tài liệu tham khảo
-Mặc định là tất cả. Phần không chọn được giữ nguyên từng byte. Bìa (trước đề mục cấp 1 đầu tiên) chỉ chịu tác động của lề trang.
+  references    tài liệu tham khảo          black-white  chữ, đường kẻ về đen, bỏ tô nền (cả bìa, đầu trang, chân trang)
+  table-grid    bảng về Table Grid trơn      italics      chữ nghiêng nhỏ hơn thân bài thành chữ đứng
+Mặc định là tất cả. Phần không chọn được giữ nguyên từng byte. Bìa (trước đề mục cấp 1 đầu tiên) chỉ chịu tác động của lề trang,
+black-white và italics.
 """
 import argparse
 import re
@@ -21,10 +23,11 @@ from collections import Counter
 from pathlib import Path
 from xml.parsers import expat
 
+from check_style import PHAN_CHU, bang_lech, cac_phan, co_than, het_bia, la_bo_cuc, la_nghieng_nho, ma_luoi
 from docx_reader import Docx, LoiTep, bat, gia_tri, w
 from inspect_docx import DON_CACH, TEN_LE, TEN_LOAI, dich, nap_mau, phan_loai, quy_cach
 
-PHAM_VI = ("margins", "font", "headings", "captions", "tables", "table-rows", "body", "references")
+PHAM_VI = ("margins", "font", "headings", "captions", "tables", "table-rows", "body", "references", "black-white", "table-grid", "italics")
 PHAN = {"ten_bang": "captions", "ten_hinh": "captions", "bang": "tables", "than_bai": "body", "tai_lieu_tham_khao": "references"}
 HANG_GIU = 30  # bảng dài hơn mức này thì cho sang trang, chỉ lặp hàng đầu
 RPR = ("rStyle rFonts b bCs i iCs caps smallCaps strike dstrike outline shadow emboss imprint noProof snapToGrid vanish webHidden color "
@@ -32,6 +35,14 @@ RPR = ("rStyle rFonts b bCs i iCs caps smallCaps strike dstrike outline shadow e
 PPR = ("pStyle keepNext keepLines pageBreakBefore framePr widowControl numPr suppressLineNumbers pBdr shd tabs suppressAutoHyphens kinsoku "
        "wordWrap overflowPunct topLinePunct autoSpaceDE autoSpaceDN bidi adjustRightInd snapToGrid spacing ind contextualSpacing mirrorIndents "
        "suppressOverlap jc textDirection textAlignment textboxTightWrap outlineLvl divId cnfStyle rPr sectPr pPrChange").split()
+
+TBLPR = ("tblStyle tblpPr tblOverlap bidiVisual tblStyleRowBandSize tblStyleColBandSize tblW jc tblCellSpacing tblInd tblBorders shd tblLayout "
+         "tblCellMar tblLook tblCaption tblDescription tblPrChange").split()
+TABLE_GRID = ('<w:style w:type="table" w:styleId="TableGrid"><w:name w:val="Table Grid"/><w:uiPriority w:val="39"/><w:pPr><w:spacing w:after="0" w:line="240" '
+              'w:lineRule="auto"/></w:pPr><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblBorders>'
+              + "".join(f'<w:{c} w:val="single" w:sz="4" w:space="0" w:color="auto"/>' for c in ("top", "left", "bottom", "right", "insideH", "insideV"))
+              + '</w:tblBorders><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/>'
+              '<w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>').encode()
 
 
 class Nut:
@@ -101,7 +112,7 @@ class Sua:
         sua = []
         for nut, hop, tt in self.dat.values():
             h = nut.tim("w:" + hop)
-            thu_tu = {"rPr": RPR, "pPr": PPR}.get(hop)
+            thu_tu = {"rPr": RPR, "pPr": PPR, "tblPr": TBLPR}.get(hop)
             con = [(c.ten[2:] if c.ten.startswith("w:") else c.ten, self.b[c.dau:c.het]) for c in h.con] if h else []
             for ten, moi in tt.items():
                 con = [(t, x) for t, x in con if t != ten]
@@ -271,7 +282,7 @@ def sua_than(d, q, pv, b):
 
 
 def sua_bang(d, s, P, dem):
-    bat_dau = next((x.so for x in d.doan if x.cap_de_muc() == 1 and x.chu.strip()), 0)
+    bat_dau = het_bia(d)
     so = {id(p): i for i, p in enumerate(P)}
     for t in s.goc.duyet("w:tbl"):
         hang = [c for c in t.con if c.ten == "w:tr"]
@@ -291,6 +302,59 @@ def sua_bang(d, s, P, dem):
                     if id(p) in so and not bat(d.doan[so[id(p)]].pp("keepNext")):
                         s.them(p, "pPr", "keepNext", "<w:keepNext/>")
                         dem["ô bảng: giữ bảng trọn một trang"] += 1
+
+
+def den_trang(b, la_kieu, dem):
+    """Đưa màu chữ, màu đường kẻ về đen và bỏ tô nền. Kiểu bảng để nguyên, vì bảng dùng Table Grid thì không đụng tới chúng."""
+    def mot(k):
+        if la_kieu and b'w:type="table"' in k[0][:200]:
+            return k[0]
+        t, n = re.subn(rb'<w:color\b(?![^<>]*w:val="(?:auto|000000)"[^<>]*/>)[^<>]*/>', b'<w:color w:val="000000"/>', k[0])
+        t, m = re.subn(rb'(<w:(?!color\b|shd\b)\w+ [^<>]*?w:color=")(?!auto|000000)[^"]*"', rb'\1auto"', t)
+        t = re.sub(rb'(<w:(?!color\b)\w+ [^<>]*?w:color="auto"[^<>]*?) w:theme(?:Color|Tint|Shade)="[^"]*"', rb"\1", t)
+        t, o = re.subn(rb'<w:shd\b(?=[^<>]*w:fill="(?!auto|FFFFFF|ffffff))[^<>]*/>', b"", t)
+        for nhan, so in (("màu chữ thành đen", n), ("màu đường kẻ thành đen", m), ("bỏ tô nền", o)):
+            if so:
+                dem[("kiểu: " if la_kieu else "") + nhan] += so
+        return t
+    return re.sub(rb"<w:style\b.*?</w:style>" if la_kieu else rb"(?s).+", mot, b, flags=re.S)
+
+
+def trinh_bay(tep, pv, dem):
+    """Luật trình bày trong quy_uoc.trinh_bay: {tên phần: nội dung mới}. Chạy sau khi cỡ chữ đã đúng mẫu."""
+    d, thay = Docx(tep), {}
+    co, bia, luoi = co_than(d), het_bia(d), ma_luoi(d)
+    for n, doan in cac_phan(d):
+        s = Sua(d.chu(n))
+        if "italics" in pv:
+            for x, p in zip(doan, cac_nut(s.goc, "w:p")):
+                for r, nr in zip(x.run, cac_run(p)):
+                    if la_nghieng_nho(x, r, co):
+                        for t in ("i", "iCs"):
+                            s.them(nr, "rPr", t, bat_tat(t, False))
+                        dem["chữ nghiêng nhỏ thành chữ đứng"] += 1
+        if "table-grid" in pv and n == "word/document.xml":
+            so = {x.p: x.so for x in doan}
+            for t, nt in zip(d.goc.iter(w("tbl")), s.goc.duyet("w:tbl")):
+                if so.get(next(t.iter(w("p")), None), 0) < bia or la_bo_cuc(t) or not bang_lech(d, t):
+                    continue
+                s.them(nt, "tblPr", "tblStyle", f'<w:tblStyle w:val="{luoi or "TableGrid"}"/>')
+                for ten in ("tblBorders", "shd"):
+                    s.them(nt, "tblPr", ten, None)
+                for h in (c for c in nt.con if c.ten == "w:tr"):
+                    s.them(h, "tblPrEx", "tblBorders", None)
+                    for o in (c for c in h.con if c.ten == "w:tc"):
+                        for ten in ("tcBorders", "shd"):
+                            s.them(o, "tcPr", ten, None)
+                dem["bảng về Table Grid"] += 1
+        thay[n] = s.ap() if s.dat else d.chu(n)
+    if (kieu := d.chu("word/styles.xml")) and dem["bảng về Table Grid"] and not luoi:
+        thay["word/styles.xml"] = kieu.replace(b"</w:styles>", TABLE_GRID + b"</w:styles>")
+    if "black-white" in pv:
+        for n in [x for x in d.ten if re.fullmatch(PHAN_CHU + r"|word/(?:styles|numbering)\.xml", x)]:
+            thay[n] = den_trang(thay.get(n) or d.chu(n), n == "word/styles.xml", dem)
+    d.zip.close()
+    return thay
 
 
 def ghi(vao, ra, thay):
@@ -317,6 +381,9 @@ def chuan_hoa(vao, ra, q, pv=PHAM_VI):
         thay = {"word/document.xml": b, **({"word/styles.xml": d2.chu("word/styles.xml")} if nguon is tam else {})}
         d2.zip.close()
         ghi(vao, tam, thay)
+        if pv & {"black-white", "table-grid", "italics"}:
+            thay.update(trinh_bay(tam, pv, dem))
+            ghi(vao, tam, thay)
         kq = Docx(tam)
         if [x.chu for x in kq.doan] != [x.chu for x in d.doan]:
             raise LoiTep("chữ trong tệp bị thay đổi sau khi chỉnh, không ghi kết quả")
@@ -356,7 +423,7 @@ def main():
     except (LoiTep, OSError) as e:
         sys.exit(f"Lỗi: {e}")
     print("Sẽ sửa:" if a.dry_run else f"Đã ghi {a.output}:")
-    for k, n in dem.most_common() or [("không có gì cần sửa", 0)]:
+    for k, n in [x for x in dem.most_common() if x[1]] or [("không có gì cần sửa", 0)]:
         print(f"  {k}" + (f": {n} chỗ" if n else ""))
     if con:
         print("Còn khác mẫu (ngoài phạm vi đã chọn hoặc phải sửa tay):\n  " + "\n  ".join(con))
