@@ -25,7 +25,7 @@ from collections import Counter
 from pathlib import Path
 from xml.parsers import expat
 
-from check_style import DU_LIEU, PHAN_CHU, bang_lech, cac_phan, co_than, het_bia, la_bo_cuc, la_nghieng_nho, lech_o, ma_luoi
+from check_style import DU_LIEU, PHAN_CHU, bang_lech, cac_phan, co_than, dinh_bang, het_bia, la_bo_cuc, la_nghieng_nho, lech_o, ma_luoi
 from docx_reader import Docx, LoiTep, bat, gia_tri, w
 from inspect_docx import DON_CACH, TEN_LE, TEN_LOAI, co_hinh, dich, lech_doan, nap_mau, phan_loai, quy_cach
 
@@ -368,6 +368,12 @@ def trinh_bay(tep, pv, dem, q):
                 if ma == "hinh":
                     s.them(P[x.so], "pPr", "jc", '<w:jc w:val="center"/>')
                 dem[TEN_LECH[ma]] += 1
+            for x in dinh_bang(d):
+                pp = P[x.so].tim("w:pPr")
+                cu = pp.tim("w:spacing") if pp else None
+                a = {**(cu.a if cu else {}), "w:before": "120"}
+                s.them(P[x.so], "pPr", "spacing", "<w:spacing " + " ".join(f'{k}="{v}"' for k, v in a.items()) + "/>")
+                dem["đoạn sau bảng: cách bảng 6 pt"] += 1
         if "cell-align" in pv and n == "word/document.xml":
             luat = json.loads(DU_LIEU.read_text(encoding="utf-8"))["quy_uoc"]["trinh_bay"]["o_bang"]
             so, o_nut = {x.p: x.so for x in doan}, dict(zip((id(o) for o in d.goc.iter(w("tc"))), s.goc.duyet("w:tc")))

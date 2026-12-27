@@ -175,8 +175,10 @@ class Doan:
 
     def gian_dong(self):
         """Giãn dòng theo số lần; None nếu đặt theo pt."""
-        s = self.pp("spacing")
-        if s is None or not s.get(w("line")):
+        # Word gộp từng thuộc tính: đoạn chỉ đặt "before" thì "line" vẫn lấy từ kiểu
+        cac = [g.find(w("spacing")) for g in [self.pPr, *(k["pPr"] for k in self.chuoi), self.doc._mac_dinh[0]] if g is not None]
+        s = next((n for n in cac if n is not None and n.get(w("line"))), None)
+        if s is None:
             return 1.0
         return round(int(s.get(w("line"))) / 240, 2) if s.get(w("lineRule"), "auto") == "auto" else None
 
@@ -184,10 +186,12 @@ class Doan:
         """(lùi trái, lùi dòng đầu) tính bằng twip, 567 twip là 1 cm. Dòng đầu âm nghĩa là lùi treo."""
         n, rieng = self.pp("numPr"), [] if self.pPr is None else [self.pPr.find(w("ind"))]
         ds = [] if n is None else [self.doc.thut_ds.get((gia_tri(n.find(w("numId"))), gia_tri(n.find(w("ilvl")), mac_dinh="0")))]
-        kieu = [k["pPr"].find(w("ind")) for k in self.chuoi if k["pPr"] is not None]
-        so_rieng = self.pPr is not None and self.pPr.find(w("numPr")) is not None
+        # lề của danh sách đứng ngay sau nơi khai báo danh sách, trước các kiểu cha: List Bullet không lấy thụt đầu dòng của Normal
+        noi = 0 if self.pPr is not None and self.pPr.find(w("numPr")) is not None else \
+            next((i + 1 for i, k in enumerate(self.chuoi) if k["pPr"] is not None and k["pPr"].find(w("numPr")) is not None), 0)
+        kieu = [k["pPr"].find(w("ind")) if k["pPr"] is not None else None for k in self.chuoi]
         trai = dau = None
-        for i in [*rieng, *(ds + kieu if so_rieng else kieu + ds)]:
+        for i in [*rieng, *kieu[:noi], *ds, *kieu[noi:]]:
             if i is None:
                 continue
             if trai is None:

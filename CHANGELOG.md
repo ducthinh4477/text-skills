@@ -1,5 +1,13 @@
 # Thay đổi
 
+## 2.5.1 (27/12/2026)
+
+Phiên thử bản 2.4.0 được máy chấm 100 điểm, nhưng xem từng trang thì dấu đầu dòng vẫn sát lề và chữ dính vào viền bảng. Chấm lại bằng bản này, tệp đó được 79.
+
+- Sửa cách đọc lề danh sách: kiểu `List Bullet` không còn bị tính nhầm mức thụt đầu dòng của `Normal`.
+- Sửa cách đọc giãn dòng khi đoạn chỉ đặt khoảng cách trên, dưới.
+- Đoạn ngay sau bảng phải cách bảng. `check_style.py` báo, `format_docx.py --scope indent` tự sửa.
+
 ## 2.5.0 (27/12/2026)
 
 Rút từ một lần sửa bảng phân công theo thói quen của người chấm. Ví dụ trong kho đều là giả định.

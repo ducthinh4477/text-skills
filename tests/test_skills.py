@@ -352,6 +352,33 @@ class TrinhBay(CoTam):
         self.assertEqual([jc(d.doan[i]) for i in (0, 1, 3, 4)], ["left", "both", "center", "center"])
         self.assertFalse(+format_docx.chuan_hoa(b, None, DinhDang.Q)[0])
 
+    def test_kieu_danh_sach_khong_lay_thut_cua_normal(self):
+        # List Bullet khai báo danh sách trong kiểu, còn Normal thụt đầu dòng: Word lấy lề của danh sách, dấu vẫn sát lề
+        a = self.tep(self.D, p("Ý thứ nhất trong danh sách.", "LB"), p("Ý thứ hai trong danh sách.", "LB"))
+        with zipfile.ZipFile(a) as z:
+            nd = {n: z.read(n) for n in z.namelist()}
+        k = nd["word/styles.xml"].decode()
+        k = k.replace('<w:jc w:val="both"/></w:pPr>', '<w:ind w:firstLine="720"/><w:jc w:val="both"/></w:pPr>', 1).replace(
+            "</w:styles>", '<w:style w:type="paragraph" w:styleId="LB"><w:name w:val="List Bullet"/><w:basedOn w:val="Normal"/><w:pPr><w:numPr><w:numId w:val="1"/></w:numPr></w:pPr></w:style></w:styles>')
+        nd["word/styles.xml"] = k.encode()
+        nd["word/numbering.xml"] = nd["word/numbering.xml"].replace(b'<w:lvlText w:val="\xef\x82\xb7"/>', b'<w:lvlText w:val="-"/><w:pPr><w:ind w:left="360" w:hanging="360"/></w:pPr>', 1)
+        with zipfile.ZipFile(a, "w") as z:
+            for n, b in nd.items():
+                z.writestr(n, b)
+        self.assertEqual([x.thut() for x in Docx(a).doan if x.kieu == "LB"], [(360, -360)] * 2)
+        self.assertEqual(self.loi(a)["danh_sach"], 2)
+        format_docx.chuan_hoa(a, self.t / "b.docx", DinhDang.Q, ["indent"])
+        self.assertNotIn("danh_sach", self.loi(self.t / "b.docx"))
+
+    def test_doan_sau_bang_khong_dinh_vien(self):
+        t = bang(("Tên", "Số"), ("Kho", "5"), ("Bán", "7"), ("Mua", "9"))
+        a, b = self.tep(self.D, t, p("Đoạn nằm ngay dưới bảng."), p("Đoạn sau nữa.")), self.t / "b.docx"
+        self.assertEqual(self.loi(a)["bang_dinh_chu"], 1)
+        format_docx.chuan_hoa(a, b, DinhDang.Q, ["indent"])
+        self.assertNotIn("bang_dinh_chu", self.loi(b))
+        self.assertEqual({x.gian_dong() for x in Docx(b).doan if x.chu.startswith("Đoạn")}, {1.5})  # đặt khoảng cách không làm mất giãn dòng của kiểu
+        self.assertNotIn("bang_dinh_chu", self.loi(self.tep(self.D, t, p(""), p("Có dòng trống ở giữa."))))
+
     def test_cau_dan_di_cung_danh_sach(self):
         a = self.tep(self.D, p("Phòng cần làm ba việc:"), p("Việc một", so=1), p("Câu này kết thúc."), p("Việc hai", so=1))
         format_docx.chuan_hoa(a, self.t / "b.docx", DinhDang.Q, ["table-rows"])

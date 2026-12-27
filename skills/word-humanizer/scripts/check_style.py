@@ -172,6 +172,24 @@ def co_lan_lon(d, t):
     return ra
 
 
+def cach_tren(x):
+    """Khoảng trống phía trên đoạn, tính bằng twip."""
+    for g in [x.pPr, *(k["pPr"] for k in x.chuoi), x.doc._mac_dinh[0]]:
+        n = g.find(w("spacing")) if g is not None else None
+        if n is not None and n.get(w("before")):
+            return int(float(n.get(w("before"))))
+    return 0
+
+
+def dinh_bang(d):
+    """Các đoạn chữ nằm ngay dưới bảng mà không có khoảng trống: chữ dính vào viền bảng."""
+    x_cua, bia, con = {id(x.p): x for x in d.doan}, het_bia(d), [n for n in d.than if n.tag in (w("p"), w("tbl"))]
+    for t, n in zip(con, con[1:]):
+        x = x_cua.get(id(n))
+        if t.tag == w("tbl") and x is not None and x.so >= bia and x.chu.strip() and not la_bo_cuc(t) and cach_tren(x) < 60:
+            yield x
+
+
 def diem_anh(b):
     """Tối đa khoảng 300.000 điểm ảnh rải đều, hoặc None nếu máy không có thư viện đọc ảnh."""
     try:
@@ -279,6 +297,7 @@ def soat_trinh_bay(tep, notebook=(), mau="office/general"):
                 loi["can_doan"].append(f"đoạn {x.so} nên căn {CANH[can]}: {x.chu.strip()[:40]}")
         for ma, x, *_ in lech_doan(d, q):
             loi["danh_sach" if ma == "danh_sach" else "thut"].append(f"đoạn {x.so}: {x.chu.strip()[:40] or 'hình'}")
+        loi["bang_dinh_chu"] = [f"đoạn {x.so}: {x.chu.strip()[:40]}" for x in dinh_bang(d)]
         anh, trong_hinh = doc_notebook(notebook)
         loi.update(trong_hinh)
         for i, (x, ten) in enumerate(cac_hinh(d), 1):

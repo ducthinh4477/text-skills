@@ -61,6 +61,7 @@ LibreOffice ngắt trang gần giống Word, không giống hẳn. Cần số tr
 | Cột số dài hơn 7 ký tự như tiền | Phải, để các hàng đơn vị thẳng nhau |
 | Cột chữ dài, và cột đầu ghi tên hàng | Trái |
 | Danh sách | Dấu ở 0,63 cm, chữ ở 1,27 cm |
+| Đoạn ngay sau bảng | Cách bảng 6 pt, không dính vào viền |
 
 `format_docx.py` tự xếp theo bảng này (`body`, `headings`, `indent`, `cell-align`), tính theo cả cột chứ không theo từng ô. Mẫu của cơ quan, trường quy định khác thì ghi vào tệp trong `profiles/`: `can`, `thut`, `danh_sach`.
 
