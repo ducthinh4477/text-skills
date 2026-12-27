@@ -4,6 +4,7 @@ import zipfile
 import xml.etree.ElementTree as ET
 
 W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 MC = "{http://schemas.openxmlformats.org/markup-compatibility/2006}"
 TOI_DA = 200 * 1024 * 1024  # một phần XML lớn hơn mức này thì từ chối đọc
 
@@ -39,6 +40,7 @@ class Docx:
         self._kieu = {}
         self._mac_dinh = (None, None)
         self._kieu_mac_dinh = None
+        self._chu_de = None
         self._doc_kieu()
         self._doc_danh_sach()
         self.doan = [Doan(self, i, p) for i, p in enumerate(self._cac_p(self.than))]
@@ -84,6 +86,14 @@ class Docx:
                                   pPr=k.find(w("pPr")), rPr=k.find(w("rPr")))
             if k.get(w("type")) == "paragraph" and k.get(w("default")) in ("1", "true"):
                 self._kieu_mac_dinh = ma
+
+    def phong_chu_de(self, loai):
+        """Tên phông thật của 'major' (đề mục) hoặc 'minor' (thân bài) trong chủ đề của tệp."""
+        if self._chu_de is None:
+            t = self.xml("word/theme/theme1.xml")
+            self._chu_de = {k: n.get("typeface") or None for k in ("major", "minor") if t is not None
+                            and (n := t.find(f".//{A}{k}Font/{A}latin")) is not None}
+        return self._chu_de.get(loai)
 
     def chuoi_kieu(self, ma):
         da_qua = []
@@ -165,7 +175,12 @@ class Doan:
     def phong(self, r):
         for g in [r.find(w("rPr")), *(k["rPr"] for k in self.chuoi), self.doc._mac_dinh[1]]:
             f = g.find(w("rFonts")) if g is not None else None
-            if f is not None and f.get(w("ascii")):
+            if f is None:
+                continue
+            # cùng một chỗ có cả hai thì Word dùng phông theo chủ đề
+            if t := f.get(w("asciiTheme")):
+                return self.doc.phong_chu_de("major" if t.startswith("major") else "minor")
+            if f.get(w("ascii")):
                 return f.get(w("ascii"))
         return None
 

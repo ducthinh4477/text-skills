@@ -20,7 +20,7 @@ from pathlib import Path
 from check_text import ngoac
 from docx_reader import Doan, Docx, LoiTep, bat, gia_tri, w
 from evaluation import nap_luat
-from inspect_docx import CANH, lech_doan, nap_mau, phan_loai
+from inspect_docx import CANH, DON_CACH, lech_doan, nap_mau, phan_loai
 
 A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
@@ -268,12 +268,21 @@ def soat_trinh_bay(tep, notebook=(), mau="office/general", luat=None):
     q, d, loi = nap_mau(mau), Docx(tep), defaultdict(list)
     try:
         co = co_than(d)
+        dem = Counter()
+        for x in d.doan:
+            for r in x.run:
+                dem[x.phong(r)] += len(x.chu_cua(r).strip())
+        dem.pop(None, None)
+        chinh = max(dem, key=dem.get, default=None)
         for n, doan in cac_phan(d):
             noi = "" if n == "word/document.xml" else f"{Path(n).stem}, "
             for x in doan:
                 co_chu = [r for r in x.run if x.chu_cua(r).strip()]
                 for m in {m for r in co_chu if (m := mau_chu(d, x, r)).lower() not in ("auto", "000000")}:
                     loi["chu_xanh" if loai_hex(m) == "xanh" else "chu_mau"].append(f"{noi}đoạn {x.so} màu {m}: {x.chu.strip()[:40]}")
+                if n == "word/document.xml" and x.so >= het_bia(d):
+                    for f in sorted({f for r in co_chu if (f := x.phong(r)) and f != chinh and not re.search(DON_CACH, f)}):
+                        loi["phong_lan"].append(f"đoạn {x.so} phông {f}, cả bài {chinh}: {x.chu.strip()[:40]}")
                 if any(la_nghieng_nho(x, r, co) for r in co_chu):
                     loi["nghieng_nho"].append(f"{noi}đoạn {x.so}: {x.chu.strip()[:40]}")
             b = d.chu(n).decode("utf-8", "replace")

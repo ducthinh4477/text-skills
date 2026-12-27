@@ -278,6 +278,24 @@ class DinhDang(CoTam):
         self.assertFalse(format_docx.chuan_hoa(b, None, self.Q)[0])  # chạy lần hai không còn gì để sửa
         self.assertEqual(sorted(f.name for f in self.t.iterdir()), ["a.docx", "b.docx"])
 
+    def test_phong_theo_chu_de(self):
+        """Tệp python-docx để đề mục theo phông chủ đề: phải thấy tên phông thật và đổi được."""
+        a, b = self.t / "a.docx", self.t / "b.docx"
+        tao(a, p("1. Kết quả", "H1", rpr='<w:rFonts w:asciiTheme="majorHAnsi" w:ascii="Arial"/>'), p(self.DAI, rpr='<w:rFonts w:ascii="Times New Roman"/>'),
+            p("mã", rpr='<w:rFonts w:ascii="Consolas"/>'))
+        with zipfile.ZipFile(a, "a") as z:
+            z.writestr("word/theme/theme1.xml", '<a:theme xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"><a:themeElements><a:fontScheme>'
+                        '<a:majorFont><a:latin typeface="Calibri"/></a:majorFont><a:minorFont><a:latin typeface="Cambria"/></a:minorFont></a:fontScheme></a:themeElements></a:theme>')
+        x = Docx(a)
+        self.assertEqual(x.doan[0].phong(x.doan[0].run[0]), "Calibri")
+        loi = check_style.soat_trinh_bay(a)[0]
+        self.assertEqual(len(loi["phong_lan"]), 1)
+        self.assertIn("Calibri", loi["phong_lan"][0])
+        format_docx.chuan_hoa(a, b, self.Q)
+        y = Docx(b)
+        self.assertEqual(y.doan[0].phong(y.doan[0].run[0]), "Times New Roman")
+        self.assertFalse(check_style.soat_trinh_bay(b)[0].get("phong_lan"))
+
     def test_pham_vi(self):
         a, b = self.bai(), self.t / "b.docx"
         dem, _ = format_docx.chuan_hoa(a, b, self.Q, ["captions"])

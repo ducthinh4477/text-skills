@@ -1,5 +1,10 @@
 # Thay đổi
 
+## 2.6.4 (27/12/2026)
+
+- Đọc được phông theo chủ đề của Word. Trước đây đề mục trong tệp python-docx ra Calibri mà script không thấy, nên không đổi và vẫn chấm 100.
+- Luật mới `phong_lan`: trừ 3 điểm mỗi đoạn có phông khác phần còn lại của bài, tối đa 9.
+
 ## 2.6.3 (27/12/2026)
 
 - Không mở rộng nguyên nhân ra ngoài điều nguồn ghi; tin nhắn trả kết quả phải kể các câu tự suy ra. Phiên thử đạt 100/100 vẫn gán cả 5 lần dừng máy cho một lỗi mà sổ chỉ nhắc chung.

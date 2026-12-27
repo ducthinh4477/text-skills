@@ -109,6 +109,13 @@
    "muc": "CẦN XEM",
    "sua": "format_docx.py --scope italics"
   },
+  "phong_lan": {
+   "ten": "Phông chữ khác phần còn lại của bài",
+   "tru": 3,
+   "toi_da": 9,
+   "muc": "CẦN XEM",
+   "sua": "format_docx.py --scope font"
+  },
   "can_doan": {
    "ten": "Đoạn văn chưa căn đều hai bên, hoặc đề mục căn khác mẫu",
    "tru": 3,
