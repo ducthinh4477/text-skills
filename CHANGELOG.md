@@ -5,7 +5,7 @@
 Sửa theo phiên thử bản 2.3.0: đề cũ, cùng mô hình, điểm trình bày từ 0 lên 100, nhưng xem bằng mắt vẫn thấy ba chỗ script bỏ qua.
 
 - Báo khi câu nói số nhóm khác số hàng của bảng được nhắc tới.
-- Notebook mẫu đổi số trên trục sang dấu phẩy thập phân, cho khớp phần chữ.
+- Notebook mẫu đổi số trên trục và nhãn cột sang dấu phẩy thập phân, cho khớp phần chữ.
 - Bảng có viền trên bìa cũng phải là Table Grid; khung không viền vẫn được giữ.
 
 ## 2.3.0 (27/12/2026)
