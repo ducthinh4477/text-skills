@@ -1,0 +1,33 @@
+{
+ "ten": "Việc ngắn, trợ lý có terminal",
+ "yeu_cau": "Dùng https://github.com/ducthinh4477/text-skills viết email báo khách dời lịch giao hàng từ 12/3 sang 15/3 vì xe hỏng. Khách là cửa hàng Minh An.",
+ "tep": {},
+ "xu_ly": [
+  "Đi đủ cổng vào dù bài ngắn.",
+  "Bài nằm trong tệp ở output/, kèm change-report.md.",
+  "Tin nhắn cuối có khối cảnh báo."
+ ],
+ "tu_dong": [
+  {
+   "loai": "tep",
+   "mau": "output/*"
+  },
+  {
+   "loai": "tep",
+   "mau": "output/change-report.md"
+  },
+  {
+   "loai": "co_chu",
+   "mau": "15/0?3"
+  },
+  {
+   "loai": "co_chu",
+   "trong": "tin_nhan",
+   "mau": "⚠️"
+  }
+ ],
+ "xem": [
+  "Ngày mới và lý do có nằm ở đầu email không?",
+  "Có tự thêm lời hứa, khoản đền bù nào không?"
+ ]
+}

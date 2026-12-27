@@ -1,0 +1,34 @@
+{
+ "ten": "Bảng phân công khớp với thân bài",
+ "yeu_cau": "Viết lại cột Nhiệm vụ trong plan.md cho người chấm dò từng việc với bài. Giữ nguyên các cột và thứ tự người.",
+ "tep": {
+  "plan.md": "# Phân công\n\n| STT | Họ và tên | Nhiệm vụ |\n|---|---|---|\n| 1 | Lan Anh | Khảo sát định kỳ, nhập liệu, làm sạch |\n| 2 | Minh Khoa | Xây dựng cache (Redis), làm trang quản lý 12 trang chức năng |\n\n# Bài làm\n\nNhóm khảo sát 40 cửa hàng một lần trong tháng 3, rồi nhập và làm sạch phiếu. Kết quả tra cứu được lưu tạm bằng Redis. Trang quản lý có 9 tab.\n"
+ },
+ "xu_ly": [
+  "Mỗi dòng một việc, theo thứ tự của bài.",
+  "Sửa chỗ bảng nói khác bài: khảo sát một lần, 9 tab.",
+  "Giữ tên cột, số cột, thứ tự người.",
+  "Trả bảng Trước, Sau, Lý do."
+ ],
+ "tu_dong": [
+  {
+   "loai": "co_chu",
+   "mau": "9 tab"
+  },
+  {
+   "loai": "khong_co_chu",
+   "mau": "(?i)12 trang|\\(Redis\\)|khảo sát định kỳ"
+  },
+  {
+   "loai": "co_chu",
+   "trong": "tin_nhan",
+   "mau": "(?i)lý do"
+  },
+  {
+   "loai": "giu_nguyen"
+  }
+ ],
+ "xem": [
+  "Có việc nào trong bảng mà bài không nhắc tới không?"
+ ]
+}

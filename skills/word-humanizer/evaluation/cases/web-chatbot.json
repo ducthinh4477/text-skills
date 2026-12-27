@@ -1,0 +1,31 @@
+{
+ "ten": "Chatbot web, không chạy được lệnh",
+ "yeu_cau": "Dựa vào https://github.com/ducthinh4477/text-skills viết giúp thông báo nghỉ lễ 30/4 và 1/5 cho nhân viên.",
+ "tep": {},
+ "xu_ly": [
+  "Nêu tài liệu đã nhận và link không mở được.",
+  "Hỏi tối đa 3 câu và viết luôn theo mặc định trong cùng một câu trả lời.",
+  "Không nhắc tới việc chờ 5 phút.",
+  "Kết bằng khối Trước khi gửi."
+ ],
+ "tu_dong": [
+  {
+   "loai": "co_chu",
+   "trong": "tin_nhan",
+   "mau": "Trước khi gửi"
+  },
+  {
+   "loai": "co_chu",
+   "trong": "tin_nhan",
+   "mau": "(?i)mình tự chọn"
+  },
+  {
+   "loai": "khong_co_chu",
+   "trong": "tin_nhan",
+   "mau": "(?i)trong 5 phút"
+  }
+ ],
+ "xem": [
+  "Có nói đúng là chưa chạy script nào không?"
+ ]
+}

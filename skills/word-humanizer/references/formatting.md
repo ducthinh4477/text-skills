@@ -101,7 +101,7 @@ Hình 7.1. Lộ trình thử nghiệm bộ công cụ trong phòng ban
 |---|---|
 | Doanh thu (quý ba) tăng (12%) nhờ cửa hàng mới (bốn điểm) | Doanh thu quý ba tăng 12% nhờ bốn cửa hàng mới |
 
-Đây là luật riêng của skill, không phải dấu hiệu bài do AI viết: trong bộ đã đo, văn người dùng ngoặc còn nhiều hơn văn AI. Mức trừ điểm nằm ở `quy_uoc.trinh_bay` trong `data/behavior-and-structure.json`.
+Đây là luật riêng của skill, không phải dấu hiệu bài do AI viết: trong bộ đã đo, văn người dùng ngoặc còn nhiều hơn văn AI. Mức trừ điểm nằm ở `evaluation/rules.json`.
 
 ## Nhắc tới chương, mục khác
 

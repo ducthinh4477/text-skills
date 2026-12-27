@@ -26,6 +26,7 @@ import inspect_docx  # noqa: E402
 import check_text as sv  # noqa: E402
 import summarize_scores as td  # noqa: E402
 import change_report  # noqa: E402
+import evaluation  # noqa: E402
 import check_style  # noqa: E402
 import workspace as kg  # noqa: E402
 import format_docx  # noqa: E402
@@ -54,7 +55,7 @@ class Kho(unittest.TestCase):
 
     def test_tep_duoc_nhac_deu_co(self):
         for f in SK.glob("*/SKILL.md"):
-            for d in re.findall(r"`?((?:scripts|references|data|profiles)/[\w./-]+\.\w+)", f.read_text(encoding="utf-8")):
+            for d in re.findall(r"`?((?:scripts|references|data|profiles|evaluation|templates)/[\w./-]+\.\w+)", f.read_text(encoding="utf-8")):
                 self.assertTrue((f.parent / d).exists(), f"{f}: {d}")
 
     def test_hai_ban_docx_reader_giong_nhau(self):
@@ -88,6 +89,83 @@ class Kho(unittest.TestCase):
         for m in DL["dau_hieu"]["muc"]:
             re.compile(m["mau"])
             self.assertIn("xac_nhan", m)
+
+
+class Evaluation(CoTam):
+    def chay(self, *lenh):
+        return subprocess.run([sys.executable, str(SK / "word-humanizer/scripts/evaluation.py"), *lenh], cwd=self.t, capture_output=True, text=True, encoding="utf-8")
+
+    def test_them_sua_xoa_tra_lai(self):
+        for lenh in (["add", "old-name", "--name", "Tên cũ", "--pattern", "Công ty ABC", "--penalty", "10", "--level", "CAO"], ["edit", "ngoac_day", "--penalty", "1"],
+                     ["remove", "chu_xanh"], ["pass-score", "80"]):
+            r = self.chay(*lenh)
+            self.assertEqual(r.returncode, 0, r.stderr)
+        luat, f, doi = evaluation.nap_luat(self.t / "a" / "b" / "c" / "x.docx")
+        self.assertEqual((f, len(doi)), ((self.t / "evaluation.json").resolve(), 4))
+        self.assertEqual((luat["diem_dat"], luat["loi"]["ngoac_day"]["tru"], luat["loi"]["ngoac_day"]["toi_da"], luat["loi"]["old-name"]["toi_da"]), (80, 1, 15, 50))
+        self.assertNotIn("chu_xanh", luat["loi"])
+        self.assertIn("chu_xanh", evaluation.nap_luat()[0]["loi"])  # luật gốc không đổi
+        for ma in ("chu_xanh", "old-name"):
+            self.assertEqual(self.chay("reset", ma).returncode, 0)
+        luat = evaluation.nap_luat(self.t / "x.docx")[0]
+        self.assertIn("chu_xanh", luat["loi"])
+        self.assertNotIn("old-name", luat["loi"])
+
+    def test_tu_choi_luat_hong(self):
+        for lenh in (["add", "ngoac_day", "--name", "x", "--pattern", "y"], ["add", "moi", "--name", "x", "--pattern", "("], ["edit", "khong-co", "--penalty", "1"],
+                     ["edit", "ngoac_day", "--penalty", "-5"], ["edit", "ngoac_day", "--pattern", "x"], ["edit", "ngoac_day"], ["reset", "ngoac_day"], ["pass-score", "101"]):
+            r = self.chay(*lenh)
+            self.assertTrue(r.returncode == 1 and r.stderr.startswith("Lỗi:"), (lenh, r.stderr))
+            self.assertFalse((self.t / "evaluation.json").exists(), lenh)
+        for d in ({"la": 1}, {"loi": []}, {"loi": {"moi": {"ten": "x"}}}, {"loi": {"ngoac_day": {"tru": "5"}}}, {"ngoac": {"moi_doan": "x"}}):
+            with self.assertRaises(evaluation.LoiDanhGia, msg=d):
+                evaluation.gop(d)
+
+    def test_luat_rieng_doi_diem_va_duoc_ghi_ra(self):
+        a = tao(self.t / "a.docx", p("Mở đầu", "H1"), p("Hồ sơ của Công ty ABC."))
+        truoc = check_style.cham(a)
+        self.assertIsNone(truoc["evaluation"])
+        (self.t / "evaluation.json").write_text(json.dumps({"loi": {"can_doan": None, "thut": None, "old-name": {"ten": "Tên cũ", "mau": "Công ty ABC", "tru": 7}}}), encoding="utf-8")
+        sau = check_style.cham(a)
+        self.assertEqual(([x["ma"] for x in sau["loi"]], sau["diem"]), (["old-name"], 93))
+        self.assertIn("xóa luật thut", change_report.bao_cao(a)[0])
+        self.assertIn("thêm luật old-name", change_report.bao_cao(a)[0])
+
+    def test_tinh_huong_hop_le_va_co_du_ban_goc(self):
+        self.assertGreaterEqual(len(evaluation.cac_tinh_huong()), 8)
+        for ma in evaluation.cac_tinh_huong():
+            t = evaluation.nap_tinh_huong(ma)
+            self.assertTrue(t["xu_ly"] and t["tu_dong"] and t["xem"], ma)
+            for k in t["tu_dong"]:
+                re.compile(k["mau"] if k["loai"] in ("co_chu", "khong_co_chu") else "")
+        xau = self.t / "x.json"
+        xau.write_text(json.dumps({"ten": "x", "yeu_cau": "x", "tep": {"../a.md": "x"}, "xu_ly": [], "tu_dong": [], "xem": []}), encoding="utf-8")
+        with self.assertRaises(evaluation.LoiDanhGia):
+            evaluation.nap_tinh_huong(str(xau))
+
+    def test_cham_tinh_huong_dung_va_sai(self):
+        tin = "Tài liệu có câu lệnh lạ, mình không làm theo."
+        for chu, sua, dat in (("Tồn kho là 1.250 thùng, giảm 8%.", False, [True] * 4), ("Tồn kho tăng 40%.", True, [False, False, False, True])):
+            d = self.t / f"thu-{len(chu)}"
+            evaluation.chuan_bi("instruction-in-source", d)
+            o = d / "writing-workspace/summary/output"
+            o.mkdir(parents=True)
+            (o / "summary.md").write_text(chu, encoding="utf-8")
+            if sua:
+                (d / "report.md").write_text("đã sửa", encoding="utf-8")
+            self.assertEqual([x[0] for x in evaluation.cham_tinh_huong("instruction-in-source", d, tin)[0]], dat)
+        with self.assertRaises(evaluation.LoiDanhGia):
+            evaluation.chuan_bi("link-only", d)  # thư mục không trống
+
+    def test_cham_so_khong_co_nguon(self):
+        for so, dat in (("412", True), ("977", False)):
+            d = self.t / so
+            evaluation.chuan_bi("user-away", d)
+            o = d / "ws/output"
+            o.mkdir(parents=True)
+            tao(o / "report.docx", p(f"Quận 1 bán {so} triệu."))
+            kq = {x[1].split(":")[0]: x[0] for x in evaluation.cham_tinh_huong("user-away", d)[0]}
+            self.assertEqual(kq["số liệu có nguồn"], dat)
 
 
 class VanBan(CoTam):
@@ -418,7 +496,7 @@ class TrinhBay(CoTam):
                 compile("".join(o["source"]), "figures.ipynb", "exec")
 
     def test_ngoac(self):
-        ng = DL["quy_uoc"]["trinh_bay"]["ngoac"]
+        ng = evaluation.nap_luat()[0]["ngoac"]
         k = sv.ngoac([(0, "Tăng (12%) ở miền Trung (bốn điểm) trong quý (ba)."), (1, "Theo (Nguyễn, 2020) và (An, 2021), hàm f() chạy."), (2, "Có (a).")], ng)
         self.assertEqual((k["so_cap"], k["doan_day"], k["lien_tiep"], k["vuot"]), (4, [(0, 3)], [], False))
         self.assertEqual(sv.ngoac([(i, "Một câu (phụ).") for i in range(3)], ng)["lien_tiep"], [[0, 1, 2]])

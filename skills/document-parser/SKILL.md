@@ -13,8 +13,8 @@ python3 scripts/parse_essay.py bai1.pdf bai2.docx -o output/
 
 Tệp gốc chỉ được đọc. Kết quả gồm:
 
-- `<tên>.md`: nội dung, đề mục, bảng, mốc `<!-- TRANG 12/100 | tr. in: 5 -->`. Số đầu là trang của tệp, `tr. in` là số in trên giấy.
-- `<tên>_references.json`: `{"citations": [{"id": 1, "raw_citation": "..."}]}`.
+- `<name>.md`: nội dung, đề mục, bảng, mốc `<!-- TRANG 12/100 | tr. in: 5 -->`. Số đầu là trang của tệp, `tr. in` là số in trên giấy.
+- `<name>_references.json`: `{"citations": [{"id": 1, "raw_citation": "..."}]}`.
 
 `.docx` chỉ cần Python 3.9. `.pdf` cần `pip install pymupdf` hoặc lệnh `pdftotext` của Poppler.
 

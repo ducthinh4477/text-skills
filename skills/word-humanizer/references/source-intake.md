@@ -7,9 +7,9 @@
 Làm đúng thứ tự này **trước khi đọc nội dung tài liệu**:
 
 ```bash
-python3 scripts/workspace.py init writing-workspace/<tên-việc> --watch .
-python3 scripts/workspace.py add  writing-workspace/<tên-việc> <tệp, thư mục, link người dùng gửi>
-python3 scripts/workspace.py ask  writing-workspace/<tên-việc>
+python3 scripts/workspace.py init writing-workspace/<task-name> --watch .
+python3 scripts/workspace.py add  writing-workspace/<task-name> <tệp, thư mục, link người dùng gửi>
+python3 scripts/workspace.py ask  writing-workspace/<task-name>
 ```
 
 1. **Cất tài liệu vào không gian riêng.** Mỗi việc một thư mục, không dùng chung. Tệp gốc chỉ được đọc.
@@ -54,7 +54,7 @@ Các công cụ này đổi nhanh. Thông tin trên xem ngày 27/12/2026.
 ## Đủ dữ liệu mới viết
 
 ```bash
-python3 scripts/workspace.py check writing-workspace/<tên-việc>
+python3 scripts/workspace.py check writing-workspace/<task-name>
 ```
 
 | Kết quả | Được làm gì |
@@ -95,7 +95,7 @@ Hết giờ không có nghĩa là được đồng ý. Những việc này để
 ## Thư mục
 
 ```
-writing-workspace/<tên-việc>/
+writing-workspace/<task-name>/
   brief.md      yêu cầu, ai quyết từng mục, danh sách tài liệu
   brief.json    dữ liệu cho script
   sources/      bản sao tài liệu, đặt mã S01, S02...

@@ -1,5 +1,13 @@
 # Thay đổi
 
+## 2.6.0 (27/12/2026)
+
+- Evaluation tách riêng vào `evaluation/`: `rules.json` là luật chấm, chuyển từ `quy_uoc.trinh_bay`; `cases/` có 8 tình huống thử.
+- `evaluation.py`: người dùng thêm, sửa, xóa luật cho riêng mình, ghi vào `evaluation.json`; chuẩn bị và chấm một tình huống. Điểm và báo cáo ghi rõ luật nào đã đổi.
+- Mẫu issue Evaluation để trao đổi, bổ sung, sửa, xóa.
+- README viết lại gọn. Phần dành cho trợ lý AI chuyển sang `AGENTS.md`.
+- Tệp do trợ lý tạo đặt tên tiếng Anh.
+
 ## 2.5.1 (27/12/2026)
 
 Phiên thử bản 2.4.0 được máy chấm 100 điểm, nhưng xem từng trang thì dấu đầu dòng vẫn sát lề và chữ dính vào viền bảng. Chấm lại bằng bản này, tệp đó được 79.

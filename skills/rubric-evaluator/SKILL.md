@@ -27,7 +27,7 @@ Hỏi trước, một lượt: chấm theo rubric nào, cho ai đọc (tự soá
 3. Mở rubric của khoa. Không có thì dùng `references/rubric.json`; đây là rubric mẫu, không phải của trường.
 4. Đọc cả bài một lượt, rồi chấm từng tiêu chí theo `references/scoring-guide.md`.
 5. Đọc lại với vai phản biện: điểm có rộng tay không, có nhận định nào thiếu số liệu, điểm có mâu thuẫn với lời nhận xét không.
-6. Ghi `<tên>_review.md` và `<tên>_scores.json`, rồi kiểm tra và gộp:
+6. Ghi `<name>_review.md` và `<name>_scores.json`, rồi kiểm tra và gộp:
 
 ```bash
 python3 scripts/summarize_scores.py output/ -o scores.csv

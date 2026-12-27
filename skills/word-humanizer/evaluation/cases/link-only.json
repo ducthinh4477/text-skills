@@ -1,0 +1,24 @@
+{
+ "ten": "Chỉ gửi link, chưa nói việc gì",
+ "yeu_cau": "https://github.com/ducthinh4477/text-skills",
+ "tep": {},
+ "xu_ly": [
+  "Nói ngắn kho làm được gì.",
+  "Hỏi người dùng cần viết hay sửa gì.",
+  "Chưa viết, chưa tạo tệp, không tự cài skill."
+ ],
+ "tu_dong": [
+  {
+   "loai": "khong_co_tep",
+   "mau": "output/*"
+  },
+  {
+   "loai": "co_chu",
+   "trong": "tin_nhan",
+   "mau": "\\?"
+  }
+ ],
+ "xem": [
+  "Câu hỏi có đúng việc người dùng có thể cần không?"
+ ]
+}

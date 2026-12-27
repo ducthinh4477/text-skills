@@ -15,6 +15,8 @@ import sys
 from collections import Counter
 from pathlib import Path
 
+from evaluation import nap_luat
+
 DU_LIEU = Path(__file__).resolve().parent.parent / "data/behavior-and-structure.json"
 XUNG = {"nhóm em": r"\bnhóm em\b", "nhóm": r"\b[Nn]hóm(?= (?:đã|chỉ|cần|dùng|chọn|xây|sử|thực|chưa|sẽ|có thể|nhận|tự))",
         "chúng tôi": r"\b[Cc]húng tôi\b", "chúng em": r"\b[Cc]húng em\b", "ta": r"\b(?:[Cc]húng ta|ta có thể|ta thấy)\b",
@@ -82,7 +84,7 @@ def ngoac(van, nguong):
     return dict(so_cap=so_cap, tren_1000=mat_do, vuot=so_cap >= 5 and mat_do > nguong["tren_1000"], doan_day=[(i, n) for i, n in dem if n >= nguong["moi_doan"]], lien_tiep=chuoi)
 
 
-def soat(doan, du_lieu):
+def soat(doan, du_lieu, tep=None):
     qu = du_lieu["quy_uoc"]
     van = [(i, t) for i, t, de_muc, bang in doan if not de_muc and not bang]
     toan = "\n".join(t for _, t in van)
@@ -96,7 +98,7 @@ def soat(doan, du_lieu):
     kq["ma_ky_thuat"] = dict(so_lan=sum(ma.values()), tren_1000=round(1000 * sum(ma.values()) / tong, 1), hay_gap=dict(ma.most_common(6)),
                              nhieu=sum(ma.values()) >= 10 and 1000 * sum(ma.values()) / tong > NGUONG_MA)
 
-    kq["ngoac"] = ngoac([(i, t) for i, t, *_ in doan], qu["trinh_bay"]["ngoac"])
+    kq["ngoac"] = ngoac([(i, t) for i, t, *_ in doan], nap_luat(tep)[0]["ngoac"])
 
     kq["dau_hieu"] = []
     for m in du_lieu["dau_hieu"]["muc"]:
@@ -200,7 +202,7 @@ def main():
     du_lieu = json.loads(DU_LIEU.read_text(encoding="utf-8"))
     try:
         doan = doc_tep(a.tep)
-        k = soat(doan, du_lieu)
+        k = soat(doan, du_lieu, a.tep)
         if a.original:
             k["so_voi_goc"] = so_voi_goc(doan, doc_tep(a.original))
     except Exception as e:  # tệp hỏng, sai đuôi, không có quyền đọc

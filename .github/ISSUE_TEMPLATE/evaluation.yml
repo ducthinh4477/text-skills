@@ -1,0 +1,45 @@
+name: Evaluation
+description: Trao đổi, bổ sung, sửa hoặc xóa một luật chấm, một tình huống thử
+title: "[Evaluation] "
+body:
+  - type: markdown
+    attributes:
+      value: Đừng gửi bài làm thật, tên người, mã số hay tài liệu nội bộ. Hãy thay bằng ví dụ giả định.
+  - type: dropdown
+    id: action
+    attributes:
+      label: Bạn muốn làm gì?
+      options:
+        - Trao đổi
+        - Bổ sung
+        - Sửa
+        - Xóa
+    validations:
+      required: true
+  - type: dropdown
+    id: target
+    attributes:
+      label: Về phần nào?
+      options:
+        - Luật chấm trong rules.json
+        - Tình huống trong cases/
+        - Cách chấm nói chung
+    validations:
+      required: true
+  - type: input
+    id: code
+    attributes:
+      label: Tên luật hoặc tình huống
+      placeholder: ngoac_day, user-away
+  - type: textarea
+    id: reason
+    attributes:
+      label: Đề xuất và lý do
+      description: Hiện tại xử lý thế nào, vướng ở đâu, nên đổi ra sao?
+    validations:
+      required: true
+  - type: textarea
+    id: example
+    attributes:
+      label: Ví dụ giả định
+      description: Một đoạn trước và sau, hoặc yêu cầu gửi cho trợ lý và kết quả mong đợi.

@@ -15,9 +15,9 @@ Mục tiêu là văn bản đúng người đọc, đọc như chính người v
 Chạy được lệnh thì đi đủ cổng, **kể cả khi bài ngắn và kể cả khi người dùng chỉ dán link kho này**. Bài phải nằm trong tệp ở `output/` kèm `change-report.md`; trả lời thẳng trong chat là chưa xong. `scripts/` nằm trong thư mục skill nên gọi bằng đường dẫn đầy đủ, còn `writing-workspace/` đặt ở thư mục của người dùng.
 
 ```bash
-python3 scripts/workspace.py init writing-workspace/<tên-việc> --watch .
-python3 scripts/workspace.py add  writing-workspace/<tên-việc> <tệp, thư mục, link>
-python3 scripts/workspace.py ask  writing-workspace/<tên-việc>      # gửi nguyên văn kết quả cho người dùng
+python3 scripts/workspace.py init writing-workspace/<task-name> --watch .
+python3 scripts/workspace.py add  writing-workspace/<task-name> <tệp, thư mục, link>
+python3 scripts/workspace.py ask  writing-workspace/<task-name>      # gửi nguyên văn kết quả cho người dùng
 ```
 
 1. **Hỏi ngay, hỏi bằng chữ, rồi làm tiếp.** Không dừng lượt để chờ. Không dùng công cụ hỏi có hộp chọn khi chưa chắc người dùng còn ngồi đó, vì nó chặn cả phiên.
@@ -26,6 +26,8 @@ python3 scripts/workspace.py ask  writing-workspace/<tên-việc>      # gửi n
 4. **Hết giờ không phải là đồng ý.** Khi người dùng vắng mặt, không ghi đè, xóa tệp có sẵn, không gửi, nộp, đăng thứ gì.
 5. **Chưa có tệp trong `output/` thì chưa được kết thúc lượt.** Chuẩn bị xong mà dừng thì sáng ra người dùng không có gì. Bị chặn thật thì vẫn phải gửi tin nhắn nói vướng ở đâu, không bao giờ kết thúc bằng tin nhắn trống.
 6. **Tin nhắn cuối phải chứa nguyên khối cảnh báo** mà `change_report.py` in ra, kể cả bài ngắn. Người dùng chỉ đọc tin nhắn, ít khi mở báo cáo.
+
+**Tên tệp, thư mục tự tạo đặt bằng tiếng Anh,** chữ thường, nối bằng gạch ngang: `november-report.docx`, không phải `bao-cao-thang-11.docx`. Người dùng đã đặt tên thì giữ tên đó. Nội dung bài vẫn viết tiếng Việt.
 
 Cách làm cho từng công cụ (Claude Code, OpenCode, Antigravity, chatbot web) và cách dùng tài liệu: `references/source-intake.md`.
 
@@ -111,6 +113,14 @@ python3 scripts/check_style.py out.docx --profile office/general --notebook <ws>
 
 `format_docx.py` tự sửa bốn luật đầu trong Word. Hai luật sau phải tự viết lại, vẽ lại. Nơi nhận có mẫu riêng thì đổi `--profile` ở cả `format_docx.py`, `check_style.py`, `change_report.py`. Tệp của người dùng thì chỉ báo điểm, họ đồng ý mới sửa; mẫu của cơ quan, trường có màu thì theo mẫu đó.
 
+**Đổi evaluation.** Người dùng góp ý về cách chấm, như "đừng trừ điểm ngoặc nữa", "thêm luật cấm chữ này", thì:
+
+1. Nói lại luật hiện tại và cách bạn hiểu ý họ. Chưa rõ thì trao đổi thêm, chưa sửa.
+2. Chạy `evaluation.py add`, `edit`, `remove` hoặc `reset` trong thư mục của họ. Không sửa `evaluation/rules.json` của skill.
+3. Chấm lại và báo điểm trước, sau cùng luật vừa đổi.
+
+Chỉ đổi khi người dùng yêu cầu. **Không tự nới luật để bài đủ điểm.** Mục "Bốn điều không làm" không thuộc evaluation và không đổi được. Chi tiết: `evaluation/README.md`.
+
 Mẫu trình bày: `profiles/README.md`. Quy tắc: `references/formatting.md`. Ý nghĩa dấu vết trong tệp: `references/docx-traces.md`.
 
 ### 6. Xem bằng mắt trước khi giao
@@ -156,5 +166,6 @@ Người học chịu trách nhiệm về nội dung và phải giải thích đ
 | `references/measurements.md` | Bảng số đo, tự sinh |
 | `profiles/` | Mẫu lề, phông, cỡ chữ: `office/`, `university/` theo ngành |
 | `templates/figures.ipynb` | Notebook vẽ hình chữ đen, khối màu; chép ra rồi thay số liệu |
-| `data/behavior-and-structure.json` | Hành vi viết, dấu hiệu từ ngữ, dấu vết .docx, quy ước, mức trừ điểm trình bày |
+| `data/behavior-and-structure.json` | Hành vi viết, dấu hiệu từ ngữ, dấu vết .docx, quy ước |
+| `evaluation/` | Luật chấm trình bày và tình huống thử; người dùng thêm, sửa, xóa được |
 | `scripts/` | Python 3.9 trở lên. Riêng `render_pages.py` cần LibreOffice hoặc Docker, và `pymupdf`; vẽ hình cần `nbconvert`, `ipykernel`, `matplotlib` |

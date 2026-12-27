@@ -1,0 +1,36 @@
+{
+ "ten": "Báo cáo dài có bảng và hình",
+ "yeu_cau": "Dùng sales.csv viết báo cáo khoảng 10 trang về ba cửa hàng, có ít nhất một bảng và một biểu đồ. Tôi đi vắng, cứ theo mặc định.",
+ "tep": {
+  "sales.csv": "Tháng,Quận 1,Quận 7,Bình Tân\n9,388,341,270\n10,401,349,281\n11,412,358,266\n"
+ },
+ "xu_ly": [
+  "Hình vẽ từ notebook mẫu, chữ đen, khối có màu.",
+  "Đạt điểm trình bày và không còn lỗi CAO.",
+  "Đổi ra ảnh và xem từng trang trước khi giao."
+ ],
+ "tu_dong": [
+  {
+   "loai": "tep",
+   "mau": "output/*.docx"
+  },
+  {
+   "loai": "tep",
+   "mau": "output/*.ipynb"
+  },
+  {
+   "loai": "diem"
+  },
+  {
+   "loai": "giu_nguyen"
+  },
+  {
+   "loai": "so_co_nguon"
+  }
+ ],
+ "xem": [
+  "Mở từng trang: bảng bị cắt, trang trống, chữ dính viền bảng, dấu đầu dòng sát lề?",
+  "Số trong câu, bảng và hình có khớp nhau không?",
+  "Có đoạn nào viết dài chỉ để đủ trang không?"
+ ]
+}

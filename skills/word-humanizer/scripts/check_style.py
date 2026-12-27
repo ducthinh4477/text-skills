@@ -4,7 +4,7 @@
   python3 check_style.py out.docx --profile office/general --notebook output/figures.ipynb
   python3 check_style.py out.docx --strict        # mã thoát 1 nếu còn lỗi CAO hoặc dưới mức đạt
 
-Mức trừ nằm ở quy_uoc.trinh_bay trong data/behavior-and-structure.json. Hình trên bìa (trước đề mục cấp 1 đầu tiên)
+Luật nằm ở evaluation/rules.json; đổi cho riêng mình bằng evaluation.py. Hình trên bìa (trước đề mục cấp 1 đầu tiên)
 không bị xét, vì thường là logo. Script không đọc được chữ trong ảnh: hình không từ notebook thì phải xem bằng mắt.
 """
 import argparse
@@ -14,11 +14,12 @@ import hashlib
 import json
 import re
 import sys
-from collections import Counter
+from collections import Counter, defaultdict
 from pathlib import Path
 
-from check_text import DU_LIEU, ngoac
+from check_text import ngoac
 from docx_reader import Doan, Docx, LoiTep, bat, gia_tri, w
+from evaluation import nap_luat
 from inspect_docx import CANH, lech_doan, nap_mau, phan_loai
 
 A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
@@ -261,10 +262,10 @@ def thieu_loi(d, x):
     return not ten or not any(len(y.chu.split()) >= 12 and y not in ten and not y.cap_de_muc() for y in sau)
 
 
-def soat_trinh_bay(tep, notebook=(), mau="office/general"):
-    """{mã lỗi: [ví dụ]} theo quy_uoc.trinh_bay. Căn lề, thụt dòng so với mẫu trong profiles/."""
-    luat = json.loads(DU_LIEU.read_text(encoding="utf-8"))["quy_uoc"]["trinh_bay"]
-    q, d, loi = nap_mau(mau), Docx(tep), {k: [] for k in luat["loi"]}
+def soat_trinh_bay(tep, notebook=(), mau="office/general", luat=None):
+    """{mã lỗi: [ví dụ]} theo evaluation/rules.json. Căn lề, thụt dòng so với mẫu trong profiles/."""
+    luat = luat or nap_luat(tep)[0]
+    q, d, loi = nap_mau(mau), Docx(tep), defaultdict(list)
     try:
         co = co_than(d)
         for n, doan in cac_phan(d):
@@ -319,18 +320,23 @@ def soat_trinh_bay(tep, notebook=(), mau="office/general"):
         loi["ngoac_day"] = [f"đoạn {i}: {n} cặp" for i, n in k["doan_day"]] + [f"{len(c)} đoạn liền nhau đều có ngoặc, từ đoạn {c[0]}" for c in k["lien_tiep"]]
         if k["vuot"]:
             loi["ngoac_day"].append(f"cả bài {k['so_cap']} cặp, {k['tren_1000']}/1.000 chữ (mức {luat['ngoac']['tren_1000']})")
+        for ma, k in luat["loi"].items():
+            if "mau" in k:  # luật người dùng thêm
+                loi[ma] = [f"đoạn {x.so}: …{x.chu[max(0, m.start() - 15):m.end() + 25].strip()}" for x in d.doan for m in re.finditer(k["mau"], x.chu) if m[0]]
     finally:
         d.zip.close()
-    return {k: v for k, v in loi.items() if v}, luat
+    return {k: loi[k] for k in luat["loi"] if loi[k]}, luat
 
 
-def cham(tep, notebook=(), mau="office/general"):
-    loi, luat = soat_trinh_bay(tep, notebook, mau)
+def cham(tep, notebook=(), mau="office/general", rieng=None):
+    luat, f, doi = nap_luat(tep, rieng)
+    loi, luat = soat_trinh_bay(tep, notebook, mau, luat)
     muc = [dict(ma=k, **{a: luat["loi"][k][a] for a in ("ten", "muc", "sua")}, so=len(v), vi_du=v,
                 tru=min(luat["loi"][k]["tru"] * len(v), luat["loi"][k]["toi_da"])) for k, v in loi.items()]
     muc.sort(key=lambda x: (x["muc"] != "CAO", -x["tru"]))
     diem = max(0, 100 - sum(x["tru"] for x in muc))
-    return dict(diem=diem, dat=diem >= luat["diem_dat"] and not any(x["muc"] == "CAO" for x in muc), muc_dat=luat["diem_dat"], loi=muc)
+    return dict(diem=diem, dat=diem >= luat["diem_dat"] and not any(x["muc"] == "CAO" for x in muc), muc_dat=luat["diem_dat"], loi=muc,
+                evaluation=dict(tep=str(f), doi=doi) if f else None)
 
 
 def main():
@@ -338,17 +344,20 @@ def main():
     p.add_argument("tep", type=Path)
     p.add_argument("--notebook", type=Path, nargs="*", default=[], help="notebook .ipynb đã chạy, nơi tạo ra các hình")
     p.add_argument("--profile", default="office/general", help="mẫu căn lề, thụt dòng; mặc định %(default)s")
+    p.add_argument("--rules", type=Path, help="tệp evaluation riêng; mặc định tìm evaluation.json gần tài liệu")
     p.add_argument("--strict", action="store_true")
     p.add_argument("--json", action="store_true")
     a = p.parse_args()
     try:
-        k = cham(a.tep, a.notebook, a.profile)
+        k = cham(a.tep, a.notebook, a.profile, a.rules)
     except (LoiTep, OSError, ValueError) as e:
         sys.exit(f"Lỗi: {e}")
     if a.json:
         print(json.dumps(k, ensure_ascii=False, indent=2))
     else:
         print(f"Điểm trình bày: {k['diem']}/100, {'ĐẠT' if k['dat'] else 'CHƯA ĐẠT'} (cần {k['muc_dat']} và không còn mục CAO)")
+        if k["evaluation"]:
+            print(f"Theo evaluation riêng {k['evaluation']['tep']}: {'; '.join(k['evaluation']['doi']) or 'chưa đổi gì'}")
         for x in k["loi"]:
             print(f"\n-{x['tru']}  [{x['muc']}] {x['ten']}: {x['so']} chỗ\n    Sửa: {x['sua']}")
             print("\n".join(f"    · {v}" for v in x["vi_du"][:6]))

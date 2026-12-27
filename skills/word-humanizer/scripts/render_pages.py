@@ -5,7 +5,7 @@
   python3 render_pages.py report.pdf -o pages/ --pages 1-3,8      # PDF xuất từ Word là bản đúng nhất
   python3 render_pages.py slides.pptx -o pages/ --engine docker
 
-Kết quả: <tên>.pdf, page-001.png ..., contact-sheet-1.png (nhiều trang trên một ảnh) và danh sách trang nên xem kỹ.
+Kết quả: <name>.pdf, page-001.png ..., contact-sheet-1.png (nhiều trang trên một ảnh) và danh sách trang nên xem kỹ.
 
 Cần một trong các thứ sau để đổi ra PDF: LibreOffice, hoặc Docker (ảnh gotenberg/gotenberg:8, khoảng 1-2 GB, chỉ tự tải khi
 thêm --pull). Cần `pip install pymupdf`; nếu không có thì dùng `pdftoppm`, khi đó không có ảnh ghép và phần nhận xét trang.

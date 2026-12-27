@@ -17,7 +17,6 @@ Mặc định là tất cả. Phần không chọn được giữ nguyên từng
 black-white, table-grid và italics.
 """
 import argparse
-import json
 import re
 import sys
 import zipfile
@@ -25,8 +24,9 @@ from collections import Counter
 from pathlib import Path
 from xml.parsers import expat
 
-from check_style import DU_LIEU, PHAN_CHU, bang_lech, cac_phan, co_than, dinh_bang, het_bia, la_bo_cuc, la_nghieng_nho, lech_o, ma_luoi
+from check_style import PHAN_CHU, bang_lech, cac_phan, co_than, dinh_bang, het_bia, la_bo_cuc, la_nghieng_nho, lech_o, ma_luoi
 from docx_reader import Docx, LoiTep, bat, gia_tri, w
+from evaluation import nap_luat
 from inspect_docx import DON_CACH, TEN_LE, TEN_LOAI, co_hinh, dich, lech_doan, nap_mau, phan_loai, quy_cach
 
 PHAM_VI = ("margins", "font", "headings", "captions", "tables", "table-rows", "body", "references", "black-white", "table-grid", "italics", "cell-align", "indent")
@@ -331,7 +331,7 @@ def den_trang(b, la_kieu, dem):
 
 
 def trinh_bay(tep, pv, dem, q):
-    """Luật trình bày trong quy_uoc.trinh_bay: {tên phần: nội dung mới}. Chạy sau khi cỡ chữ đã đúng mẫu."""
+    """Luật trình bày trong evaluation/rules.json: {tên phần: nội dung mới}. Chạy sau khi cỡ chữ đã đúng mẫu."""
     d, thay = Docx(tep), {}
     co, bia, luoi = co_than(d), het_bia(d), ma_luoi(d)
     for n, doan in cac_phan(d):
@@ -375,7 +375,7 @@ def trinh_bay(tep, pv, dem, q):
                 s.them(P[x.so], "pPr", "spacing", "<w:spacing " + " ".join(f'{k}="{v}"' for k, v in a.items()) + "/>")
                 dem["đoạn sau bảng: cách bảng 6 pt"] += 1
         if "cell-align" in pv and n == "word/document.xml":
-            luat = json.loads(DU_LIEU.read_text(encoding="utf-8"))["quy_uoc"]["trinh_bay"]["o_bang"]
+            luat = nap_luat(tep)[0]["o_bang"]
             so, o_nut = {x.p: x.so for x in doan}, dict(zip((id(o) for o in d.goc.iter(w("tc"))), s.goc.duyet("w:tc")))
             for t in d.than.iter(w("tbl")):
                 if so.get(next(t.iter(w("p")), None), 0) < bia or la_bo_cuc(t) or not (sai := lech_o(d, t, luat)):

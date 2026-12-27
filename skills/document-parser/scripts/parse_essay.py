@@ -5,7 +5,7 @@
   python3 parse_essay.py bai1.pdf bai2.docx -o output/
 
 .docx chỉ cần Python. .pdf cần PyMuPDF (pip install pymupdf) hoặc lệnh pdftotext của Poppler.
-Kết quả: <tên>.md và <tên>_references.json.
+Kết quả: <name>.md và <name>_references.json.
 """
 import argparse
 import json
