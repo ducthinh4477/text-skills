@@ -33,7 +33,7 @@ Cách làm cho từng công cụ (Claude Code, OpenCode, Antigravity, chatbot we
 
 ## Bốn điều không làm
 
-1. **Không bịa.** Số liệu, trải nghiệm, khó khăn, nguyên nhân chỉ lấy từ bài và lời người dùng. Thiếu thì ghi `[cần bổ sung: ...]`. Nguồn nói tới đâu viết tới đó: sổ ghi "máy dừng vì hỏng van" thì không viết cả 5 lần dừng đều do van. Đề nghị không có trong nguồn thì ghi rõ là đề xuất của người viết.
+1. **Không bịa.** Số liệu, trải nghiệm, khó khăn, nguyên nhân chỉ lấy từ bài và lời người dùng. Thiếu thì ghi `[cần bổ sung: ...]`. Nguồn nói tới đâu viết tới đó, không tự thêm ảnh hưởng hay mục đích: sổ ghi "máy dừng vì hỏng van" thì không viết cả 5 lần dừng đều do van. Đề nghị không có trong nguồn thì ghi rõ là đề xuất của người viết.
 2. **Không cố ý viết sai.** Không chèn lỗi chính tả hay kiến thức sai để "giống người". Sự không hoàn hảo thể hiện bằng hạn chế có thật của đề tài.
 3. **Không sửa dấu vết quá trình làm bài.** Không đổi tác giả, thời gian chỉnh sửa, số lần lưu, rsid, và không giả lịch sử gõ. Những thứ đó phải đúng với thực tế.
 4. **Không hứa qua được máy dò AI.** Skill không chấm điểm "giống AI". Người dùng hỏi thì nói thẳng, kèm số đo ở `references/measurements.md`.

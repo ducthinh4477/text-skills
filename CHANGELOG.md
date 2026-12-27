@@ -1,5 +1,10 @@
 # Thay đổi
 
+## 2.7.0 (27/12/2026)
+
+- README: thêm ví dụ trước và sau, lệnh cài `npx skills add` cho nhiều trợ lý; bảng script chuyển sang `scripts/README.md`.
+- `web-prompt.md` dùng được cả khi gửi link lẫn khi dán. Quy tắc viết chung cho mọi loại văn bản: không tự thêm ảnh hưởng, mục đích; mỗi ý nói một lần; không kể lại quy tắc.
+
 ## 2.6.5 (27/12/2026)
 
 - README: sửa câu nói chatbot miễn phí thường không mở được link GitHub. ChatGPT không đăng nhập mở được; Gemini không đăng nhập thì không.

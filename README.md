@@ -3,7 +3,23 @@
 [![tests](https://github.com/ducthinh4477/text-skills/actions/workflows/tests.yml/badge.svg)](https://github.com/ducthinh4477/text-skills/actions/workflows/tests.yml)
 [![license](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 
-Bộ skill viết, sửa và kiểm tra văn bản tiếng Việt cho Claude Code và các trợ lý AI đọc được định dạng `SKILL.md`. Dùng cho báo cáo, email, tờ trình, biên bản, kế hoạch và tiểu luận.
+Bộ skill viết, sửa và kiểm tra văn bản tiếng Việt: báo cáo, email, tờ trình, biên bản, kế hoạch, tiểu luận. Dùng được với Claude Code, Codex, Cursor và các trợ lý AI đọc định dạng `SKILL.md`.
+
+```bash
+npx skills add ducthinh4477/text-skills
+```
+
+[Các skill](#các-skill) · [Cài đặt](#cài-đặt) · [Công cụ dòng lệnh](#công-cụ-dòng-lệnh) · [Evaluation](#evaluation) · [Đóng góp](#đóng-góp)
+
+## Ví dụ
+
+| Bản nháp | Sau khi sửa |
+|---|---|
+| Việc triển khai hệ thống mới đóng vai trò then chốt trong việc nâng cao hiệu quả, góp phần rút ngắn thời gian duyệt đơn từ 3 ngày xuống còn 1 ngày. | Hệ thống mới rút thời gian duyệt đơn từ 3 ngày xuống 1 ngày. |
+| Trong bối cảnh lượng đơn tăng cao, chúng tôi rất tiếc phải thông báo rằng đơn hàng của quý khách sẽ được giao muộn hơn dự kiến 2 ngày. | Đơn hàng của anh chị sẽ giao muộn 2 ngày do lượng đơn tăng cao. Mong anh chị thông cảm. |
+| Cuộc họp đã thảo luận sôi nổi và thống nhất nhiều giải pháp thiết thực. | Kết luận cuộc họp: [cần bổ sung: việc đã thống nhất, người phụ trách, thời hạn]. |
+
+Số liệu giữ nguyên. Thông tin còn thiếu được đánh dấu để người viết điền.
 
 ## Các skill
 
@@ -16,7 +32,9 @@ Bộ skill viết, sửa và kiểm tra văn bản tiếng Việt cho Claude Cod
 
 ## Cài đặt
 
-### Claude Code và trợ lý có terminal
+### Trợ lý có terminal
+
+Lệnh `npx skills add` ở trên cho bạn chọn skill và công cụ cần cài. Thêm `--global` để dùng cho mọi dự án. Không có Node.js thì chép tay, ví dụ với Claude Code:
 
 ```bash
 git clone https://github.com/ducthinh4477/text-skills
@@ -24,11 +42,11 @@ mkdir -p ~/.claude/skills
 cp -r text-skills/skills/* ~/.claude/skills/
 ```
 
-Dùng cho một dự án thì chép vào `.claude/skills/` của dự án đó. Skill trùng tên sẽ bị ghi đè.
+Skill trùng tên sẽ bị ghi đè.
 
 ### Chatbot web
 
-Chatbot mở được link GitHub, như ChatGPT: gửi link kho kèm việc cần làm và yêu cầu làm theo [web-prompt.md](web-prompt.md). Chatbot không mở được link: chép nội dung tệp đó vào khung chat, rồi viết việc cần làm vào cuối. Cả hai cách đều không chạy các script kiểm tra tệp Word.
+Gửi link kho cùng việc cần làm, yêu cầu làm theo [web-prompt.md](web-prompt.md). Nếu chatbot không mở được link, chép nội dung tệp đó vào khung chat. Các script kiểm tra tệp Word chỉ chạy được trên trợ lý có terminal.
 
 ### Yêu cầu
 
@@ -42,18 +60,7 @@ Cần Python 3.9 trở lên. Các chức năng sau cần cài thêm:
 
 ## Công cụ dòng lệnh
 
-Các script chạy được độc lập, không cần trợ lý AI. Script ghi kết quả ra tệp mới, không sửa tệp gốc.
-
-| Script trong `word-humanizer/scripts/` | Chức năng |
-|---|---|
-| `check_text.py` | Soát từ ngữ, nhịp câu, so số liệu với bản gốc |
-| `inspect_docx.py` | Soát cấu trúc và định dạng Word |
-| `clean_docx.py` | Xóa ký tự ẩn, nền dán từ web |
-| `format_docx.py` | Chuẩn hóa lề, phông, đề mục, bảng, danh sách theo mẫu |
-| `check_style.py` | Chấm trình bày |
-| `render_pages.py` | Đổi ra PDF và ảnh từng trang |
-| `change_report.py` | Báo cáo thay đổi và rủi ro |
-| `evaluation.py` | Quản lý luật chấm và tình huống thử |
+Các script chạy được độc lập, không cần trợ lý AI, và không sửa tệp gốc.
 
 ```bash
 cd skills/word-humanizer
@@ -61,25 +68,17 @@ python3 scripts/format_docx.py report.docx -o report-formatted.docx --profile of
 python3 scripts/check_style.py report-formatted.docx --profile office/general
 ```
 
-Thêm `--help` để xem cách dùng từng lệnh.
+Xem [danh sách script](skills/word-humanizer/scripts/README.md).
 
 ## Evaluation
 
-Tiêu chí chấm và các tình huống thử nằm riêng trong [`evaluation/`](skills/word-humanizer/evaluation/README.md). Bạn đổi được cho riêng mình mà không phải sửa skill:
-
-| Việc | Cách làm |
-|---|---|
-| Xem | `evaluation.py rules`, `evaluation.py cases` |
-| Bổ sung | `evaluation.py add` |
-| Sửa | `evaluation.py edit` |
-| Xóa | `evaluation.py remove`, lấy lại bằng `reset` |
-| Trao đổi | [Mở issue Evaluation](https://github.com/ducthinh4477/text-skills/issues/new?template=evaluation.yml) |
+Tiêu chí chấm và tình huống thử nằm riêng trong [`evaluation/`](skills/word-humanizer/evaluation/README.md). Bạn xem, bổ sung, sửa, xóa được cho riêng mình bằng `evaluation.py` hoặc nói thẳng với trợ lý, không phải sửa skill. Muốn trao đổi để đổi cho mọi người thì [mở issue Evaluation](https://github.com/ducthinh4477/text-skills/issues/new?template=evaluation.yml).
 
 ## Cấu trúc
 
 ```
 AGENTS.md                      hướng dẫn cho trợ lý AI
-web-prompt.md                  bản rút gọn để dán vào chatbot web
+web-prompt.md                  bản rút gọn cho chatbot web
 skills/<name>/
   SKILL.md                     quy trình của skill
   scripts/                     mã Python
