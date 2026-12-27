@@ -1,0 +1,996 @@
+{
+  "phien_ban": "1.0.0",
+  "cap_nhat": "2026-12-27",
+  "mo_ta": "Một tệp dữ liệu dùng chung: hành vi viết, dấu hiệu từ ngữ có số đo, dấu vết cấu trúc .docx, quy ước văn phong và quy định trình bày.",
+  "hanh_vi": {
+    "luu_y": "Các hiệu ứng dưới đây là kết quả về phán đoán, trí nhớ và thiện cảm. Việc áp chúng vào văn viết là suy luận của người làm skill, chưa có thí nghiệm nào chứng minh. 'giu' là thói quen vô hại, không cần xóa; 'soat' là thói quen làm bài yếu đi, thấy thì sửa.",
+    "muc": [
+      {
+        "ma": "HV01",
+        "ten": "Hiệu ứng Pratfall",
+        "ten_goc": "Pratfall effect",
+        "nguon": "Aronson, Willerman & Floyd (1966), Psychonomic Science 4(6), 227-228",
+        "doi": "10.3758/BF03342263",
+        "noi_dung": "Người giỏi (đúng 92% câu hỏi) lỡ làm đổ cà phê thì được mến hơn; người trung bình mắc cùng lỗi thì bị giảm thiện cảm.",
+        "do_chac": "Thí nghiệm có thật, 48 nam sinh viên, đo thiện cảm với người nói chứ không đo điểm bài viết.",
+        "xu_ly": "giu",
+        "cach_lam": "Nói thẳng hạn chế có thật của đề tài, kèm số đo. Không cố ý viết sai chính tả hay kiến thức: bài chưa chứng minh được năng lực thì lỗi chỉ làm mất điểm."
+      },
+      {
+        "ma": "HV02",
+        "ten": "Hiệu ứng Dunning-Kruger",
+        "ten_goc": "Dunning-Kruger effect",
+        "nguon": "Kruger & Dunning (1999), Journal of Personality and Social Psychology 77(6), 1121-1134",
+        "doi": "10.1037/0022-3514.77.6.1121",
+        "noi_dung": "Người làm kém thường đánh giá mình cao hơn thực tế.",
+        "do_chac": "Còn tranh luận: Gignac & Zajenkowski (2020) cho rằng phần lớn là hiện tượng thống kê; Dunkel và cộng sự (2023) vẫn thấy hiệu ứng nhưng nhỏ hơn. Không nói gì về giọng văn mở bài hay thân bài.",
+        "xu_ly": "soat",
+        "cach_lam": "Câu khẳng định mạnh ở mở đầu phải có số liệu hoặc nguồn. Câu rào đón chỉ giữ khi thật sự chưa chắc, và nói rõ chưa chắc vì sao."
+      },
+      {
+        "ma": "HV03",
+        "ten": "Hiệu ứng ánh đèn sân khấu",
+        "ten_goc": "Spotlight effect",
+        "nguon": "Gilovich, Medvec & Savitsky (2000), Journal of Personality and Social Psychology 78(2), 211-222",
+        "doi": "10.1037/0022-3514.78.2.211",
+        "noi_dung": "Người ta nghĩ người khác để ý tới mình nhiều hơn thực tế.",
+        "do_chac": "Có thật; việc sinh viên giải thích dài dòng vì sợ bị bắt bẻ là suy luận.",
+        "xu_ly": "soat",
+        "cach_lam": "Bỏ phần giải thích điều người chấm đã biết. Giữ phần giải thích lựa chọn của chính nhóm."
+      },
+      {
+        "ma": "HV04",
+        "ten": "Ảo tưởng về sự minh bạch",
+        "ten_goc": "Illusion of transparency",
+        "nguon": "Gilovich, Savitsky & Medvec (1998), Journal of Personality and Social Psychology 75(2), 332-346",
+        "doi": "10.1037/0022-3514.75.2.332",
+        "noi_dung": "Người ta tưởng người khác đọc được cảm xúc của mình rõ hơn thực tế.",
+        "do_chac": "Có thật; bài gốc nói về cảm xúc, mở rộng sang ý viết trên giấy là suy luận.",
+        "xu_ly": "soat",
+        "cach_lam": "Tìm chỗ nhảy bước: kết luận chưa nêu lý do, từ viết tắt chưa giải nghĩa, 'như trên' không rõ là gì."
+      },
+      {
+        "ma": "HV05",
+        "ten": "Thiên kiến xác nhận",
+        "ten_goc": "Confirmation bias",
+        "nguon": "Nickerson (1998), Review of General Psychology 2(2), 175-220",
+        "doi": "10.1037/1089-2680.2.2.175",
+        "noi_dung": "Người ta dễ tìm và tin bằng chứng ủng hộ điều mình đã nghĩ.",
+        "do_chac": "Có thật, được lặp lại nhiều.",
+        "xu_ly": "soat",
+        "cach_lam": "Mỗi kết quả tốt kèm ít nhất một chỗ chưa tốt hoặc một cách giải thích khác. Không bỏ qua số liệu xấu."
+      },
+      {
+        "ma": "HV06",
+        "ten": "Hiệu ứng neo",
+        "ten_goc": "Anchoring",
+        "nguon": "Tversky & Kahneman (1974), Science 185(4157), 1124-1131",
+        "doi": "10.1126/science.185.4157.1124",
+        "noi_dung": "Ước lượng bị kéo về con số gặp đầu tiên.",
+        "do_chac": "Có thật, nhưng nói về ước lượng con số, không phải về việc lặp từ khóa. Lặp từ khóa hợp với HV08 hơn.",
+        "xu_ly": "soat",
+        "cach_lam": "Kiểm tra xem con số nêu ở đầu bài có bị dùng làm mốc so sánh sai không."
+      },
+      {
+        "ma": "HV07",
+        "ten": "Định luật Parkinson",
+        "ten_goc": "Parkinson's law",
+        "nguon": "Parkinson (1955), The Economist",
+        "doi": "",
+        "noi_dung": "Công việc phình ra cho vừa thời gian được giao.",
+        "do_chac": "Là nhận xét châm biếm, không phải kết quả thí nghiệm.",
+        "xu_ly": "soat",
+        "cach_lam": "Cắt câu chỉ để đủ trang. Cần thêm trang thì thêm số liệu, hình, phân tích lỗi."
+      },
+      {
+        "ma": "HV08",
+        "ten": "Nguyên tắc ít tốn sức nhất",
+        "ten_goc": "Principle of least effort",
+        "nguon": "Zipf (1949), Human Behavior and the Principle of Least Effort",
+        "doi": "",
+        "noi_dung": "Người ta có xu hướng chọn cách tốn ít sức nhất, trong đó có việc dùng lại từ quen.",
+        "do_chac": "Quy luật tần suất từ được quan sát rộng rãi; phần giải thích bằng 'ít tốn sức' còn tranh luận.",
+        "xu_ly": "giu",
+        "cach_lam": "Giữ nguyên thuật ngữ khi nhắc lại. Đừng đổi từ đồng nghĩa cho đa dạng, người đọc sẽ tưởng là khái niệm khác."
+      },
+      {
+        "ma": "HV09",
+        "ten": "Hiệu ứng vị trí",
+        "ten_goc": "Serial position effect",
+        "nguon": "Murdock (1962), Journal of Experimental Psychology 64(5), 482-488",
+        "doi": "10.1037/h0045106",
+        "noi_dung": "Trong danh sách, mục đầu và mục cuối được nhớ tốt hơn.",
+        "do_chac": "Có thật, nói về trí nhớ người đọc chứ không nói người viết viết phần nào kém.",
+        "xu_ly": "soat",
+        "cach_lam": "Đọc lại riêng phần giữa bài. Kết quả quan trọng đặt ở đầu mục."
+      },
+      {
+        "ma": "HV10",
+        "ten": "Hiệu ứng khung",
+        "ten_goc": "Framing effect",
+        "nguon": "Tversky & Kahneman (1981), Science 211(4481), 453-458",
+        "doi": "10.1126/science.7455683",
+        "noi_dung": "Cùng một dữ liệu, cách diễn đạt khác nhau dẫn tới lựa chọn khác nhau.",
+        "do_chac": "Có thật.",
+        "xu_ly": "soat",
+        "cach_lam": "Báo cáo cả hai chiều: 'giữ lại 95,2%' thì nói luôn 'loại 4,8%'. Không dùng cách nói để làm nhẹ số xấu."
+      },
+      {
+        "ma": "HV11",
+        "ten": "Lời nguyền của kiến thức",
+        "ten_goc": "Curse of knowledge",
+        "nguon": "Camerer, Loewenstein & Weber (1989), Journal of Political Economy 97(5), 1232-1254",
+        "doi": "10.1086/261651",
+        "noi_dung": "Người đã biết khó hình dung người chưa biết nghĩ gì.",
+        "do_chac": "Có thật; bài gốc là thí nghiệm kinh tế.",
+        "xu_ly": "soat",
+        "cach_lam": "Thuật ngữ giải nghĩa một lần ở chỗ gặp đầu tiên. Nhờ một người ngoài nhóm đọc thử."
+      }
+    ]
+  },
+  "dau_hieu": {
+    "luu_y": "so_lieu do cong-cu/do_so_lieu.py điền, tính số lần trên 1.000 chữ. Đo trên phần train; tỷ lệ báo động đo trên phần test. Văn AI trong bộ này là của các mô hình đời 2024-2025.",
+    "muc": [
+      {
+        "ma": "dong-thoi",
+        "ten": "đồng thời",
+        "mau": "\\bđồng thời\\b",
+        "nhom": "ai",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.24,
+          "ai": 1.704,
+          "nguoi_roi_ai_sua": 1.232,
+          "ai_gap": 7.09,
+          "so_lan_it_nhat": 194
+        },
+        "xac_nhan": "ai_dung_nhieu"
+      },
+      {
+        "ma": "khong-chi",
+        "ten": "không chỉ ... mà còn",
+        "mau": "\\bkhông chỉ\\b[^.]{0,120}\\bmà còn\\b",
+        "nhom": "ai",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.108,
+          "ai": 2.121,
+          "nguoi_roi_ai_sua": 0.178,
+          "ai_gap": 19.68,
+          "so_lan_it_nhat": 87
+        },
+        "xac_nhan": "ai_dung_nhieu"
+      },
+      {
+        "ma": "vai-tro",
+        "ten": "đóng vai trò",
+        "mau": "\\bđóng (?:một )?vai trò\\b",
+        "nhom": "ai",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.125,
+          "ai": 0.855,
+          "nguoi_roi_ai_sua": 0.396,
+          "ai_gap": 6.83,
+          "so_lan_it_nhat": 101
+        },
+        "xac_nhan": "ai_dung_nhieu"
+      },
+      {
+        "ma": "dang-ke",
+        "ten": "đáng kể",
+        "mau": "\\bđáng kể\\b",
+        "nhom": "ai",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.159,
+          "ai": 0.948,
+          "nguoi_roi_ai_sua": 0.516,
+          "ai_gap": 5.98,
+          "so_lan_it_nhat": 128
+        },
+        "xac_nhan": "ai_dung_nhieu"
+      },
+      {
+        "ma": "trong-viec",
+        "ten": "trong việc",
+        "mau": "\\btrong việc\\b",
+        "nhom": "ai",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.44,
+          "ai": 2.785,
+          "nguoi_roi_ai_sua": 0.927,
+          "ai_gap": 6.33,
+          "so_lan_it_nhat": 355
+        },
+        "xac_nhan": "ai_dung_nhieu"
+      },
+      {
+        "ma": "tu-do",
+        "ten": "từ đó",
+        "mau": "\\btừ đó\\b",
+        "nhom": "ai",
+        "ghi_chu": "Cụm 'từ đó dẫn đến việc' nằm trong danh sách khẩu ngữ nhưng 'từ đó' lại là từ AI hay dùng. Dùng ít.",
+        "so_lieu": {
+          "nguoi": 0.419,
+          "ai": 1.349,
+          "nguoi_roi_ai_sua": 0.693,
+          "ai_gap": 3.22,
+          "so_lan_it_nhat": 338
+        },
+        "xac_nhan": "ai_dung_nhieu"
+      },
+      {
+        "ma": "boi-canh",
+        "ten": "trong bối cảnh",
+        "mau": "\\btrong bối cảnh\\b",
+        "nhom": "ai",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.047,
+          "ai": 0.456,
+          "nguoi_roi_ai_sua": 0.173,
+          "ai_gap": 9.69,
+          "so_lan_it_nhat": 38
+        },
+        "xac_nhan": "ai_dung_nhieu"
+      },
+      {
+        "ma": "duoi-phay",
+        "ten": "đuôi ', giúp / góp phần / nhằm / tạo ...'",
+        "mau": ",\\s+(?:giúp|góp phần|nhằm|tạo nền tảng|tạo điều kiện|đảm bảo|mang lại|mở ra)\\b",
+        "nhom": "ai",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.436,
+          "ai": 3.188,
+          "nguoi_roi_ai_sua": 0.922,
+          "ai_gap": 7.31,
+          "so_lan_it_nhat": 352
+        },
+        "xac_nhan": "ai_dung_nhieu"
+      },
+      {
+        "ma": "quan-trong",
+        "ten": "tầm quan trọng",
+        "mau": "\\btầm quan trọng\\b",
+        "nhom": "ai",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.035,
+          "ai": 0.339,
+          "nguoi_roi_ai_sua": 0.062,
+          "ai_gap": 9.78,
+          "so_lan_it_nhat": 28
+        },
+        "xac_nhan": "ai_dung_nhieu"
+      },
+      {
+        "ma": "then-chot",
+        "ten": "then chốt",
+        "mau": "\\bthen chốt\\b",
+        "nhom": "ai",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.001,
+          "ai": 0.353,
+          "nguoi_roi_ai_sua": 0.097,
+          "ai_gap": 284.66,
+          "so_lan_it_nhat": 1
+        },
+        "xac_nhan": "ai_dung_nhieu"
+      },
+      {
+        "ma": "nhan-manh",
+        "ten": "nhấn mạnh",
+        "mau": "\\bnhấn mạnh\\b",
+        "nhom": "ai",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.016,
+          "ai": 0.346,
+          "nguoi_roi_ai_sua": 0.051,
+          "ai_gap": 21.46,
+          "so_lan_it_nhat": 13
+        },
+        "xac_nhan": "ai_dung_nhieu"
+      },
+      {
+        "ma": "doi-hoi",
+        "ten": "đòi hỏi",
+        "mau": "\\bđòi hỏi\\b",
+        "nhom": "ai",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.021,
+          "ai": 0.396,
+          "nguoi_roi_ai_sua": 0.143,
+          "ai_gap": 18.81,
+          "so_lan_it_nhat": 17
+        },
+        "xac_nhan": "ai_dung_nhieu"
+      },
+      {
+        "ma": "toan-dien",
+        "ten": "toàn diện",
+        "mau": "\\btoàn diện\\b",
+        "nhom": "ai",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.055,
+          "ai": 0.243,
+          "nguoi_roi_ai_sua": 0.156,
+          "ai_gap": 4.46,
+          "so_lan_it_nhat": 44
+        },
+        "xac_nhan": "ai_dung_nhieu"
+      },
+      {
+        "ma": "mang-lai",
+        "ten": "mang lại",
+        "mau": "\\bmang lại\\b",
+        "nhom": "ai",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.136,
+          "ai": 0.7,
+          "nguoi_roi_ai_sua": 0.371,
+          "ai_gap": 5.14,
+          "so_lan_it_nhat": 110
+        },
+        "xac_nhan": "ai_dung_nhieu"
+      },
+      {
+        "ma": "sau-sac",
+        "ten": "sâu sắc",
+        "mau": "\\bsâu sắc\\b",
+        "nhom": "ai",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.02,
+          "ai": 0.248,
+          "nguoi_roi_ai_sua": 0.039,
+          "ai_gap": 12.5,
+          "so_lan_it_nhat": 16
+        },
+        "xac_nhan": "ai_dung_nhieu"
+      },
+      {
+        "ma": "manh-me",
+        "ten": "mạnh mẽ",
+        "mau": "\\bmạnh mẽ\\b",
+        "nhom": "ai",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.198,
+          "ai": 0.381,
+          "nguoi_roi_ai_sua": 0.243,
+          "ai_gap": 1.92,
+          "so_lan_it_nhat": 160
+        },
+        "xac_nhan": "khong_ro"
+      },
+      {
+        "ma": "khong-ngung",
+        "ten": "không ngừng",
+        "mau": "\\bkhông ngừng\\b",
+        "nhom": "ai",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.024,
+          "ai": 0.024,
+          "nguoi_roi_ai_sua": 0.03,
+          "ai_gap": 1.04,
+          "so_lan_it_nhat": 19
+        },
+        "xac_nhan": "khong_ro"
+      },
+      {
+        "ma": "ben-canh-do",
+        "ten": "mở câu 'Bên cạnh đó'",
+        "mau": "(?:^|[.!?]\\s+|\\n\\s*)[Bb]ên cạnh đó\\b",
+        "nhom": "noi",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.192,
+          "ai": 0.701,
+          "nguoi_roi_ai_sua": 0.252,
+          "ai_gap": 3.65,
+          "so_lan_it_nhat": 155
+        },
+        "xac_nhan": "ai_dung_nhieu"
+      },
+      {
+        "ma": "hon-nua",
+        "ten": "mở câu 'Hơn nữa'",
+        "mau": "(?:^|[.!?]\\s+|\\n\\s*)[Hh]ơn nữa\\b",
+        "nhom": "noi",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.082,
+          "ai": 0.046,
+          "nguoi_roi_ai_sua": 0.29,
+          "ai_gap": 0.56,
+          "so_lan_it_nhat": 58
+        },
+        "xac_nhan": "nguoi_dung_nhieu"
+      },
+      {
+        "ma": "tom-lai",
+        "ten": "mở câu 'Tóm lại'",
+        "mau": "(?:^|[.!?]\\s+|\\n\\s*)[Tt]óm lại\\b",
+        "nhom": "noi",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.006,
+          "ai": 0.223,
+          "nguoi_roi_ai_sua": 0.025,
+          "ai_gap": 35.92,
+          "so_lan_it_nhat": 5
+        },
+        "xac_nhan": "ai_dung_nhieu"
+      },
+      {
+        "ma": "ngoai-ra",
+        "ten": "mở câu 'Ngoài ra'",
+        "mau": "(?:^|[.!?]\\s+|\\n\\s*)[Nn]goài ra\\b",
+        "nhom": "noi",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.305,
+          "ai": 0.415,
+          "nguoi_roi_ai_sua": 0.341,
+          "ai_gap": 1.36,
+          "so_lan_it_nhat": 246
+        },
+        "xac_nhan": "khong_ro"
+      },
+      {
+        "ma": "phu-nhan",
+        "ten": "không thể phủ nhận",
+        "mau": "\\bkhông thể phủ nhận\\b",
+        "nhom": "noi",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.005,
+          "ai": 0.002,
+          "nguoi_roi_ai_sua": 0.005,
+          "ai_gap": 0.48,
+          "so_lan_it_nhat": 3
+        },
+        "xac_nhan": "qua_it_mau"
+      },
+      {
+        "ma": "thuc-te",
+        "ten": "thực tế cho thấy",
+        "mau": "\\bthực tế (?:đã )?cho thấy\\b",
+        "nhom": "khau_ngu",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.0,
+          "ai": 0.022,
+          "nguoi_roi_ai_sua": 0.011,
+          "ai_gap": null,
+          "so_lan_it_nhat": 0
+        },
+        "xac_nhan": "qua_it_mau"
+      },
+      {
+        "ma": "nhin-chung",
+        "ten": "nhìn chung",
+        "mau": "\\bnhìn chung\\b",
+        "nhom": "khau_ngu",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.015,
+          "ai": 0.012,
+          "nguoi_roi_ai_sua": 0.022,
+          "ai_gap": 0.8,
+          "so_lan_it_nhat": 12
+        },
+        "xac_nhan": "qua_it_mau"
+      },
+      {
+        "ma": "hieu-don-gian",
+        "ten": "có thể hiểu",
+        "mau": "\\bcó thể hiểu\\b",
+        "nhom": "khau_ngu",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.031,
+          "ai": 0.013,
+          "nguoi_roi_ai_sua": 0.016,
+          "ai_gap": 0.41,
+          "so_lan_it_nhat": 16
+        },
+        "xac_nhan": "qua_it_mau"
+      },
+      {
+        "ma": "ve-co-ban",
+        "ten": "về cơ bản",
+        "mau": "\\bvề cơ bản\\b",
+        "nhom": "khau_ngu",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.017,
+          "ai": 0.0,
+          "nguoi_roi_ai_sua": 0.008,
+          "ai_gap": 0.0,
+          "so_lan_it_nhat": 0
+        },
+        "xac_nhan": "qua_it_mau"
+      },
+      {
+        "ma": "dan-den-viec",
+        "ten": "dẫn đến việc",
+        "mau": "\\bdẫn đến việc\\b",
+        "nhom": "khau_ngu",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.033,
+          "ai": 0.053,
+          "nguoi_roi_ai_sua": 0.122,
+          "ai_gap": 1.58,
+          "so_lan_it_nhat": 27
+        },
+        "xac_nhan": "khong_ro"
+      },
+      {
+        "ma": "thi",
+        "ten": "thì",
+        "mau": "\\bthì\\b",
+        "nhom": "nguoi",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.841,
+          "ai": 0.028,
+          "nguoi_roi_ai_sua": 0.142,
+          "ai_gap": 0.03,
+          "so_lan_it_nhat": 35
+        },
+        "xac_nhan": "nguoi_dung_nhieu"
+      },
+      {
+        "ma": "vi",
+        "ten": "vì",
+        "mau": "\\bvì\\b",
+        "nhom": "nguoi",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.845,
+          "ai": 0.109,
+          "nguoi_roi_ai_sua": 0.656,
+          "ai_gap": 0.13,
+          "so_lan_it_nhat": 138
+        },
+        "xac_nhan": "nguoi_dung_nhieu"
+      },
+      {
+        "ma": "nen",
+        "ten": "nên",
+        "mau": "\\bnên\\b",
+        "nhom": "nguoi",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.874,
+          "ai": 0.33,
+          "nguoi_roi_ai_sua": 0.539,
+          "ai_gap": 0.38,
+          "so_lan_it_nhat": 418
+        },
+        "xac_nhan": "nguoi_dung_nhieu"
+      },
+      {
+        "ma": "neu",
+        "ten": "nếu",
+        "mau": "\\bnếu\\b",
+        "nhom": "nguoi",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.504,
+          "ai": 0.103,
+          "nguoi_roi_ai_sua": 0.668,
+          "ai_gap": 0.2,
+          "so_lan_it_nhat": 131
+        },
+        "xac_nhan": "nguoi_dung_nhieu"
+      },
+      {
+        "ma": "rat",
+        "ten": "rất",
+        "mau": "\\brất\\b",
+        "nhom": "nguoi",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.888,
+          "ai": 0.247,
+          "nguoi_roi_ai_sua": 0.463,
+          "ai_gap": 0.28,
+          "so_lan_it_nhat": 313
+        },
+        "xac_nhan": "nguoi_dung_nhieu"
+      },
+      {
+        "ma": "ma",
+        "ten": "mà",
+        "mau": "\\bmà\\b",
+        "nhom": "nguoi",
+        "ghi_chu": "Gồm cả 'mà còn' nên không dùng một mình để phân biệt.",
+        "so_lieu": {
+          "nguoi": 1.3,
+          "ai": 2.364,
+          "nguoi_roi_ai_sua": 1.427,
+          "ai_gap": 1.82,
+          "so_lan_it_nhat": 1049
+        },
+        "xac_nhan": "khong_ro"
+      },
+      {
+        "ma": "ngoac-don",
+        "ten": "dấu ngoặc đơn",
+        "mau": "\\(",
+        "nhom": "ky_tu",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 8.085,
+          "ai": 1.307,
+          "nguoi_roi_ai_sua": 8.218,
+          "ai_gap": 0.16,
+          "so_lan_it_nhat": 1656
+        },
+        "xac_nhan": "nguoi_dung_nhieu"
+      },
+      {
+        "ma": "hai-cham",
+        "ten": "dấu hai chấm",
+        "mau": ":",
+        "nhom": "ky_tu",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 6.716,
+          "ai": 0.529,
+          "nguoi_roi_ai_sua": 5.367,
+          "ai_gap": 0.08,
+          "so_lan_it_nhat": 670
+        },
+        "xac_nhan": "nguoi_dung_nhieu"
+      },
+      {
+        "ma": "gach-dai",
+        "ten": "gạch ngang dài (U+2014)",
+        "mau": "\\u2014",
+        "nhom": "ky_tu",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.007,
+          "ai": 0.0,
+          "nguoi_roi_ai_sua": 0.026,
+          "ai_gap": 0.0,
+          "so_lan_it_nhat": 0
+        },
+        "xac_nhan": "qua_it_mau"
+      },
+      {
+        "ma": "gach-vua",
+        "ten": "gạch ngang vừa (U+2013)",
+        "mau": "\\u2013",
+        "nhom": "ky_tu",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.486,
+          "ai": 0.02,
+          "nguoi_roi_ai_sua": 0.388,
+          "ai_gap": 0.04,
+          "so_lan_it_nhat": 25
+        },
+        "xac_nhan": "nguoi_dung_nhieu"
+      },
+      {
+        "ma": "ngoac-cong",
+        "ten": "ngoặc kép cong (U+201C)",
+        "mau": "\\u201c",
+        "nhom": "ky_tu",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 0.426,
+          "ai": 0.005,
+          "nguoi_roi_ai_sua": 0.318,
+          "ai_gap": 0.01,
+          "so_lan_it_nhat": 6
+        },
+        "xac_nhan": "nguoi_dung_nhieu"
+      },
+      {
+        "ma": "ngoac-thang",
+        "ten": "ngoặc kép thẳng",
+        "mau": "\"",
+        "nhom": "ky_tu",
+        "ghi_chu": "",
+        "so_lieu": {
+          "nguoi": 1.358,
+          "ai": 0.311,
+          "nguoi_roi_ai_sua": 2.84,
+          "ai_gap": 0.23,
+          "so_lan_it_nhat": 394
+        },
+        "xac_nhan": "nguoi_dung_nhieu"
+      }
+    ]
+  },
+  "cau_truc_docx": {
+    "luu_y": "Không dấu vết nào dưới đây chứng minh được ai viết bài. Mỗi dấu vết đều có cách giải thích bình thường. Skill chỉ đọc và báo, không sửa siêu dữ liệu hay lịch sử chỉnh sửa.",
+    "muc": [
+      {
+        "ma": "CT01",
+        "ten": "Thời gian sửa và số lần lưu",
+        "vi_tri": "docProps/app.xml: TotalTime; docProps/core.xml: cp:revision",
+        "y_nghia": "TotalTime là số phút tệp được mở để sửa trong Word, revision là số lần lưu.",
+        "giai_thich_khac": "Viết ở Google Docs, LibreOffice hoặc OneDrive rồi tải về, chép sang tệp mới, hoặc 'Lưu thành' đều làm hai số này nhỏ.",
+        "ket_luan": "dung_mot_phan",
+        "dinh_chinh": ""
+      },
+      {
+        "ma": "CT02",
+        "ten": "Tên công cụ tạo tệp",
+        "vi_tri": "docProps/app.xml: Application; docProps/core.xml: dc:description, dc:creator",
+        "y_nghia": "Cho biết phần mềm hoặc thư viện đã tạo tệp.",
+        "giai_thich_khac": "Chuyển đổi định dạng hợp lệ cũng để lại dấu này.",
+        "ket_luan": "dung_mot_phan",
+        "dinh_chinh": "python-docx không ghi tên vào Application (mẫu mặc định ghi 'Microsoft Macintosh Word') mà ghi 'generated by python-docx' ở dc:description. Pandoc ghi 'Microsoft Word 12.0.0'. Chỉ xem Application thì bỏ sót cả hai."
+      },
+      {
+        "ma": "CT03",
+        "ten": "Số run và mã rsid",
+        "vi_tri": "word/document.xml: w:r, w:rsidR; word/settings.xml: w:rsids",
+        "y_nghia": "Word gắn một rsid cho mỗi phiên sửa, tính giữa hai lần lưu. Đoạn sửa nhiều phiên thường bị chia nhiều run.",
+        "giai_thich_khac": "Trình kiểm tra chính tả và đổi ngôn ngữ cũng chia run. Google Docs, LibreOffice không ghi rsid như Word; Word có tùy chọn tắt.",
+        "ket_luan": "dung_mot_phan",
+        "dinh_chinh": "Run liền mạch chỉ cho biết đoạn được đưa vào một lần, không cho biết ai viết."
+      },
+      {
+        "ma": "CT04",
+        "ten": "Định dạng web còn sót",
+        "vi_tri": "word/document.xml: w:shd, w:rFonts, kiểu 'Normal (Web)'",
+        "y_nghia": "Nền xám, phông Segoe UI, Roboto... đi theo khi dán từ trang web.",
+        "giai_thich_khac": "Dán từ bất kỳ trang web nào cũng vậy.",
+        "ket_luan": "dung",
+        "dinh_chinh": "Thường nằm ở định dạng trực tiếp trong document.xml, ít khi nằm trong styles.xml."
+      },
+      {
+        "ma": "CT05",
+        "ten": "Ký tự ẩn",
+        "vi_tri": "word/document.xml: U+200B, U+2060, U+FEFF, U+00A0",
+        "y_nghia": "Ký tự độ rộng bằng không làm hỏng tìm kiếm và kiểm tra chính tả, nên xóa.",
+        "giai_thich_khac": "U+00A0 (khoảng trắng không ngắt) có ích ở '13 pt', 'Hình 2'. Trang web và PDF đều sinh ra các ký tự này.",
+        "ket_luan": "dung_mot_phan",
+        "dinh_chinh": "Trong bộ khóa luận đã đo, cả văn người lẫn văn AI đều có 0 ký tự loại này, nên không dùng để phân biệt."
+      },
+      {
+        "ma": "CT06",
+        "ten": "Dấu gạch và ngoặc kép",
+        "vi_tri": "word/document.xml",
+        "y_nghia": "Thống nhất một kiểu trong cả bài.",
+        "giai_thich_khac": "Word tự đổi ngoặc thẳng thành ngoặc cong, và tự đổi gạch ngắn giữa hai khoảng trắng thành gạch vừa.",
+        "ket_luan": "sai",
+        "dinh_chinh": "Trên bộ khóa luận tiếng Việt đã đo, văn người có gạch vừa, ngoặc cong và ngoặc thẳng nhiều hơn văn AI. Gạch dài gần như không gặp ở cả hai bên."
+      },
+      {
+        "ma": "CT07",
+        "ten": "Lịch sử gõ phím",
+        "vi_tri": "không có trong .docx",
+        "y_nghia": "Draftback phát lại lịch sử sửa của Google Docs, lấy từ máy chủ Google.",
+        "giai_thich_khac": "",
+        "ket_luan": "sai",
+        "dinh_chinh": "Tệp .docx không lưu từng lần gõ phím, nên không dựng lại được quá trình gõ từ tệp."
+      },
+      {
+        "ma": "CT08",
+        "ten": "Ký hiệu Markdown sót lại",
+        "vi_tri": "word/document.xml: **, ##, ```",
+        "y_nghia": "Dán văn bản Markdown mà không chuyển đổi.",
+        "giai_thich_khac": "Ghi chú viết bằng Markdown, đoạn mã.",
+        "ket_luan": "dung",
+        "dinh_chinh": ""
+      }
+    ]
+  },
+  "quy_uoc": {
+    "luu_y": "Quy ước văn phong mặc định, sửa theo người dùng. Bài mẫu do chính người dùng viết luôn được ưu tiên hơn mục này.",
+    "xung_ho": "nhóm",
+    "khau_ngu": [
+      "thực tế cho thấy rằng",
+      "nhìn chung thì",
+      "có thể hiểu đơn giản là",
+      "về cơ bản",
+      "từ đó dẫn đến việc"
+    ],
+    "cam_dau_doan": [
+      "Tóm lại",
+      "Hơn nữa",
+      "Bên cạnh đó",
+      "Không thể phủ nhận",
+      "Trong bối cảnh hiện nay"
+    ],
+    "nguong_khau_ngu": 0.2,
+    "ky_hieu_dau_dong": [
+      "-",
+      "+"
+    ]
+  },
+  "trinh_bay": {
+    "luu_y": "cm cho lề, pt cho cỡ chữ. Luôn hỏi khoa hoặc giảng viên bản quy định đang áp dụng, vì quy định có thể đã đổi.",
+    "hcmute-cntt-mau5": {
+      "nguon": "Khoa CNTT, Trường ĐH Sư phạm Kỹ thuật TP.HCM: 'Một số qui định về bố cục, nội dung, hình thức trình bày TLCN và Khóa luận tốt nghiệp' (Mẫu 5)",
+      "le": {
+        "tren": 2.0,
+        "duoi": 2.0,
+        "trai": 3.0,
+        "phai": 2.0
+      },
+      "phong": "Times New Roman",
+      "gian_dong": 1.5,
+      "de_muc": {
+        "1": {
+          "co": 14,
+          "dam": true,
+          "hoa": true,
+          "can": "center"
+        },
+        "2": {
+          "co": 13,
+          "dam": true,
+          "hoa": true,
+          "can": "left"
+        },
+        "3": {
+          "co": 13,
+          "dam": true,
+          "hoa": false,
+          "can": "left"
+        },
+        "4": {
+          "co": 13,
+          "nghieng": true,
+          "hoa": false,
+          "can": "left"
+        }
+      },
+      "than_bai": {
+        "co": 13,
+        "can": "both"
+      },
+      "bang": {
+        "co": 12
+      },
+      "ten_bang": {
+        "co": 11,
+        "dam": true,
+        "can": "center",
+        "vi_tri": "trên bảng"
+      },
+      "ten_hinh": {
+        "co": 11,
+        "dam": true,
+        "can": "center",
+        "vi_tri": "dưới hình"
+      },
+      "tai_lieu_tham_khao": {
+        "co": 11,
+        "can": "left",
+        "thu_tu": "từ điển"
+      }
+    },
+    "tuy-chinh": {
+      "nguon": "Bộ quy tắc riêng của tác giả skill, KHÔNG phải quy định của trường",
+      "le": {
+        "tren": 2.5,
+        "duoi": 2.5,
+        "trai": 3.5,
+        "phai": 2.0
+      },
+      "phong": "Times New Roman",
+      "gian_dong": 1.5,
+      "de_muc": {
+        "1": {
+          "co": 16,
+          "dam": true,
+          "can": "center"
+        },
+        "2": {
+          "co": 14,
+          "dam": true,
+          "can": "left"
+        },
+        "3": {
+          "co": 13,
+          "dam": true,
+          "nghieng": true,
+          "can": "left"
+        }
+      },
+      "than_bai": {
+        "co": 13,
+        "can": "both"
+      },
+      "bang": {
+        "co": 12
+      },
+      "ten_bang": {
+        "co": 13,
+        "can": "center",
+        "vi_tri": "trên bảng"
+      },
+      "ten_hinh": {
+        "co": 13,
+        "nghieng": true,
+        "can": "center",
+        "vi_tri": "dưới hình"
+      }
+    }
+  },
+  "phan_phoi": {
+    "nguon": "ngocminhta/FAIDSet, commit e2927dd1, giấy phép MIT: đoạn khóa luận và tóm tắt bài báo tiếng Việt",
+    "cach_do": "Độ lệch = độ lệch chuẩn của số chữ mỗi câu chia cho trung bình; chỉ tính bài từ 5 câu và 80 chữ.",
+    "nhip_cau": {
+      "nguoi": {
+        "so_bai": 1700,
+        "do_lech_giua": 0.374,
+        "do_lech_10": 0.221,
+        "do_lech_90": 0.647,
+        "chu_moi_cau": 33.3
+      },
+      "ai": {
+        "so_bai": 5643,
+        "do_lech_giua": 0.196,
+        "do_lech_10": 0.113,
+        "do_lech_90": 0.315,
+        "chu_moi_cau": 32.8
+      },
+      "nguoi_roi_ai_sua": {
+        "so_bai": 1187,
+        "do_lech_giua": 0.35,
+        "do_lech_10": 0.209,
+        "do_lech_90": 0.643,
+        "chu_moi_cau": 29.5
+      }
+    },
+    "bao_dong_phan_tram": {
+      "human-text": {
+        "bai": 1130,
+        "tu_3": 1.9,
+        "tu_4": 0.7
+      },
+      "gpt-text": {
+        "bai": 330,
+        "tu_3": 87.3,
+        "tu_4": 64.8
+      },
+      "gemini-text": {
+        "bai": 330,
+        "tu_3": 67.6,
+        "tu_4": 40.3
+      },
+      "deepseek-text": {
+        "bai": 330,
+        "tu_3": 71.5,
+        "tu_4": 49.4
+      },
+      "llama-text": {
+        "bai": 329,
+        "tu_3": 28.6,
+        "tu_4": 12.5
+      },
+      "human---gpt-text": {
+        "bai": 493,
+        "tu_3": 5.9,
+        "tu_4": 1.2
+      },
+      "human---gemini-text": {
+        "bai": 508,
+        "tu_3": 7.9,
+        "tu_4": 3.1
+      }
+    }
+  }
+}

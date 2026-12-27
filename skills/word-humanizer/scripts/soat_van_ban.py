@@ -1,0 +1,172 @@
+#!/usr/bin/env python3
+"""Soát văn phong tiếng Việt: từ hay lặp, nhịp câu, khẩu ngữ, xưng hô, lỗi gõ; so số liệu với bản gốc.
+
+  python3 soat_van_ban.py bai.docx
+  python3 soat_van_ban.py bai-sua.docx --goc bai-goc.docx    # báo con số bị mất hoặc thêm
+  python3 soat_van_ban.py bai.txt --json
+
+Kết quả là gợi ý để đọc lại, không phải kết luận ai viết bài.
+"""
+import argparse
+import json
+import re
+import statistics as st
+import sys
+from collections import Counter
+from pathlib import Path
+
+DU_LIEU = Path(__file__).resolve().parent.parent / "data/hanh-vi-cau-truc.json"
+XUNG = {"nhóm em": r"\bnhóm em\b", "nhóm": r"\b[Nn]hóm(?= (?:đã|chỉ|cần|dùng|chọn|xây|sử|thực|chưa|sẽ|có thể|nhận|tự))",
+        "chúng tôi": r"\b[Cc]húng tôi\b", "chúng em": r"\b[Cc]húng em\b", "ta": r"\b(?:[Cc]húng ta|ta có thể|ta thấy)\b",
+        "tôi": r"(?<![Cc]húng )\b[Tt]ôi\b", "em": r"(?<!nhóm )(?<![Cc]húng )\b[Ee]m\b"}
+# Từ láy và cụm lặp chữ đúng chính tả ('phân công công việc').
+LAY = set("song xa xanh luôn ngày người dần từ rất mãi nho đều thường nhà chầm ngang hằng hàng vân tương chung riêng "
+          "khăng đùng ầm rầm xinh hay đa năm công".split())
+
+
+def doc_tep(duong_dan):
+    """Trả về danh sách (số đoạn, chữ, là_đề_mục, trong_bảng)."""
+    p = Path(duong_dan)
+    if p.suffix.lower() == ".docx":
+        from docx_doc import Docx
+        return [(d.so, d.chu.strip(), d.cap_de_muc() > 0, d.trong_bang) for d in Docx(p).doan if d.chu.strip()]
+    if p.suffix.lower() not in (".txt", ".md"):
+        raise ValueError(f"Chỉ đọc .docx, .txt, .md; không đọc {p.suffix or 'tệp không đuôi'}")
+    ra, ma = [], False
+    for i, dong in enumerate(p.read_text(encoding="utf-8-sig").splitlines()):
+        if dong.lstrip().startswith("```"):
+            ma = not ma
+        elif not ma and dong.strip():
+            ra.append((i, dong.strip(), dong.startswith("#"), dong.lstrip().startswith("|")))
+    return ra
+
+
+def tach_cau(chu):
+    """Tách câu; không cắt ở số thập phân, viết tắt một chữ cái hay 'v.v.'."""
+    chu = re.sub(r"\b(v\.v|[A-ZĐ]|TS|ThS|PGS|GS|TP|Tr|tr|et al|cs)\.", lambda m: m[0].replace(".", "\x00"), chu)
+    return [c.replace("\x00", ".").strip() for c in re.split(r"(?<=[.!?…])\s+|\n+", chu) if re.search(r"\w", c)]
+
+
+def nhip(cau):
+    dai = [len(c.split()) for c in cau]
+    if len(dai) < 5 or sum(dai) < 80:
+        return None
+    tb = st.mean(dai)
+    return dict(so_cau=len(dai), trung_binh=round(tb, 1), ngan_nhat=min(dai), dai_nhat=max(dai),
+                do_lech=round(st.pstdev(dai) / tb, 3))
+
+
+def cac_so(chu):
+    """Con số trong bài, chuẩn hóa dấu trừ để so hai bản."""
+    chu = chu.replace("\u2212", "-").replace("\u00a0", " ")
+    return Counter(re.findall(r"\d+(?:[.,:/]\d+)*%?", chu))
+
+
+def soat(doan, du_lieu):
+    qu = du_lieu["quy_uoc"]
+    van = [(i, t) for i, t, de_muc, bang in doan if not de_muc and not bang]
+    toan = "\n".join(t for _, t in van)
+    cau = [(i, c) for i, t in van for c in tach_cau(t) if len(c.split()) > 3]
+    so_chu = len(toan.split()) or 1
+    kq = dict(so_doan=len(van), so_cau=len(cau), so_chu=so_chu, nhip=nhip([c for _, c in cau]))
+
+    kq["dau_hieu"] = []
+    for m in du_lieu["dau_hieu"]["muc"]:
+        if m["nhom"] != "ai" or m.get("xac_nhan") != "ai_dung_nhieu":
+            continue
+        r = re.compile(m["mau"], re.I)
+        o = [i for i, t in van for _ in r.finditer(t)]
+        if not o:
+            continue
+        mat_do = 1000 * len(o) / so_chu
+        nguoi = m["so_lieu"]["nguoi"]
+        kq["dau_hieu"].append(dict(ten=m["ten"], so_lan=len(o), tren_1000=round(mat_do, 2), nguoi=nguoi,
+                                   vuot=len(o) >= 2 and mat_do > 2 * nguoi, doan=sorted(set(o))[:8]))
+    kq["dau_hieu"].sort(key=lambda x: (-x["vuot"], -x["tren_1000"]))
+
+    ngu = [k.lower() for k in qu["khau_ngu"]]
+    co = [(i, c) for i, c in cau if any(k in c.lower() for k in ngu)]
+    kq["khau_ngu"] = dict(so_cau=len(co), ty_le=round(len(co) / max(len(cau), 1), 3), nguong=qu["nguong_khau_ngu"],
+                          tung_cum={k: toan.lower().count(k) for k in ngu})
+    kq["cam_dau_doan"] = [dict(doan=i, cum=k) for i, t in van for k in qu["cam_dau_doan"]
+                          if t.lower().startswith(k.lower())]
+    kq["xung_ho"] = {k: n for k, r in XUNG.items() if (n := len(re.findall(r, toan)))}
+
+    loi = []
+    for i, t in van:
+        for m in re.finditer(r"\b([^\W\d_]+) \1\b", t, re.I):
+            if m[1].lower() not in LAY:
+                loi.append(dict(doan=i, loai="lặp chữ", cho=m[0]))
+        for r, ten in ((r" {2,}", "thừa khoảng trắng"), (r"\w (?=[,;:!?](?:\s|$))|\w (?=\.(?:\s|$))", "khoảng trắng trước dấu câu"),
+                       (r",,|;;|(?<!\.)\.\.(?!\.)", "lặp dấu câu"), (r"\*\*[^*\s][^*]*\*\*|(?:^|\s)#{2,}\s|```", "ký hiệu Markdown")):
+            for m in re.finditer(r, t):
+                loi.append(dict(doan=i, loai=ten, cho=t[max(0, m.start() - 12):m.end() + 12]))
+    kq["loi_go"] = loi
+    dau = Counter(" ".join(c.split()[:2]).lower() for _, c in cau)
+    nguong = max(4, 0.06 * len(cau))
+    kq["mo_cau_lap"] = {k: n for k, n in dau.most_common(6) if n >= nguong}
+    return kq
+
+
+def so_voi_goc(sua, goc):
+    a, b = (cac_so("\n".join(t for _, t, *_ in d)) for d in (goc, sua))
+    # So theo tập hợp trước: rút gọn hay nhắc lại một số không phải là lỗi.
+    return dict(mat=sorted(set(a) - set(b)), them=sorted(set(b) - set(a)),
+                chu_goc=sum(len(t.split()) for _, t, *_ in goc), chu_sua=sum(len(t.split()) for _, t, *_ in sua))
+
+
+def in_ra(k, pp):
+    print(f"{k['so_doan']} đoạn, {k['so_cau']} câu, {k['so_chu']} chữ (không tính đề mục và bảng)")
+    n = k["nhip"]
+    if n:
+        ng = pp["nhip_cau"]["nguoi"]
+        print(f"\nNhịp câu: ngắn nhất {n['ngan_nhat']}, trung bình {n['trung_binh']}, dài nhất {n['dai_nhat']} chữ; "
+              f"độ lệch {n['do_lech']} (người viết thường {ng['do_lech_10']} đến {ng['do_lech_90']})")
+        if n["do_lech"] < ng["do_lech_10"]:
+            print("  Câu dài đều nhau. Gộp vài ý dính nhau và tách vài ý rời, đừng chặt đều mọi câu.")
+    print("\nTừ AI hay dùng (dấu ! là nhiều hơn 2 lần mức người viết):")
+    for d in k["dau_hieu"] or []:
+        print(f"  {'!' if d['vuot'] else ' '} {d['ten']}: {d['so_lan']} lần, {d['tren_1000']}/1.000 chữ "
+              f"(người {d['nguoi']}); đoạn {', '.join(map(str, d['doan']))}")
+    if not k["dau_hieu"]:
+        print("  không thấy")
+    kn = k["khau_ngu"]
+    print(f"\nKhẩu ngữ: {kn['so_cau']} câu, {100 * kn['ty_le']:.1f}%"
+          + (f"; VƯỢT mức {100 * kn['nguong']:.0f}%" if kn["ty_le"] > kn["nguong"] else ""))
+    if k["cam_dau_doan"]:
+        print("Cụm bị cấm ở đầu đoạn: " + "; ".join(f"đoạn {c['doan']} '{c['cum']}'" for c in k["cam_dau_doan"]))
+    if len(k["xung_ho"]) > 1:
+        print("Xưng hô chưa thống nhất: " + ", ".join(f"{a} {b}" for a, b in k["xung_ho"].items()))
+    if k["mo_cau_lap"]:
+        print("Hay mở câu bằng: " + ", ".join(f"'{a}' {b}" for a, b in k["mo_cau_lap"].items()))
+    if k["loi_go"]:
+        print(f"\nLỗi gõ ({len(k['loi_go'])}):")
+        for x in k["loi_go"][:20]:
+            print(f"  đoạn {x['doan']}, {x['loai']}: {x['cho']!r}")
+    if "so_voi_goc" in k:
+        s = k["so_voi_goc"]
+        print(f"\nSo với bản gốc: {s['chu_goc']} chữ thành {s['chu_sua']} chữ")
+        print("  Số bị mất: " + (", ".join(s["mat"]) or "không"))
+        print("  Số thêm vào: " + (", ".join(s["them"]) or "không"))
+    print("\nĐây là gợi ý để đọc lại, không phải kết luận ai viết bài.")
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    p.add_argument("tep")
+    p.add_argument("--goc", help="bản gốc để so số liệu")
+    p.add_argument("--json", action="store_true")
+    a = p.parse_args()
+    du_lieu = json.loads(DU_LIEU.read_text(encoding="utf-8"))
+    try:
+        doan = doc_tep(a.tep)
+        k = soat(doan, du_lieu)
+        if a.goc:
+            k["so_voi_goc"] = so_voi_goc(doan, doc_tep(a.goc))
+    except Exception as e:  # tệp hỏng, sai đuôi, không có quyền đọc
+        sys.exit(f"Lỗi: {e}")
+    print(json.dumps(k, ensure_ascii=False, indent=2)) if a.json else in_ra(k, du_lieu["phan_phoi"])
+
+
+if __name__ == "__main__":
+    main()

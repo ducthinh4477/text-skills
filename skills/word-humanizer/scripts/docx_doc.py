@@ -1,0 +1,197 @@
+"""Đọc .docx bằng thư viện chuẩn: đoạn văn, định dạng thực tế, danh sách. Các script khác dùng chung."""
+import re
+import zipfile
+import xml.etree.ElementTree as ET
+
+W = "{http://schemas.openxmlformats.org/wordprocessingml/2006/main}"
+MC = "{http://schemas.openxmlformats.org/markup-compatibility/2006}"
+TOI_DA = 200 * 1024 * 1024  # một phần XML lớn hơn mức này thì từ chối đọc
+
+
+class LoiTep(Exception):
+    pass
+
+
+def w(ten):
+    return W + ten
+
+
+def gia_tri(nut, ten="val", mac_dinh=None):
+    return mac_dinh if nut is None else nut.get(w(ten), mac_dinh)
+
+
+def bat(nut):
+    """Thuộc tính bật/tắt của Word: có thẻ là bật, trừ khi w:val là 0/false/off."""
+    return None if nut is None else gia_tri(nut, mac_dinh="1") not in ("0", "false", "off", "none")
+
+
+class Docx:
+    def __init__(self, duong_dan):
+        try:
+            self.zip = zipfile.ZipFile(duong_dan)
+        except (zipfile.BadZipFile, OSError) as e:
+            raise LoiTep(f"Không mở được {duong_dan}: {e}. Tệp .doc cũ phải lưu lại thành .docx.") from e
+        self.ten = set(self.zip.namelist())
+        if "word/document.xml" not in self.ten:
+            raise LoiTep(f"{duong_dan} không phải tệp Word .docx")
+        self.goc = self.xml("word/document.xml")
+        self.than = self.goc.find(w("body"))
+        self._kieu = {}
+        self._mac_dinh = (None, None)
+        self._kieu_mac_dinh = None
+        self._doc_kieu()
+        self._doc_danh_sach()
+        self.doan = [Doan(self, i, p) for i, p in enumerate(self._cac_p(self.than))]
+
+    def chu(self, ten):
+        if ten not in self.ten:
+            return None
+        if self.zip.getinfo(ten).file_size > TOI_DA:
+            raise LoiTep(f"{ten} quá lớn, không đọc")
+        return self.zip.read(ten)
+
+    def xml(self, ten):
+        b = self.chu(ten)
+        if b is None:
+            return None
+        if b"<!DOCTYPE" in b[:4096] or b"<!ENTITY" in b:
+            raise LoiTep(f"{ten} có khai báo DTD, không đọc vì lý do an toàn")
+        try:
+            return ET.fromstring(b)
+        except ET.ParseError as e:
+            raise LoiTep(f"{ten} hỏng: {e}") from e
+
+    def _cac_p(self, nut, trong_bang=False):
+        """Duyệt mọi đoạn theo thứ tự, bỏ bản dự phòng của mc:AlternateContent để không đếm hai lần."""
+        for con in nut:
+            if con.tag == MC + "Fallback":
+                continue
+            bang = trong_bang or con.tag == w("tbl")
+            if con.tag == w("p"):
+                yield con, bang
+            yield from self._cac_p(con, bang)
+
+    def _doc_kieu(self):
+        s = self.xml("word/styles.xml")
+        if s is None:
+            return
+        md = s.find(w("docDefaults"))
+        if md is not None:
+            self._mac_dinh = (md.find(f"{w('pPrDefault')}/{w('pPr')}"), md.find(f"{w('rPrDefault')}/{w('rPr')}"))
+        for k in s.iter(w("style")):
+            ma = k.get(w("styleId"))
+            self._kieu[ma] = dict(ten=gia_tri(k.find(w("name")), mac_dinh=ma), cha=gia_tri(k.find(w("basedOn"))),
+                                  pPr=k.find(w("pPr")), rPr=k.find(w("rPr")))
+            if k.get(w("type")) == "paragraph" and k.get(w("default")) in ("1", "true"):
+                self._kieu_mac_dinh = ma
+
+    def chuoi_kieu(self, ma):
+        da_qua = []
+        ma = ma or self._kieu_mac_dinh
+        while ma in self._kieu and ma not in da_qua:
+            da_qua.append(ma)
+            ma = self._kieu[ma]["cha"]
+        return [self._kieu[m] for m in da_qua]
+
+    def _doc_danh_sach(self):
+        self.cap_ds = {}
+        n = self.xml("word/numbering.xml")
+        if n is None:
+            return
+        khung = {}
+        for a in n.iter(w("abstractNum")):
+            khung[a.get(w("abstractNumId"))] = {
+                c.get(w("ilvl")): (gia_tri(c.find(w("numFmt")), mac_dinh="decimal"),
+                                   gia_tri(c.find(w("lvlText")), mac_dinh=""),
+                                   int(gia_tri(c.find(w("start")), mac_dinh="1")))
+                for c in a.findall(w("lvl"))}
+        for m in n.iter(w("num")):
+            for cap, v in khung.get(gia_tri(m.find(w("abstractNumId"))), {}).items():
+                self.cap_ds[(m.get(w("numId")), cap)] = v
+
+
+class Doan:
+    def __init__(self, doc, so, cap):
+        self.doc, self.so = doc, so
+        self.p, self.trong_bang = cap
+        self.pPr = self.p.find(w("pPr"))
+        self.kieu = gia_tri(self.pPr.find(w("pStyle"))) if self.pPr is not None else None
+        self.chuoi = doc.chuoi_kieu(self.kieu)
+        self.run = list(self._cac_run(self.p))
+        self.chu = "".join(self._chu_run(r) for r in self.run)
+
+    def _cac_run(self, nut):
+        for con in nut:
+            if con.tag in (w("p"), w("del"), w("moveFrom"), MC + "Fallback"):
+                continue
+            if con.tag == w("r"):
+                yield con
+            else:
+                yield from self._cac_run(con)
+
+    @staticmethod
+    def _chu_run(r):
+        ra = []
+        for c in r:
+            if c.tag == w("t"):
+                ra.append(c.text or "")
+            elif c.tag == w("tab"):
+                ra.append("\t")
+            elif c.tag in (w("br"), w("cr")):
+                ra.append("\n")
+            elif c.tag == w("noBreakHyphen"):
+                ra.append("-")
+        return "".join(ra)
+
+    def chu_cua(self, r):
+        return self._chu_run(r)
+
+    def pp(self, ten):
+        """Thuộc tính đoạn đang có hiệu lực: trực tiếp, rồi kiểu, rồi mặc định."""
+        for g in [self.pPr, *(k["pPr"] for k in self.chuoi), self.doc._mac_dinh[0]]:
+            if g is not None and g.find(w(ten)) is not None:
+                return g.find(w(ten))
+        return None
+
+    def rp(self, r, ten):
+        for g in [r.find(w("rPr")) if r is not None else None, *(k["rPr"] for k in self.chuoi), self.doc._mac_dinh[1]]:
+            if g is not None and g.find(w(ten)) is not None:
+                return g.find(w(ten))
+        return None
+
+    def phong(self, r):
+        for g in [r.find(w("rPr")), *(k["rPr"] for k in self.chuoi), self.doc._mac_dinh[1]]:
+            f = g.find(w("rFonts")) if g is not None else None
+            if f is not None and f.get(w("ascii")):
+                return f.get(w("ascii"))
+        return None
+
+    def co_chu(self, r):
+        v = gia_tri(self.rp(r, "sz"))
+        return float(v) / 2 if v else None
+
+    def gian_dong(self):
+        """Giãn dòng theo số lần; None nếu đặt theo pt."""
+        s = self.pp("spacing")
+        if s is None or not s.get(w("line")):
+            return 1.0
+        return round(int(s.get(w("line"))) / 240, 2) if s.get(w("lineRule"), "auto") == "auto" else None
+
+    def cap_de_muc(self):
+        for k in self.chuoi:
+            m = re.fullmatch(r"(?:heading|tiêu đề|đầu đề)\s*(\d)", (k["ten"] or "").strip().lower())
+            if m:
+                return int(m[1])
+        o = self.pp("outlineLvl")
+        cap = int(gia_tri(o, mac_dinh="9")) if o is not None else 9
+        return cap + 1 if cap < 9 else 0
+
+    def danh_sach(self):
+        """(numId, cấp, kiểu số, mẫu chữ, số bắt đầu) hoặc None."""
+        n = self.pp("numPr")
+        if n is None:
+            return None
+        ma, cap = gia_tri(n.find(w("numId"))), gia_tri(n.find(w("ilvl")), mac_dinh="0")
+        if not ma or ma == "0" or (ma, cap) not in self.doc.cap_ds:
+            return None
+        return (ma, int(cap), *self.doc.cap_ds[(ma, cap)])

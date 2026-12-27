@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.venv/
+du-lieu-do/
+# Bài làm và kết quả không đưa lên kho công khai
+*.docx
+*.pdf
+*_references.json
+*_verified.json
+*_Diem.json
+bang-diem.csv

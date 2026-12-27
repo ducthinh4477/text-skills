@@ -1,0 +1,144 @@
+{
+  "ten": "Rubric mẫu cho tiểu luận chuyên ngành và nghiên cứu khoa học sinh viên",
+  "luu_y": "Rubric do tác giả skill soạn, không phải rubric chính thức của trường. Có rubric của khoa thì thay tệp này.",
+  "thang": 10,
+  "tieu_chi": [
+    {
+      "ma": "C1",
+      "ten": "Tính cấp thiết và mục tiêu",
+      "toi_da": 1.5,
+      "muc": [
+        [
+          1.4,
+          "Vấn đề có ý nghĩa rõ; mục tiêu cụ thể, đo được; phạm vi tường minh"
+        ],
+        [
+          1.0,
+          "Đặt vấn đề rõ, nhưng phạm vi còn rộng hoặc chỉ tiêu chưa có con số"
+        ],
+        [
+          0.7,
+          "Tính cấp thiết nêu chung chung, mục tiêu mơ hồ"
+        ],
+        [
+          0,
+          "Không rõ bài toán, hoặc lệch đề"
+        ]
+      ]
+    },
+    {
+      "ma": "C2",
+      "ten": "Tổng quan tài liệu",
+      "toi_da": 1.5,
+      "muc": [
+        [
+          1.4,
+          "So sánh được các công trình gần đây và chỉ ra khoảng trống đề tài nhắm tới"
+        ],
+        [
+          1.0,
+          "Có tổng quan nhưng chủ yếu liệt kê, ít so sánh"
+        ],
+        [
+          0.7,
+          "Nguồn cũ, sơ sài, chủ yếu là blog hoặc giáo trình đại cương"
+        ],
+        [
+          0,
+          "Hầu như không có tổng quan, hoặc chép nguyên văn"
+        ]
+      ]
+    },
+    {
+      "ma": "C3",
+      "ten": "Phương pháp và thiết kế",
+      "toi_da": 2.5,
+      "muc": [
+        [
+          2.3,
+          "Phương pháp chặt chẽ, người khác làm lại được; lựa chọn công nghệ có lý do"
+        ],
+        [
+          1.8,
+          "Tương đối đủ, còn vài khâu chưa chi tiết"
+        ],
+        [
+          1.2,
+          "Mô tả hời hợt, hoặc sơ đồ mâu thuẫn với phần chữ"
+        ],
+        [
+          0,
+          "Phương pháp sai, hoặc không có thiết kế"
+        ]
+      ]
+    },
+    {
+      "ma": "C4",
+      "ten": "Thực nghiệm và thảo luận",
+      "toi_da": 3.0,
+      "muc": [
+        [
+          2.7,
+          "Kịch bản thử rõ, có số đo và mốc so sánh; giải thích được sai số và hạn chế"
+        ],
+        [
+          2.1,
+          "Có số liệu cụ thể nhưng phần giải thích còn ngắn"
+        ],
+        [
+          1.5,
+          "Chủ yếu là ảnh giao diện, ít số đo, thiếu so sánh"
+        ],
+        [
+          0,
+          "Không có thực nghiệm, hoặc số liệu vô lý"
+        ]
+      ]
+    },
+    {
+      "ma": "C5",
+      "ten": "Hình thức và trích dẫn",
+      "toi_da": 1.5,
+      "muc": [
+        [
+          1.4,
+          "Bố cục đúng quy định; mọi tài liệu tham khảo đã đối chiếu được"
+        ],
+        [
+          1.0,
+          "Vài lỗi nhỏ; trên 85% trích dẫn đối chiếu được"
+        ],
+        [
+          0.7,
+          "Nhiều lỗi trình bày; 50 đến 85% trích dẫn đối chiếu được"
+        ],
+        [
+          0,
+          "Trình bày cẩu thả; dưới 50% trích dẫn đối chiếu được"
+        ]
+      ]
+    }
+  ],
+  "xep_loai": [
+    {
+      "ten": "Xuất sắc",
+      "tu": 9.0
+    },
+    {
+      "ten": "Giỏi",
+      "tu": 8.0
+    },
+    {
+      "ten": "Khá",
+      "tu": 6.5
+    },
+    {
+      "ten": "Trung bình",
+      "tu": 5.0
+    },
+    {
+      "ten": "Không đạt",
+      "tu": 0
+    }
+  ]
+}
