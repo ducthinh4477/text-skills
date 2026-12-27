@@ -1,5 +1,15 @@
 # Thay đổi
 
+## 2.2.1 (27/12/2026)
+
+Sửa theo kết quả một phiên Antigravity cách ly viết báo cáo 19 trang bằng bản 2.2.0.
+
+- Nhắc khi bảng chứa hơn 40% số chữ, và khi tên tệp, lệnh, mã dày đặc trong bài cho người không làm kỹ thuật.
+- `long-documents.md`: viết cho người nhận, khi nào dùng bảng, cách điền sẵn mục lục.
+- Tệp Word do trợ lý tự tạo thì luôn chạy `format_docx.py`, để bảng ngắn không bị cắt sang trang.
+- Báo khi mục lục trong tệp Word còn trống.
+- Hết báo nhầm: chữ "watermark" trong câu văn, số lấy từ tệp mã nguồn, dấu thập phân phẩy và chấm, địa chỉ IP.
+
 ## 2.2.0 (27/12/2026)
 
 - `references/long-documents.md`: chia trang, viết từng phần, tạo tệp Word từ đầu.

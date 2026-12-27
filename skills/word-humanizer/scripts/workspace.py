@@ -142,6 +142,9 @@ class ChuHTML(HTMLParser):
             self.ra.append(d)
 
 
+VAN_BAN = {".txt", ".md", ".json", ".py", ".js", ".ts", ".java", ".c", ".cpp", ".cs", ".go", ".r", ".sql", ".sh", ".yml", ".yaml", ".toml", ".ini", ".xml", ".css", ".tex", ".log"}
+
+
 def chu_cua(p):
     """Chữ thô của tài liệu; None nếu script không đọc được và trợ lý phải tự mở."""
     d = p.suffix.lower()
@@ -155,7 +158,7 @@ def chu_cua(p):
         except csv.Error:
             kieu = csv.excel
         return "\n".join(" | ".join(h) for h in csv.reader(t.splitlines(), kieu))
-    if d in (".txt", ".md", ".json"):
+    if d in VAN_BAN or not d:
         return p.read_text(encoding="utf-8-sig", errors="replace")
     if d in (".html", ".htm"):
         h = ChuHTML()

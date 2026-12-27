@@ -339,6 +339,28 @@ class BaoCao(CoTam):
         a = tao(self.t / "a.docx", p(f"Báo cáo viết: “{cau}”."))
         self.assertEqual([x for x in change_report.bao_cao(a, None, ws)[1] if x[0] == "CAO"], [])
 
+    def test_khong_bao_nham(self):
+        ws = self.t / "ws"
+        (self.t / "ma.py").write_text("NGUONG = 0.35\nTOI_DA = 2048\n", encoding="utf-8")
+        kg.tao(ws)
+        kg.them(ws, [str(self.t / "ma.py")])
+        a = tao(self.t / "a.docx", p("Ngưỡng là 0,35, tối đa 2.048, chặn địa chỉ 10.0.0.5. Script không thấy watermark thống kê."))
+        r = change_report.bao_cao(a, None, ws)[1]
+        self.assertEqual(self.muc(r, "con số không thấy") + self.muc(r, "hình chìm"), [])
+
+    def test_muc_luc_trong(self):
+        f = lambda chu: ('<w:instrText xml:space="preserve"> TOC \\o "1-3" </w:instrText><w:fldChar w:fldCharType="separate"/>'
+                         f'<w:t>{chu}</w:t><w:fldChar w:fldCharType="end"/>')
+        self.assertEqual([change_report.muc_luc_trong(x) for x in (f("Bấm F9 để cập nhật"), f("1. Mở đầu 3"), "<w:p/>")], [True, False, False])
+
+    def test_nhac_nguoi_doc(self):
+        a = self.t / "a.md"
+        a.write_text("# Bài\n\n" + "Chạy `change_report.py --strict` rồi mở w:pPr trong ket_qua.json để xem.\n\n" * 8 + "| Cột một | Cột hai |\n|---|---|\n" + "| nội dung dài nằm trong bảng | thêm chữ nữa |\n" * 90, encoding="utf-8")
+        r = change_report.bao_cao(a)[1]
+        self.assertEqual(self.muc(r, "Bảng chứa") + self.muc(r, "Tên tệp, lệnh"), ["CẦN XEM"] * 2)
+        a.write_text("# Bài\n\n" + "Phòng bán được 412 triệu, tăng nhờ khách quen ở Quận 1.\n\n" * 90, encoding="utf-8")
+        self.assertEqual(self.muc(change_report.bao_cao(a)[1], "Bảng chứa") + self.muc(change_report.bao_cao(a)[1], "Tên tệp, lệnh"), [])
+
     def test_link_cua_chinh_skill_khong_phai_nguon(self):
         kg.tao(self.t / "ws")
         self.assertEqual(kg.them(self.t / "ws", ["https://github.com/ducthinh4477/text-skills", "https://github.com/ducthinh4477/text-skills.git"]), [])
@@ -354,7 +376,7 @@ class BaoCao(CoTam):
         self.assertEqual(r, ["1 con số không thấy trong bản gốc hay tài liệu đã đọc: 1.057"])
         self.assertEqual(self.muc(change_report.bao_cao(a, None, ws)[1], "tổng một cột trong tài liệu: 770"), ["GHI NHẬN"])
         # số lẻ không được coi là số có dấu hàng nghìn
-        self.assertEqual([change_report.gon(x) for x in ("1.860", "0.125", "12,5", "1.23", "1,234,567")], ["1860", "0.125", "12,5", "1.23", "1234567"])
+        self.assertEqual([change_report.gon(x) for x in ("1.860", "0.125", "12,5", "0,350", "1,234,567", "100%", "1,50%")], ["1860", "0.125", "12.5", "0.35", "1234567", "100%", "1.5%"])
 
     def test_tin_nhan_co_du_muc_cao(self):
         r = [("CAO", "Lỗi một", "Sửa"), ("CAO", "Lỗi hai", "Sửa"), ("CẦN XEM", "Ba", "Xem")]

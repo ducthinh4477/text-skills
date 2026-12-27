@@ -23,6 +23,11 @@ XUNG = {"nhóm em": r"\bnhóm em\b", "nhóm": r"\b[Nn]hóm(?= (?:đã|chỉ|cầ
 LAY = set("song xa xanh luôn ngày người dần từ rất mãi nho đều thường nhà chầm ngang hằng hàng vân tương chung riêng "
           "khăng đùng ầm rầm xinh hay đa năm công".split())
 
+# Tên tệp mã, tùy chọn dòng lệnh, tên hàm, thẻ XML: người đọc không làm kỹ thuật sẽ bỏ qua cả câu.
+MA_KY_THUAT = re.compile(r"[\w./-]+\.(?:py|js|ts|json|ya?ml|md|xml|sh|sql|ini|toml)\b|(?<!\S)--[a-z][\w-]+|\b\w+\(\)|\bw:\w+|\b[A-Za-z]+(?:_[A-Za-z]+)+\b")
+# Hai ngưỡng dưới do skill chọn để nhắc đọc lại, không phải số đo.
+NGUONG_BANG, NGUONG_MA = 0.4, 8
+
 
 def doc_tep(duong_dan):
     """Trả về danh sách (số đoạn, chữ, là_đề_mục, trong_bảng)."""
@@ -69,6 +74,12 @@ def soat(doan, du_lieu):
     cau = [(i, c) for i, t in van for c in tach_cau(t) if len(c.split()) > 3]
     so_chu = len(toan.split()) or 1
     kq = dict(so_doan=len(van), so_cau=len(cau), so_chu=so_chu, nhip=nhip([c for _, c in cau]))
+    trong_bang = sum(len(t.replace("|", " ").split()) for _, t, _, bang in doan if bang)
+    ca_bai = " ".join(t for _, t, *_ in doan)
+    tong, ma = len(ca_bai.split()) or 1, Counter(MA_KY_THUAT.findall(ca_bai))
+    kq["bang"] = dict(so_chu=trong_bang, ty_le=round(trong_bang / tong, 3), nhieu=tong >= 800 and trong_bang / tong > NGUONG_BANG)
+    kq["ma_ky_thuat"] = dict(so_lan=sum(ma.values()), tren_1000=round(1000 * sum(ma.values()) / tong, 1), hay_gap=dict(ma.most_common(6)),
+                             nhieu=sum(ma.values()) >= 10 and 1000 * sum(ma.values()) / tong > NGUONG_MA)
 
     kq["dau_hieu"] = []
     for m in du_lieu["dau_hieu"]["muc"]:
@@ -124,6 +135,12 @@ def in_ra(k, pp):
               f"độ lệch {n['do_lech']} (người viết thường {ng['do_lech_10']} đến {ng['do_lech_90']})")
         if n["do_lech"] < ng["do_lech_10"]:
             print("  Câu dài đều nhau. Gộp vài ý dính nhau và tách vài ý rời, đừng chặt đều mọi câu.")
+    if k["bang"]["nhieu"]:
+        print(f"\nBảng chứa {100 * k['bang']['ty_le']:.0f}% số chữ. Bảng để tra số và so sánh; giải thích, lập luận thì viết thành đoạn.")
+    if k["ma_ky_thuat"]["nhieu"]:
+        m = k["ma_ky_thuat"]
+        print(f"\nTên tệp, lệnh, mã: {m['so_lan']} lần, {m['tren_1000']}/1.000 chữ ({', '.join(m['hay_gap'])})."
+              "\n  Người đọc không làm kỹ thuật thì gọi bằng tên việc, đưa mã vào phụ lục. Người đọc là kỹ thuật thì bỏ qua.")
     print("\nTừ AI hay dùng (dấu ! là nhiều hơn 2 lần mức người viết):")
     for d in k["dau_hieu"] or []:
         print(f"  {'!' if d['vuot'] else ' '} {d['ten']}: {d['so_lan']} lần, {d['tren_1000']}/1.000 chữ "

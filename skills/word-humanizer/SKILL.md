@@ -82,7 +82,7 @@ Các thói quen viết và cách xử lý: `references/writing-behaviors.md`. Vi
 python3 scripts/check_text.py edited.docx --original original.docx
 ```
 
-Mỗi số bị mất hoặc thêm vào phải giải thích được. Sau đó đọc lại một lượt như người chấm.
+Mỗi số bị mất hoặc thêm vào phải giải thích được. Sau đó đọc lại một lượt **như chính người nhận**: câu nào họ phải hỏi lại "cái này là gì" thì viết lại.
 
 ### 5. Dọn và chuẩn hóa tệp Word
 
@@ -92,7 +92,7 @@ python3 scripts/format_docx.py clean.docx -o out.docx --profile office/general -
 python3 scripts/format_docx.py clean.docx -o out.docx --profile office/general --scope headings,captions,table-rows
 ```
 
-Chỉ chuẩn hóa phần người dùng đồng ý, chọn bằng `--scope`. Người dùng không nhắc tới định dạng thì bỏ qua `format_docx.py`. Luôn ghi ra tệp mới. Khi tự sửa chữ trong `document.xml`, chỉ thay nội dung `w:t`, giữ nguyên `w:pPr`, `w:rPr`, hình và bảng.
+Chỉ chuẩn hóa phần người dùng đồng ý, chọn bằng `--scope`. Tệp của người dùng mà họ không nhắc tới định dạng thì bỏ qua `format_docx.py`. **Tệp trợ lý tự tạo thì luôn chạy,** đủ mọi phần, để bảng không bị cắt ngang. Luôn ghi ra tệp mới. Khi tự sửa chữ trong `document.xml`, chỉ thay nội dung `w:t`, giữ nguyên `w:pPr`, `w:rPr`, hình và bảng.
 
 Mẫu trình bày: `profiles/README.md`. Quy tắc: `references/formatting.md`. Ý nghĩa dấu vết trong tệp: `references/docx-traces.md`.
 

@@ -14,7 +14,7 @@ import re
 import sys
 from pathlib import Path
 
-from check_text import cac_so, doc_tep, so_voi_goc
+from check_text import DU_LIEU, cac_so, doc_tep, so_voi_goc, soat
 from docx_reader import Docx, LoiTep
 from inspect_docx import ky_tu, phan_cau_truc, thong_tin
 from workspace import HOI, chup, hong
@@ -28,7 +28,7 @@ MA_AI = (r"utm_source=(?:chatgpt\.com|openai|copilot\.com|perplexity)", r"oaicit
 CHO_TRONG = r"(?i)\[(?:cần (?:bổ sung|kiểm tra|xác nhận)|điền|tên|họ tên|ngày|insert|your|todo|xxx?)[^\]]*\]|\bTODO\b|\blorem ipsum\b"
 ANH_AI = {b"c2pa": "C2PA", b"trainedAlgorithmicMedia": "nhãn IPTC 'ảnh do AI tạo'", b"Stable Diffusion": "Stable Diffusion", b"Midjourney": "Midjourney"}
 KHONG_PHAI_SO_LIEU = (r"(?im)\bS\d{2}\b|\b(?:tháng|ngày|quý|năm|mục|chương|hình|bảng|trang|bước|phần)\s+\d+(?:[./-]\d+)*|\b\d{1,2}/\d{1,2}(?:/\d{4})?\b"
-                      r"|\[\d{1,3}\]|https?://\S+|[\w-]+\.(?:csv|xlsx?|docx?|pdf|txt|md|pptx?)\b|^\W*\d{1,2}(?:\.\d{1,2})*\.?\s")
+                      r"|\[\d{1,3}\]|https?://\S+|\b\d{1,3}(?:\.\d{1,3}){3}\b|[\w-]+\.(?:csv|xlsx?|docx?|pdf|txt|md|pptx?)\b|^\W*\d{1,2}(?:\.\d{1,2})*\.?\s")
 CANH_BAO = """Trợ lý AI đã viết hoặc sửa tệp này. Người gửi, người nộp chịu trách nhiệm về nội dung.
 
 - Kiểm tra lại số liệu, tên riêng, căn cứ và từng trích dẫn trước khi dùng. AI có thể sai mà câu văn vẫn trôi chảy.
@@ -38,8 +38,8 @@ CANH_BAO = """Trợ lý AI đã viết hoặc sửa tệp này. Người gửi, 
 
 
 def gon(so):
-    """1.860 và 1,860 đều thành 1860, để so với số trong CSV."""
-    return re.sub(r"[.,]", "", so) if re.fullmatch(r"[1-9]\d{0,2}(?:[.,]\d{3})+%?", so) else so
+    """1.860 và 1,860 đều thành 1860; 0,35 và 0.350 đều thành 0.35. Để so bài tiếng Việt với CSV, JSON."""
+    return re.sub(r"[.,]", "", so) if re.fullmatch(r"[1-9]\d{0,2}(?:[.,]\d{3})+%?", so) else re.sub(r"(\.\d*?)0+(%?)$", r"\1\2", so.replace(",", ".")).replace(".%", "%").rstrip(".")
 
 
 def tong_cot(nguon):
@@ -97,7 +97,9 @@ def rui_ro_docx(p):
     if c["run_co_nen"]:
         r.append((XEM, f"{len(c['run_co_nen'])} đoạn có chữ tô nền, dễ là phần dán từ web hoặc chỗ đánh dấu còn quên", "Xem lại, hoặc clean_docx.py --remove-shading"))
     phan = {n: d.chu(n) for n in sorted(d.ten) if re.fullmatch(r"word/(document|header\d*|footer\d*)\.xml", n)}
-    chim = [n for n, b in phan.items() if re.search(rb"PowerPlusWaterMark|WordPictureWatermark|(?i:watermark)", b)]
+    chim = [n for n, b in phan.items() if re.search(rb"PowerPlusWaterMark|WordPictureWatermark|(?i:<[^<>]*=\"[^\"<>]*watermark)", b)]
+    if muc_luc_trong(phan.get("word/document.xml", b"").decode("utf-8", "replace")):
+        r.append((XEM, "Mục lục trong tệp Word còn trống", "Điền sẵn các dòng theo số trang của PDF, hoặc mở Word bấm Ctrl+A rồi F9 trước khi gửi"))
     if chim:
         r.append((XEM, f"Có hình chìm (watermark) trong {', '.join(chim)}", "Của mẫu hoặc của bên khác thì hỏi họ; của mình mà không cần nữa thì bỏ trong Word, thẻ Design"))
     lien = b" ".join(d.chu(n) for n in d.ten if n.endswith(".rels")).decode("utf-8", "replace")
@@ -145,6 +147,23 @@ def rui_ro_chu(doan, goc, nguon, tep_nguon_co):
     return r
 
 
+def muc_luc_trong(xml):
+    """Có trường mục lục nhưng chưa có dòng nào: mở Word ra thấy trang mục lục trắng."""
+    m = re.search(r"<w:instrText[^>]*>\s*TOC\b.*?fldCharType=\"separate\"(.*?)fldCharType=\"end\"", xml, re.S)
+    chu = "".join(re.findall(r"<w:t(?: [^>]*)?>([^<]*)", m[1])) if m else ""
+    return bool(re.search(r"<w:instrText[^>]*>\s*TOC\b", xml)) and not re.search(r"\d", re.sub(r"\bF9\b", "", chu))
+
+
+def rui_ro_nguoi_doc(doan):
+    k, r = soat(doan, json.loads(DU_LIEU.read_text(encoding="utf-8"))), []
+    if k["bang"]["nhieu"]:
+        r.append((XEM, f"Bảng chứa {100 * k['bang']['ty_le']:.0f}% số chữ của bài", "Phần giải thích thì viết thành đoạn, bảng chỉ giữ thứ cần tra hoặc so sánh"))
+    if k["ma_ky_thuat"]["nhieu"]:
+        r.append((XEM, f"Tên tệp, lệnh, mã xuất hiện {k['ma_ky_thuat']['so_lan']} lần: {', '.join(k['ma_ky_thuat']['hay_gap'])}",
+                  "Người đọc không làm kỹ thuật thì gọi bằng tên việc, đưa mã vào phụ lục"))
+    return r
+
+
 def rui_ro_trich_dan(toan, f):
     if f:
         kq = json.loads(Path(f).read_text(encoding="utf-8"))
@@ -187,7 +206,7 @@ def bao_cao(ket_qua, goc=None, ws=None, trich=None):
     if b and goc:  # bản gốc cũng có thể nằm trong tài liệu gửi kèm; trùng với nó là bình thường
         g = " ".join(tu("\n".join(t for _, t, *_ in goc_doan)))
         nguon_khac = {k: v for k, v in nguon.items() if " ".join(tu(v))[:4000] != g[:4000]}
-    r = rui_ro_chu(doan, goc_doan, nguon_khac, bool(goc or nguon)) + rui_ro_trich_dan("\n".join(t for _, t, *_ in doan), trich)
+    r = rui_ro_chu(doan, goc_doan, nguon_khac, bool(goc or nguon)) + rui_ro_nguoi_doc(doan) + rui_ro_trich_dan("\n".join(t for _, t, *_ in doan), trich)
     r += rui_ro_docx(kq) if kq.suffix.lower() == ".docx" else []
     doi = None
     if b:
