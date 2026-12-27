@@ -1,5 +1,10 @@
 # Thay đổi
 
+## 2.1.1 (27/12/2026)
+
+- README có mục "Dán link này cho trợ lý AI", cho người chỉ gửi link kho kèm việc cần làm mà không cài skill. Trước đó, chạy thử cho thấy agent bỏ qua không gian riêng và báo cáo, còn chatbot web thiếu câu hỏi và cảnh báo.
+- `SKILL.md`: bài ngắn cũng phải qua cổng vào và có báo cáo.
+
 ## 2.1.0 (27/12/2026)
 
 - Cổng vào cho tài liệu tham khảo: `workspace.py` cất tệp và link vào không gian riêng, hỏi ngay ở tin nhắn đầu, chờ có hạn, và chỉ cho viết khi đủ dữ liệu hoặc đã ghi mặc định (`references/source-intake.md`).

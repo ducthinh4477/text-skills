@@ -13,6 +13,32 @@ Bốn skill cho Claude Code và các trợ lý đọc được định dạng `S
 
 > **Đọc [cảnh báo và giới hạn trách nhiệm](DISCLAIMER.md) trước khi dùng.** AI có thể viết sai số liệu, trích dẫn, hoặc để lại dấu vết trong tệp. Sao lưu tệp gốc, và tự kiểm tra trước khi gửi.
 
+## Dán link này cho trợ lý AI
+
+Không cần cài. Gửi link kèm việc cần làm và số liệu:
+
+> https://github.com/ducthinh4477/text-skills
+> Mở kho này, đọc word-humanizer và làm đủ quy trình, có báo cáo rủi ro ở cuối.
+> Việc: viết báo cáo tháng 11 gửi trưởng phòng, số liệu trong thư mục `tham-khao`.
+
+Hai dòng này nên giữ nguyên ý: chỉ nói "dùng cái này" thì có lúc trợ lý trả lời luôn mà không mở kho.
+
+**Trợ lý đọc trang này thì làm như sau.**
+
+| Tình huống | Việc phải làm |
+|---|---|
+| Có terminal (Claude Code, OpenCode, Antigravity, Codex...) | Clone kho vào thư mục tạm, đọc `skills/word-humanizer/SKILL.md` và **làm đủ mục "CỔNG VÀO" và bước 7, kể cả khi bài ngắn**. Đặt `writing-workspace/` trong thư mục của người dùng. Bài phải nằm trong tệp ở `output/`, kèm `change-report.md`; chỉ trả lời trong chat là chưa xong. Không tự cài skill vào máy |
+| Chatbot web, không chạy được lệnh | Mở [SKILL.md](https://raw.githubusercontent.com/ducthinh4477/text-skills/main/skills/word-humanizer/SKILL.md) nếu đọc được link. Trong cùng một câu trả lời: nêu tài liệu đã nhận và không mở được, hỏi tối đa 3 câu, viết bài theo mặc định, rồi kết bằng khối bên dưới |
+| Có việc nhưng không có số liệu | Viết khung, chỗ thiếu ghi `[cần bổ sung: ...]`. Không bịa số, tên, trích dẫn |
+| Chỉ có link, không nói việc gì | Nói ngắn kho này làm được gì và hỏi họ cần viết hay sửa gì. Chưa viết |
+
+```text
+**Trước khi gửi**
+- Mình tự chọn: <người đọc, giọng, độ dài...>
+- Cần bạn kiểm tra: <số tự tính, link không mở được, chỗ [cần bổ sung]>
+- ⚠️ AI viết bài này, có thể sai số liệu và trích dẫn. Người gửi chịu trách nhiệm về nội dung. Nơi nhận có quy định về dùng AI thì khai báo.
+```
+
 ## Cài đặt
 
 ```bash

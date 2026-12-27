@@ -339,6 +339,10 @@ class BaoCao(CoTam):
         a = tao(self.t / "a.docx", p(f"Báo cáo viết: “{cau}”."))
         self.assertEqual([x for x in change_report.bao_cao(a, None, ws)[1] if x[0] == "CAO"], [])
 
+    def test_link_cua_chinh_skill_khong_phai_nguon(self):
+        kg.tao(self.t / "ws")
+        self.assertEqual(kg.them(self.t / "ws", ["https://github.com/ducthinh4477/text-skills", "https://github.com/ducthinh4477/text-skills.git"]), [])
+
     def test_so_lieu_csv_va_so_tu_tinh(self):
         ws = self.t / "ws"
         (self.t / "n.csv").write_text("Tên,Tiền,Đơn\nA,412,1860\nB,358,2015\n", encoding="utf-8")

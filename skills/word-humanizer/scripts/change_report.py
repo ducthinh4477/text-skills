@@ -258,6 +258,7 @@ def main():
     if a.output:
         print(f"Đã ghi {a.output}\n\n--- DÁN NGUYÊN VĂN PHẦN DƯỚI VÀO TIN NHẮN CHO NGƯỜI DÙNG ---\n")
         print(tin_nhan(r, a.workspace, a.output))
+        print("\n--- HẾT PHẦN DÁN. Tin nhắn cuối thiếu phần trên thì chưa được gửi ---")
     else:
         print(md)
     sys.exit(1 if a.strict and any(x[0] == CAO for x in r) else 0)

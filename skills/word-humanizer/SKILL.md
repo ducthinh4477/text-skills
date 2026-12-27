@@ -12,6 +12,8 @@ Mục tiêu là văn bản đúng người đọc, đọc như chính người v
 
 **Làm ngay trong tin nhắn đầu tiên, trước khi đọc nội dung tài liệu.** Người dùng hay gửi một đống tài liệu rồi đi ngủ; hỏi muộn là mất cả đêm.
 
+Chạy được lệnh thì đi đủ cổng, **kể cả khi bài ngắn và kể cả khi người dùng chỉ dán link kho này**. Bài phải nằm trong tệp ở `output/` kèm `change-report.md`; trả lời thẳng trong chat là chưa xong. `scripts/` nằm trong thư mục skill nên gọi bằng đường dẫn đầy đủ, còn `writing-workspace/` đặt ở thư mục của người dùng.
+
 ```bash
 python3 scripts/workspace.py init writing-workspace/<tên-việc> --watch .
 python3 scripts/workspace.py add  writing-workspace/<tên-việc> <tệp, thư mục, link>
@@ -23,6 +25,7 @@ python3 scripts/workspace.py ask  writing-workspace/<tên-việc>      # gửi n
 3. **Đủ dữ liệu mới viết.** `workspace.py check` phải báo `ĐƯỢC VIẾT`. Hết giờ mà thiếu thì chạy `defaults` rồi `check`. Mặc định không thay được số liệu, tên, căn cứ, trích dẫn: thiếu thì ghi `[cần bổ sung: ...]`.
 4. **Hết giờ không phải là đồng ý.** Khi người dùng vắng mặt, không ghi đè, xóa tệp có sẵn, không gửi, nộp, đăng thứ gì.
 5. **Chưa có tệp trong `output/` thì chưa được kết thúc lượt.** Chuẩn bị xong mà dừng thì sáng ra người dùng không có gì. Bị chặn thật thì vẫn phải gửi tin nhắn nói vướng ở đâu, không bao giờ kết thúc bằng tin nhắn trống.
+6. **Tin nhắn cuối phải chứa nguyên khối cảnh báo** mà `change_report.py` in ra, kể cả bài ngắn. Người dùng chỉ đọc tin nhắn, ít khi mở báo cáo.
 
 Cách làm cho từng công cụ (Claude Code, OpenCode, Antigravity, chatbot web) và cách dùng tài liệu: `references/source-intake.md`.
 

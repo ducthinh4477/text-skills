@@ -262,6 +262,8 @@ def them(ws, vao, vai="unknown"):
 
     tam = ws / "sources" / ".tai"
     for v in vao:
+        if re.match(r"(?i)https?://(?:www\.)?github\.com/ducthinh4477/text-skills(?:\.git)?/?$", v):
+            continue  # link của chính bộ skill này, không phải tài liệu tham khảo
         if re.match(r"(?i)https?://", v):
             try:
                 nd, duoi = tai(v)
