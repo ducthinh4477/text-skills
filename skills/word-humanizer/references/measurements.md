@@ -2,7 +2,7 @@
 
 Tệp này do `tools/measure_signals.py --write` sinh ra, không sửa tay.
 
-Nguồn: ngocminhta/FAIDSet, commit e2927dd1, giấy phép MIT: đoạn khóa luận và tóm tắt bài báo tiếng Việt. Văn AI là của các mô hình đời 2024-2025, nên các con số này sẽ cũ dần.
+Nguồn: ngocminhta/FAIDSet, commit e2927dd1, giấy phép MIT: đoạn khóa luận và tóm tắt bài báo tiếng Việt. Văn AI là của các mô hình đời 2024-2025, nên các con số này sẽ cũ dần. Phần văn người có chữ trích từ PDF, nên số dấu câu có thể cao hơn thực tế.
 
 ## Nhịp câu
 

@@ -94,7 +94,7 @@ def bang_md(d):
     """Sinh references/measurements.md để số trong tài liệu luôn khớp tệp dữ liệu."""
     pp = d["phan_phoi"]
     ra = ["# Số liệu đo", "", "Tệp này do `tools/measure_signals.py --write` sinh ra, không sửa tay.", "",
-          f"Nguồn: {pp['nguon']}. Văn AI là của các mô hình đời 2024-2025, nên các con số này sẽ cũ dần.", "",
+          f"Nguồn: {pp['nguon']}. Văn AI là của các mô hình đời 2024-2025, nên các con số này sẽ cũ dần. Phần văn người có chữ trích từ PDF, nên số dấu câu có thể cao hơn thực tế.", "",
           "## Nhịp câu", "", pp["cach_do"], "",
           "| Nhóm | Số bài | Độ lệch 10% thấp nhất | Ở giữa | 10% cao nhất | Chữ mỗi câu |", "|---|---|---|---|---|---|"]
     for k, t in (("nguoi", "Người viết"), ("ai", "AI viết"), ("nguoi_roi_ai_sua", "Người viết, AI sửa")):
