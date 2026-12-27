@@ -1,5 +1,13 @@
 # Thay đổi
 
+## 2.3.1 (27/12/2026)
+
+Sửa theo phiên thử bản 2.3.0: đề cũ, cùng mô hình, điểm trình bày từ 0 lên 100, nhưng xem bằng mắt vẫn thấy ba chỗ script bỏ qua.
+
+- Báo khi câu nói số nhóm khác số hàng của bảng được nhắc tới.
+- Notebook mẫu đổi số trên trục sang dấu phẩy thập phân, cho khớp phần chữ.
+- Bảng có viền trên bìa cũng phải là Table Grid; khung không viền vẫn được giữ.
+
 ## 2.3.0 (27/12/2026)
 
 Luật trình bày có trừ điểm, theo góp ý khi đọc bản 19 trang của phiên thử trước. Chấm lại bằng bản này, tệp đó được 0/100.

@@ -304,6 +304,9 @@ class TrinhBay(CoTam):
     def test_bang_bo_cuc_khong_bi_bao(self):
         chu_ky = "<w:tbl><w:tblPr/><w:tr><w:tc>" + p("Người lập") + "</w:tc><w:tc>" + p("Giám đốc") + "</w:tc></w:tr></w:tbl>"
         self.assertNotIn("bang_khac_luoi", self.loi(self.tep(p("1. A", "H1"), chu_ky)))
+        vien = '<w:tbl><w:tblPr><w:tblBorders><w:top w:val="single"/></w:tblBorders></w:tblPr>' + "".join(f"<w:tr><w:tc>{p(x)}</w:tc></w:tr>" for x in "abcd") + "</w:tbl>"
+        for tren_bia, n in ((bang(*"abcd"), 0), (vien, 1)):
+            self.assertEqual(self.loi(self.tep(tren_bia, p("1. A", "H1"))).get("bang_khac_luoi", 0), n)
 
     def test_hinh_khop_notebook_va_loi_giai_thich(self):
         xam = png((0, 0, 0), (128, 128, 128), (255, 255, 255))
@@ -473,6 +476,13 @@ class BaoCao(CoTam):
         a.write_text("Kết quả bán hàng\t18\n\nBán 412 triệu (S01).\n", encoding="utf-8")
         r = change_report.bao_cao(a, None, ws)[1]
         self.assertEqual((self.muc(r, "Mã tài liệu nội bộ"), self.muc(r, "con số không thấy")), (["CAO"], []))
+
+    def test_so_dem_khac_so_hang(self):
+        hang = [("Lỗi", "Trừ")] + [(f"L{i}", "3") for i in range(10)]
+        for cau, n in (("Bảng 3.1 tổng hợp năm nhóm lỗi.", 1), ("Bảng 3.1 tổng hợp mười nhóm lỗi.", 0), ("Bảng 3.1 liệt kê 9 loại lỗi và một dòng tổng.", 0),
+                       ("Có năm nhóm lỗi.", 0), ("Xem Bảng 3.1. Phòng có năm nhóm.", 0), ("Bảng 9.9 có năm nhóm.", 0)):
+            d = Docx(tao(self.t / "a.docx", p(cau), p("Bảng 3.1. Mức trừ điểm"), bang(*hang)))
+            self.assertEqual(len(change_report.dem_lech_bang(d)), n, cau)
 
     def test_bang_lech_luoi(self):
         b = lambda *w: ('<w:tbl><w:tblGrid><w:gridCol w:w="2000"/><w:gridCol w:w="2000"/></w:tblGrid><w:tr>'

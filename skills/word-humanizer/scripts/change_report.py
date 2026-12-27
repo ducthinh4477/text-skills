@@ -15,8 +15,8 @@ import sys
 from pathlib import Path
 
 from check_style import cham
-from check_text import DU_LIEU, cac_so, doc_tep, so_voi_goc, soat
-from docx_reader import Docx, LoiTep
+from check_text import DU_LIEU, cac_so, doc_tep, so_voi_goc, soat, tach_cau
+from docx_reader import Docx, LoiTep, w
 from inspect_docx import ky_tu, phan_cau_truc, thong_tin
 from workspace import HOI, chup, hong
 
@@ -30,6 +30,8 @@ CHO_TRONG = r"(?i)\[(?:cần (?:bổ sung|kiểm tra|xác nhận)|điền|tên|h
 ANH_AI = {b"c2pa": "C2PA", b"trainedAlgorithmicMedia": "nhãn IPTC 'ảnh do AI tạo'", b"Stable Diffusion": "Stable Diffusion", b"Midjourney": "Midjourney"}
 KHONG_PHAI_SO_LIEU = (r"(?im)\bS\d{2}\b|\b(?:tháng|ngày|quý|năm|mục|chương|hình|bảng|trang|bước|phần)\s+\d+(?:[./-]\d+)*|\b\d{1,2}/\d{1,2}(?:/\d{4})?\b"
                       r"|\[\d{1,3}\]|https?://\S+|\b\d{1,3}(?:\.\d{1,3}){3}\b|[\w-]+\.(?:csv|xlsx?|docx?|pdf|txt|md|pptx?)\b|^\W*\d{1,2}(?:\.\d{1,2})*\.?\s")
+SO_CHU = {t: i for i, t in enumerate("hai ba bốn năm sáu bảy tám chín mười".split(), 2)}
+DEM = re.compile(r"\b(" + "|".join(SO_CHU) + r"|\d{1,2}) (?:nhóm|loại|lỗi|mục|mẫu|bộ|thành phần|dấu|tiêu chí|rủi ro|bước|chức năng|công cụ|hạng mục|đầu việc|yêu cầu|phương án)\b", re.I)
 CANH_BAO = """Trợ lý AI đã viết hoặc sửa tệp này. Người gửi, người nộp chịu trách nhiệm về nội dung.
 
 - Kiểm tra lại số liệu, tên riêng, căn cứ và từng trích dẫn trước khi dùng. AI có thể sai mà câu văn vẫn trôi chảy.
@@ -101,6 +103,8 @@ def rui_ro_docx(p):
     chim = [n for n, b in phan.items() if re.search(rb"PowerPlusWaterMark|WordPictureWatermark|(?i:<[^<>]*=\"[^\"<>]*watermark)", b)]
     if n := bang_lech_luoi(phan.get("word/document.xml", b"").decode("utf-8", "replace")):
         r.append((XEM, f"{n} bảng có độ rộng ô không khớp lưới cột", "Đặt w:gridCol bằng đúng w:tcW, nếu không PDF có thể vẽ các cột rộng bằng nhau"))
+    if m := dem_lech_bang(d):
+        r.append((XEM, f"Số đếm trong câu khác số hàng của bảng: {'; '.join(m[:4])}", "Đếm lại rồi sửa câu hoặc bảng"))
     if muc_luc_trong(phan.get("word/document.xml", b"").decode("utf-8", "replace")):
         r.append((XEM, "Mục lục trong tệp Word còn trống", "Điền sẵn các dòng theo số trang của PDF, hoặc mở Word bấm Ctrl+A rồi F9 trước khi gửi"))
     if chim:
@@ -157,6 +161,28 @@ def muc_luc_trong(xml):
     m = re.search(r"<w:instrText[^>]*>\s*TOC\b.*?fldCharType=\"separate\"(.*?)fldCharType=\"end\"", xml, re.S)
     chu = "".join(re.findall(r"<w:t(?: [^>]*)?>([^<]*)", m[1])) if m else ""
     return bool(re.search(r"<w:instrText[^>]*>\s*TOC\b", xml)) and not re.search(r"\d", re.sub(r"\bF9\b", "", chu))
+
+
+def dem_lech_bang(d):
+    """Câu nói 'Bảng 3.1 gồm năm nhóm' mà bảng có 10 hàng. Chấp nhận lệch một hàng vì có thể là hàng tổng."""
+    ten, cho, ra = {}, None, []
+    so = {x.p: x for x in d.doan}
+    for n in (n for n in d.than.iter() if n.tag in (w("p"), w("tbl"))):
+        if n.tag == w("tbl"):
+            if cho:
+                ten[cho] = len(n.findall(w("tr"))) - 1
+            cho = None
+        elif n in so and not so[n].trong_bang and so[n].chu.strip():
+            m = re.match(r"Bảng ([A-Z\d]+(?:\.\d+)*)", so[n].chu.strip())
+            cho = m[1] if m else None
+    for x in d.doan:
+        for c in tach_cau(x.chu) if not x.trong_bang else []:
+            for m in re.finditer(r"Bảng ([A-Z\d]+(?:\.\d+)*)", c):
+                k = DEM.search(c, m.end())
+                n = int(SO_CHU.get(k[1].lower(), k[1] if k[1].isdigit() else 0)) if k else 0
+                if n and m[1] in ten and ten[m[1]] - n not in (0, 1):
+                    ra.append(f"Bảng {m[1]} có {ten[m[1]]} hàng, câu viết “{k[0]}”")
+    return list(dict.fromkeys(ra))
 
 
 def bang_lech_luoi(xml):

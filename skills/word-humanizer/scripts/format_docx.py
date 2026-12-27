@@ -13,7 +13,7 @@
   references    tài liệu tham khảo          black-white  chữ, đường kẻ về đen, bỏ tô nền (cả bìa, đầu trang, chân trang)
   table-grid    bảng về Table Grid trơn      italics      chữ nghiêng nhỏ hơn thân bài thành chữ đứng
 Mặc định là tất cả. Phần không chọn được giữ nguyên từng byte. Bìa (trước đề mục cấp 1 đầu tiên) chỉ chịu tác động của lề trang,
-black-white và italics.
+black-white, table-grid và italics.
 """
 import argparse
 import re
@@ -336,7 +336,7 @@ def trinh_bay(tep, pv, dem):
         if "table-grid" in pv and n == "word/document.xml":
             so = {x.p: x.so for x in doan}
             for t, nt in zip(d.goc.iter(w("tbl")), s.goc.duyet("w:tbl")):
-                if so.get(next(t.iter(w("p")), None), 0) < bia or la_bo_cuc(t) or not bang_lech(d, t):
+                if la_bo_cuc(t, so.get(next(t.iter(w("p")), None), 0) < bia) or not bang_lech(d, t):
                     continue
                 s.them(nt, "tblPr", "tblStyle", f'<w:tblStyle w:val="{luoi or "TableGrid"}"/>')
                 for ten in ("tblBorders", "shd"):

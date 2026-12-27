@@ -80,11 +80,12 @@ def ma_luoi(d):
     return next((m for m, k in d._kieu.items() if (k["ten"] or "").lower() == "table grid"), None)
 
 
-def la_bo_cuc(t):
-    """Bảng không viền, tối đa 3 hàng: khung chữ ký, quốc hiệu, công thức. Không phải bảng số liệu."""
+def la_bo_cuc(t, o_bia=False):
+    """Khung sắp chữ, không phải bảng số liệu: không viền và tối đa 3 hàng (chữ ký, quốc hiệu, công thức). Trên bìa thì chỉ cần một trong hai."""
     vien = [c for ten in ("tblBorders", "tcBorders") for b in t.iter(w(ten)) for c in b]
     co_kieu = gia_tri(t.find(f"{w('tblPr')}/{w('tblStyle')}")) not in (None, "TableNormal")
-    return len(t.findall(w("tr"))) <= 3 and not co_kieu and all(gia_tri(c) in ("nil", "none") for c in vien)
+    ngan, tron = len(t.findall(w("tr"))) <= 3, not co_kieu and all(gia_tri(c) in ("nil", "none") for c in vien)
+    return ngan or tron if o_bia else ngan and tron
 
 
 def bang_lech(d, t):
@@ -193,7 +194,7 @@ def soat_trinh_bay(tep, notebook=()):
         so = {x.p: x.so for x in d.doan}
         for i, t in enumerate(d.than.iter(w("tbl")), 1):
             dau = next(t.iter(w("p")), None)
-            if so.get(dau, 0) >= bia and not la_bo_cuc(t) and (vi := bang_lech(d, t)):
+            if not la_bo_cuc(t, so.get(dau, 0) < bia) and (vi := bang_lech(d, t)):
                 loi["bang_khac_luoi"].append(f"bảng thứ {i}: {vi}")
         anh, chu = doc_notebook(notebook)
         loi["chu_trong_hinh"] = chu

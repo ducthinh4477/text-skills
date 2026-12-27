@@ -20,6 +20,7 @@ Lỗi hay gặp nhất của bài dài: trợ lý đọc nhiều tài liệu r�
 - Chi tiết kỹ thuật gom vào phụ lục ở cuối, phần chính chỉ nói nó có ý nghĩa gì với người nhận.
 - Mỗi chương trả lời một câu hỏi người nhận sẽ hỏi: dùng được việc gì, sai thì sao, tốn gì, bắt đầu từ đâu. Có ví dụ thật thì kể một ví dụ, đừng liệt kê đủ mọi tính năng.
 - Mỗi mục trong phần chính giữ ba tới năm con số người nhận dùng để quyết định, bảng số đầy đủ để phụ lục. Đọc liền một đoạn mười con số thì không ai nhớ số nào.
+- Câu có số đếm ("năm nhóm lỗi", "bảy lần cập nhật") thì đếm lại trên bảng hoặc nguồn trước khi viết. Script chỉ bắt được khi câu nhắc tên bảng.
 - Đề mục đọc riêng cũng hiểu: "Ba việc nên thử trước", không phải "Phân tích và đánh giá tổng quan".
 
 ## Bảng
