@@ -16,6 +16,8 @@ Bộ skill viết, sửa và kiểm tra văn bản tiếng Việt cho Claude Cod
 
 ## Cài đặt
 
+### Claude Code và trợ lý có terminal
+
 ```bash
 git clone https://github.com/ducthinh4477/text-skills
 mkdir -p ~/.claude/skills
@@ -23,6 +25,12 @@ cp -r text-skills/skills/* ~/.claude/skills/
 ```
 
 Dùng cho một dự án thì chép vào `.claude/skills/` của dự án đó. Skill trùng tên sẽ bị ghi đè.
+
+### Chatbot web
+
+Bản miễn phí thường không mở được link GitHub. Hãy chép nội dung [web-prompt.md](web-prompt.md) vào khung chat, rồi viết việc cần làm vào cuối. Cách này không có các script kiểm tra tệp Word.
+
+### Yêu cầu
 
 Cần Python 3.9 trở lên. Các chức năng sau cần cài thêm:
 
@@ -71,6 +79,7 @@ Tiêu chí chấm và các tình huống thử nằm riêng trong [`evaluation/`
 
 ```
 AGENTS.md                      hướng dẫn cho trợ lý AI
+web-prompt.md                  bản rút gọn để dán vào chatbot web
 skills/<name>/
   SKILL.md                     quy trình của skill
   scripts/                     mã Python

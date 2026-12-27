@@ -35,6 +35,8 @@ python3 scripts/evaluation.py prepare user-away trial/
 python3 scripts/evaluation.py grade user-away trial/ --message reply.md
 ```
 
+Trợ lý đang được thử không được đọc `cases/`, vì trong đó có sẵn cách xử lý mong đợi. Xem lại các lệnh nó đã chạy; có đọc thì kết quả không tính, hãy thử bằng tình huống của riêng bạn đặt ngoài thư mục skill.
+
 Máy chỉ kiểm được một phần. Phần "Phải tự xem" cần người đọc bài và mở từng trang. Kết quả của một lần chạy chưa nói lên nhiều, vì cùng một yêu cầu trợ lý có thể làm khác nhau.
 
 ## Thêm, sửa, xóa tình huống

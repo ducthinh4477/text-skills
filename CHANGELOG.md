@@ -1,5 +1,13 @@
 # Thay đổi
 
+## 2.6.1 (27/12/2026)
+
+Sửa sau khi thử trên Gemini web không đăng nhập và ba phiên Antigravity cách ly.
+
+- Thêm `web-prompt.md`: bản rút gọn để dán vào chatbot web, vì Gemini khách không mở được link GitHub, kể cả link raw.
+- Trợ lý không đọc `evaluation/cases/` khi đang làm việc: phiên thử đã đọc trúng đáp án của chính nó.
+- README chia phần cài đặt theo nơi dùng: trợ lý có terminal, chatbot web.
+
 ## 2.6.0 (27/12/2026)
 
 - Evaluation tách riêng vào `evaluation/`: `rules.json` là luật chấm, chuyển từ `quy_uoc.trinh_bay`; `cases/` có 8 tình huống thử.

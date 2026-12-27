@@ -167,5 +167,5 @@ Người học chịu trách nhiệm về nội dung và phải giải thích đ
 | `profiles/` | Mẫu lề, phông, cỡ chữ: `office/`, `university/` theo ngành |
 | `templates/figures.ipynb` | Notebook vẽ hình chữ đen, khối màu; chép ra rồi thay số liệu |
 | `data/behavior-and-structure.json` | Hành vi viết, dấu hiệu từ ngữ, dấu vết .docx, quy ước |
-| `evaluation/` | Luật chấm trình bày và tình huống thử; người dùng thêm, sửa, xóa được |
+| `evaluation/` | Luật chấm trình bày; người dùng thêm, sửa, xóa được. `cases/` là đề thử có sẵn đáp án, không đọc khi đang viết bài |
 | `scripts/` | Python 3.9 trở lên. Riêng `render_pages.py` cần LibreOffice hoặc Docker, và `pymupdf`; vẽ hình cần `nbconvert`, `ipykernel`, `matplotlib` |
