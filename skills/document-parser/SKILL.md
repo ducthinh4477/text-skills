@@ -1,14 +1,14 @@
 ---
 name: document-parser
-description: Chuyển tiểu luận, luận văn .docx hoặc .pdf thành Markdown có mốc trang, giữ bảng và số thứ tự, đồng thời tách danh mục tài liệu tham khảo ra JSON. Dùng khi cần đọc, trích dẫn theo trang hoặc chuẩn bị dữ liệu cho citation-verifier và rubric-evaluator.
+description: Chuyển báo cáo, tài liệu, tiểu luận .docx hoặc .pdf thành Markdown có mốc trang, giữ bảng và số thứ tự, đồng thời tách danh mục tài liệu tham khảo ra JSON. Dùng khi cần đọc, trích dẫn theo trang hoặc chuẩn bị dữ liệu cho citation-verifier và rubric-evaluator.
 license: MIT
 ---
 
-# Đọc tiểu luận thành Markdown
+# Đọc tài liệu thành Markdown
 
 ```bash
-python3 scripts/parse_essay.py bai.docx -o ket-qua/
-python3 scripts/parse_essay.py bai1.pdf bai2.docx -o ket-qua/
+python3 scripts/parse_essay.py essay.docx -o output/
+python3 scripts/parse_essay.py bai1.pdf bai2.docx -o output/
 ```
 
 Tệp gốc chỉ được đọc. Kết quả gồm:

@@ -15,9 +15,9 @@ Hai mục trái nhau thì theo mục đứng trước.
 |---|---|
 | Xưng gì? | "nhóm", "nhóm em", "tôi" |
 | Nối các bước bằng gì? | "rồi", "để", "thông qua" |
-| Nêu số liệu thế nào? | "với 152.490 chuyến" hay "(152.490 chuyến)" |
+| Nêu số liệu thế nào? | "với 1.250 đơn" hay "(1.250 đơn)" |
 | Nêu nguyên nhân thế nào? | "do ... nên ..." |
-| Dùng từ đủ hay rút gọn? | "tiền cước" hay "cước" |
+| Dùng từ đủ hay rút gọn? | "tiền lương" hay "lương" |
 | Có thuật ngữ nào họ tránh? | "live" trong câu văn |
 | Dấu đầu dòng? | "-" hay chấm tròn |
 
@@ -29,7 +29,7 @@ Giữ nguyên câu họ viết, trừ lỗi rõ ràng. Sửa lỗi nào thì bá
 
 | Câu | Vấn đề | Sửa |
 |---|---|---|
-| "Số chuyến sẽ tăng vào buổi sáng" (số liệu năm ngoái) | "sẽ" cho điều đã đo | Bỏ "sẽ" |
+| "Số đơn sẽ tăng vào buổi sáng" (số liệu năm ngoái) | "sẽ" cho điều đã đo | Bỏ "sẽ" |
 | "Theo mùa", nhưng số liệu chia theo tháng | Kết luận rộng hơn dữ liệu | "Theo tháng" |
 | "Không có dữ liệu năm sau" | Có, nhưng nhóm chưa dùng | "Nhóm chưa dùng dữ liệu năm sau" |
 | "Thay đổi nhẹ", trong khi bảng ghi +10,6% | Chữ trái với số | Nêu số, bỏ tính từ |

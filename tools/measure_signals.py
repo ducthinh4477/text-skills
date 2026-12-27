@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Đo lại số liệu trong skills/word-humanizer/data/hanh-vi-cau-truc.json.
+"""Đo lại số liệu trong skills/word-humanizer/data/behavior-and-structure.json.
 
 Dữ liệu: ngocminhta/FAIDSet trên Hugging Face (giấy phép MIT), chỉ lấy văn bản tiếng Việt từ 60 chữ.
-  python3 cong-cu/do_so_lieu.py --tai du-lieu-do/     # tải khoảng 65 MB
-  python3 cong-cu/do_so_lieu.py du-lieu-do/ --ghi     # đo rồi ghi vào tệp dữ liệu
-Không có --ghi thì chỉ in kết quả.
+  python3 tools/measure_signals.py --download measurement-data/     # tải khoảng 65 MB
+  python3 tools/measure_signals.py measurement-data/ --write     # đo rồi ghi vào tệp dữ liệu
+Không có --write thì chỉ in kết quả.
 """
 import argparse
 import json
@@ -16,9 +16,9 @@ from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 GOC = Path(__file__).resolve().parent.parent
-TEP = GOC / "skills/word-humanizer/data/hanh-vi-cau-truc.json"
+TEP = GOC / "skills/word-humanizer/data/behavior-and-structure.json"
 sys.path.insert(0, str(TEP.parent.parent / "scripts"))
-from soat_van_ban import nhip, tach_cau  # noqa: E402
+from check_text import nhip, tach_cau  # noqa: E402
 
 COMMIT = "e2927dd1218b32767b212f822366c01bd406f5b3"
 URL = f"https://huggingface.co/datasets/ngocminhta/FAIDSet/resolve/{COMMIT}/FAIDSet-original-format"
@@ -91,9 +91,9 @@ def viet(x):
 
 
 def bang_md(d):
-    """Sinh references/so-lieu.md để số trong tài liệu luôn khớp tệp dữ liệu."""
+    """Sinh references/measurements.md để số trong tài liệu luôn khớp tệp dữ liệu."""
     pp = d["phan_phoi"]
-    ra = ["# Số liệu đo", "", "Tệp này do `cong-cu/do_so_lieu.py --ghi` sinh ra, không sửa tay.", "",
+    ra = ["# Số liệu đo", "", "Tệp này do `tools/measure_signals.py --write` sinh ra, không sửa tay.", "",
           f"Nguồn: {pp['nguon']}. Văn AI là của các mô hình đời 2024-2025, nên các con số này sẽ cũ dần.", "",
           "## Nhịp câu", "", pp["cach_do"], "",
           "| Nhóm | Số bài | Độ lệch 10% thấp nhất | Ở giữa | 10% cao nhất | Chữ mỗi câu |", "|---|---|---|---|---|---|"]
@@ -119,10 +119,10 @@ def bang_md(d):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("thu_muc", type=Path)
-    p.add_argument("--tai", action="store_true", help="chỉ tải dữ liệu về thư mục")
-    p.add_argument("--ghi", action="store_true", help="ghi kết quả vào tệp dữ liệu")
+    p.add_argument("--download", action="store_true", help="chỉ tải dữ liệu về thư mục")
+    p.add_argument("--write", action="store_true", help="ghi kết quả vào tệp dữ liệu")
     a = p.parse_args()
-    if a.tai:
+    if a.download:
         return tai(a.thu_muc)
     d = json.loads(TEP.read_text(encoding="utf-8"))
     muc = d["dau_hieu"]["muc"]
@@ -170,9 +170,9 @@ def main():
     for m in sorted(muc, key=lambda m: -(m["so_lieu"]["ai_gap"] or 1e9)):
         s = m["so_lieu"]
         print(f"{m['ma']:<16}{m['nhom']:<10}{s['nguoi']:>8}{s['ai']:>8}{s['nguoi_roi_ai_sua']:>8}  x{s['ai_gap']}  {m['xac_nhan']}")
-    if a.ghi:
+    if a.write:
         TEP.write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
-        (TEP.parent.parent / "references/so-lieu.md").write_text(bang_md(d), encoding="utf-8")
+        (TEP.parent.parent / "references/measurements.md").write_text(bang_md(d), encoding="utf-8")
         print("Đã ghi", TEP)
 
 

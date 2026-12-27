@@ -1,13 +1,13 @@
 ---
 name: citation-verifier
-description: Đối chiếu tài liệu tham khảo của tiểu luận, bài báo với CrossRef, DataCite, doi.org và arXiv để tìm trích dẫn sai tác giả, sai năm, DOI trỏ nhầm bài hoặc không tồn tại. Dùng khi cần kiểm tra danh mục tham khảo có thật và đúng không.
+description: Đối chiếu tài liệu tham khảo của báo cáo, tiểu luận, bài báo với CrossRef, DataCite, doi.org và arXiv để tìm trích dẫn sai tác giả, sai năm, DOI trỏ nhầm bài hoặc không tồn tại. Dùng khi cần kiểm tra danh mục tham khảo có thật và đúng không.
 license: MIT
 ---
 
 # Đối chiếu tài liệu tham khảo
 
 ```bash
-python3 scripts/verify_citations.py bai_references.json -o ket-qua.json
+python3 scripts/verify_citations.py essay_references.json -o output.json
 ```
 
 Đầu vào là tệp `_references.json` do `document-parser` tạo. Script gửi nội dung từng trích dẫn tới các dịch vụ tra cứu; tài liệu chưa công bố hoặc cần giữ kín thì hỏi người dùng trước. arXiv yêu cầu cách nhau 3 giây mỗi lần tra, nên danh mục dài sẽ mất vài phút.
@@ -34,7 +34,7 @@ Tra trên Google Scholar, trang nhà xuất bản hoặc thư viện, rồi ghi 
 ```
 
 ```bash
-python3 scripts/verify_citations.py bai_references.json --thu-cong doi-chieu.json
+python3 scripts/verify_citations.py essay_references.json --manual manual-checks.json
 ```
 
 Mục thiếu `evidence` bị bỏ qua. "Bài này nổi tiếng" không phải bằng chứng.

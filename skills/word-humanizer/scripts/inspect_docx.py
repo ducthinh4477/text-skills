@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Đọc cấu trúc bên trong .docx: thông tin tệp, run/rsid, định dạng lạ, ký tự ẩn, quy cách trình bày.
 
-  python3 soat_docx.py bai.docx
-  python3 soat_docx.py bai.docx --quy-cach hcmute-cntt-mau5
+  python3 inspect_docx.py essay.docx
+  python3 inspect_docx.py essay.docx --profile office/general
 
 Chỉ đọc, không sửa tệp. Không dấu vết nào ở đây chứng minh được ai viết bài.
 """
@@ -14,9 +14,9 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-from docx_doc import Docx, LoiTep, bat, gia_tri, w
+from docx_reader import Docx, LoiTep, bat, gia_tri, w
 
-DU_LIEU = Path(__file__).resolve().parent.parent / "data/hanh-vi-cau-truc.json"
+MAU = Path(__file__).resolve().parent.parent / "profiles"
 AN = {"\u200b": "U+200B khoảng trắng rộng bằng không", "\u200c": "U+200C", "\u200d": "U+200D",
       "\u2060": "U+2060", "\ufeff": "U+FEFF", "\u00ad": "U+00AD gạch nối mềm", "\u00a0": "U+00A0 khoảng trắng không ngắt"}
 DAU = {"\u2014": "gạch dài", "\u2013": "gạch vừa", "\u201c": "ngoặc cong", '"': "ngoặc thẳng"}
@@ -88,59 +88,103 @@ def ky_tu(d):
     return dict(ky_tu_an=an, dau_cau=dict(dau), markdown=md, dau_dong=dict(ds))
 
 
+TEN_LOAI = {"ten_bang": "tên bảng", "ten_hinh": "tên hình", "bang": "chữ trong bảng", "than_bai": "thân bài",
+            "tai_lieu_tham_khao": "tài liệu tham khảo"}
+TEN_LE = (("tren", "top", "trên"), ("duoi", "bottom", "dưới"), ("trai", "left", "trái"), ("phai", "right", "phải"))
+DON_CACH = r"(?i)consolas|courier|mono|menlo|symbol|wingdings|cambria math"
+
+
+def nap_mau(ten):
+    """Đọc mẫu trình bày theo tên trong profiles/ (ví dụ office/general) hoặc theo đường dẫn tệp .json."""
+    f = Path(ten)
+    if f.suffix != ".json" or not f.exists():
+        f = MAU / f"{ten}.json"
+        if not f.resolve().is_relative_to(MAU.resolve()) or not f.exists():
+            raise LoiTep(f"không có mẫu '{ten}'. Đang có: {', '.join(cac_mau())}")
+    try:
+        q = json.loads(f.read_text(encoding="utf-8"))
+    except (ValueError, OSError) as e:
+        raise LoiTep(f"mẫu {f} không đọc được: {e}") from e
+    if not isinstance(q, dict) or not {"le", "phong"} <= set(q):
+        raise LoiTep(f"mẫu {f} phải có ít nhất 'le' và 'phong'")
+    return q
+
+
+def cac_mau():
+    return sorted(str(f.relative_to(MAU).with_suffix("").as_posix()) for f in MAU.rglob("*.json"))
+
+
+def dich(v, y, sai=0.0):
+    """None nếu v đã đạt, ngược lại là giá trị cần đổi thành. y là một số hoặc một khoảng [từ, đến]."""
+    lo, hi = y if isinstance(y, list) else (y, y)
+    return None if lo - sai <= v <= hi + sai else lo if v < lo else hi
+
+
+def viet(y):
+    return f"{y[0]:g}-{y[1]:g}" if isinstance(y, list) else f"{y:g}"
+
+
+def phan_loai(d):
+    """(đoạn, loại, cấp đề mục, run dài nhất) cho từng đoạn có chữ. Bỏ qua bìa: chỉ tính từ đề mục cấp 1 đầu tiên."""
+    tham_khao = False
+    bat_dau = next((x.so for x in d.doan if x.cap_de_muc() == 1 and x.chu.strip()), 0)
+    for x in d.doan:
+        r = max(x.run, key=lambda r: len(x.chu_cua(r)), default=None)
+        t = x.chu.strip()
+        if x.so < bat_dau or r is None or not t:
+            continue
+        cap = x.cap_de_muc()
+        if cap or re.fullmatch(r"(?i)(danh mục )?tài liệu tham khảo|references", t):
+            tham_khao = bool(re.search(r"(?i)tài liệu tham khảo|references", t))
+            if tham_khao and not cap:
+                yield x, "ten_tham_khao", 0, r
+                continue
+        ngan = len(t.split()) <= 40
+        loai = "de_muc" if cap else "ten_bang" if ngan and re.match(r"Bảng \d+(?:\.\d+)*\s*[.:]\s", t) else \
+            "ten_hinh" if ngan and re.match(r"Hình \d+(?:\.\d+)*\s*[.:]\s", t) else \
+            "tai_lieu_tham_khao" if tham_khao else "bang" if x.trong_bang else "than_bai"
+        yield x, loai, cap, r
+
+
 def quy_cach(d, q):
     loi = []
-    cm = lambda v: round(int(v) / 567, 2)
     for i, s in enumerate(d.than.iter(w("sectPr")), 1):
         le, kho = s.find(w("pgMar")), s.find(w("pgSz"))
         if kho is not None and abs(min(int(kho.get(w("w"))), int(kho.get(w("h")))) - 11906) > 30:
             loi.append(f"phần {i}: khổ giấy không phải A4")
         if le is not None:
-            for ten, ma in (("tren", "top"), ("duoi", "bottom"), ("trai", "left"), ("phai", "right")):
-                v = cm(le.get(w(ma), "0"))
-                if abs(v - q["le"][ten]) > 0.06:
-                    loi.append(f"phần {i}: lề {dict(tren='trên', duoi='dưới', trai='trái', phai='phải')[ten]} {v} cm, quy định {q['le'][ten]} cm")
+            for ten, ma, nhan in TEN_LE:
+                v = round(int(le.get(w(ma), "0")) / 567, 2)
+                if dich(v, q["le"][ten], 0.06) is not None:
+                    loi.append(f"phần {i}: lề {nhan} {v} cm, quy định {viet(q['le'][ten])} cm")
     gom = {}
 
     def them(mo_ta, x):
         gom.setdefault(mo_ta, []).append(x.so)
 
-    # Chỉ xét từ đề mục đầu tiên, để bìa và phần mẫu ở đầu không gây báo nhầm.
-    tham_khao = False
-    bat_dau = next((x.so for x in d.doan if x.cap_de_muc() == 1 and x.chu.strip()), 0)
-    for x in d.doan:
-        r = max(x.run, key=lambda r: len(x.chu_cua(r)), default=None)
-        if x.so < bat_dau or r is None or not x.chu.strip():
-            continue
-        cap, co, canh = x.cap_de_muc(), x.co_chu(r), gia_tri(x.pp("jc"), mac_dinh="left")
+    for x, loai, cap, r in phan_loai(d):
         ph, t = x.phong(r), x.chu.strip()
-        if cap or re.fullmatch(r"(?i)(danh mục )?tài liệu tham khảo|references", t):
-            tham_khao = bool(re.search(r"(?i)tài liệu tham khảo|references", t))
-            if tham_khao and not cap:
-                continue
-        if ph and ph != q["phong"]:
+        if ph and ph != q["phong"] and not re.search(DON_CACH, ph):
             them(f"phông {ph}, quy định {q['phong']}", x)
-        ten = ("de_muc", str(cap)) if cap else ("ten_bang",) if re.match(r"Bảng \d+(?:\.\d+)*\s*[.:]\s", t) else \
-              ("tai_lieu_tham_khao",) if tham_khao else ("ten_hinh",) if re.match(r"Hình \d+(?:\.\d+)*\s*[.:]\s", t) else ("bang",) if x.trong_bang else ("than_bai",)
-        if ten[0] in ("ten_bang", "ten_hinh") and len(t.split()) > 40:
-            ten = ("than_bai",)
-        y = q["de_muc"].get(ten[1]) if cap else q.get(ten[0])
+        y = q.get("de_muc", {}).get(str(cap)) if cap else q.get(loai)
         if not y:
             continue
-        nhan = f"đề mục cấp {cap}" if cap else {"ten_bang": "tên bảng", "ten_hinh": "tên hình", "bang": "chữ trong bảng", "than_bai": "thân bài",
-                                                     "tai_lieu_tham_khao": "tài liệu tham khảo"}[ten[0]]
-        if "co" in y and co and co != y["co"]:
-            them(f"{nhan} cỡ {co:g}, quy định {y['co']}", x)
-        if y.get("dam") and not bat(x.rp(r, "b")):
-            them(f"{nhan} chưa in đậm", x)
-        if y.get("nghieng") and not bat(x.rp(r, "i")):
-            them(f"{nhan} chưa in nghiêng", x)
+        nhan = f"đề mục cấp {cap}" if cap else TEN_LOAI[loai]
+        co, canh = x.co_chu(r), gia_tri(x.pp("jc"), mac_dinh="left")
+        if "co" in y and co and dich(co, y["co"]) is not None:
+            them(f"{nhan} cỡ {co:g}, quy định {viet(y['co'])}", x)
+        for k, the, chu in (("dam", "b", "in đậm"), ("nghieng", "i", "in nghiêng")):
+            co_chu = [z for z in x.run if x.chu_cua(z).strip()]
+            if y.get(k) and not all(bat(x.rp(z, the)) for z in co_chu):
+                them(f"{nhan} chưa {chu}", x)
+            elif y.get(k) is False and any(bat(x.rp(z, the)) for z in co_chu):
+                them(f"{nhan} đang {chu}, quy định không {chu}", x)
         if y.get("hoa") and t != t.upper() and not bat(x.rp(r, "caps")):
             them(f"{nhan} chưa in hoa", x)
-        if "can" in y and {"start": "left", "end": "right"}.get(canh, canh) != y["can"] and len(t) > 60 - 60 * bool(cap or ten[0] != "than_bai"):
+        if "can" in y and {"start": "left", "end": "right"}.get(canh, canh) != y["can"] and (loai != "than_bai" or len(t) > 60):
             them(f"{nhan} căn {CANH.get(canh, canh)}, quy định căn {CANH[y['can']]}", x)
-        if ten[0] == "than_bai" and len(t) > 60 and x.gian_dong() not in (None, q["gian_dong"]):
-            them(f"giãn dòng {x.gian_dong()}, quy định {q['gian_dong']}", x)
+        if loai == "than_bai" and len(t) > 60 and "gian_dong" in q and x.gian_dong() is not None and dich(x.gian_dong(), q["gian_dong"]) is not None:
+            them(f"giãn dòng {x.gian_dong()}, quy định {viet(q['gian_dong'])}", x)
     loi += [f"{k}: {len(v)} đoạn (số {', '.join(map(str, v[:6]))}{'...' if len(v) > 6 else ''})"
             for k, v in sorted(gom.items(), key=lambda kv: -len(kv[1]))]
     return loi
@@ -182,17 +226,15 @@ def in_ra(k, q):
 
 
 def main():
-    du_lieu = json.loads(DU_LIEU.read_text(encoding="utf-8"))
-    ten = [k for k in du_lieu["trinh_bay"] if k != "luu_y"]
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("tep")
-    p.add_argument("--quy-cach", choices=ten, help="so với một bộ quy định trình bày")
+    p.add_argument("--profile", help="mẫu trình bày: tên trong profiles/ hoặc đường dẫn .json. Đang có: " + ", ".join(cac_mau()))
     p.add_argument("--json", action="store_true")
     a = p.parse_args()
     try:
         d = Docx(a.tep)
         k = dict(thong_tin=thong_tin(d), cau_truc=phan_cau_truc(d), ky_tu=ky_tu(d))
-        q = du_lieu["trinh_bay"].get(a.quy_cach)
+        q = nap_mau(a.profile) if a.profile else None
         if q:
             k["quy_cach"] = quy_cach(d, q)
     except LoiTep as e:

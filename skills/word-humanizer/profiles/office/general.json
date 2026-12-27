@@ -1,0 +1,48 @@
+{
+ "ten": "Tài liệu văn phòng thông thường",
+ "nguon": "Mặc định của skill, KHÔNG phải quy định của cơ quan nào. Công ty có mẫu riêng thì dùng mẫu đó",
+ "le": {
+  "tren": 2.0,
+  "duoi": 2.0,
+  "trai": 2.5,
+  "phai": 2.0
+ },
+ "phong": "Times New Roman",
+ "gian_dong": 1.15,
+ "de_muc": {
+  "1": {
+   "co": 14,
+   "dam": true,
+   "can": "left"
+  },
+  "2": {
+   "co": 12,
+   "dam": true,
+   "can": "left"
+  },
+  "3": {
+   "co": 12,
+   "dam": true,
+   "nghieng": true,
+   "can": "left"
+  }
+ },
+ "than_bai": {
+  "co": 12
+ },
+ "bang": {
+  "co": 11
+ },
+ "ten_bang": {
+  "co": 12,
+  "dam": false,
+  "can": "center",
+  "vi_tri": "trên bảng"
+ },
+ "ten_hinh": {
+  "co": 12,
+  "dam": false,
+  "can": "center",
+  "vi_tri": "dưới hình"
+ }
+}

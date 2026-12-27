@@ -1,5 +1,25 @@
 # Thay đổi
 
+## 2.0.0 (27/12/2026)
+
+Mở rộng từ tiểu luận sang văn bản văn phòng nói chung.
+
+### Mới
+
+- Trợ lý hỏi về người đọc trước khi viết (`references/grill-user.md`). Người dùng từ chối thì viết theo mặc định.
+- `format_docx.py`: chuẩn hóa lề, phông, đề mục, tên hình, tên bảng, bảng theo mẫu. Chọn đúng phần được sửa bằng `--scope`, xem trước bằng `--dry-run`.
+- `render_pages.py`: đổi Word, PowerPoint, Excel ra PDF rồi ra ảnh từng trang, kèm ảnh ghép và danh sách trang nên xem kỹ.
+- `profiles/`: mẫu trình bày tách khỏi tệp dữ liệu, chia `office/` và `university/<ngành>/`. Có mẫu văn bản hành chính theo Nghị định 30/2020/NĐ-CP. Lề, cỡ chữ, giãn dòng nhận cả khoảng giá trị.
+- `references/office-genres.md`: bố cục từng loại văn bản, cách sửa đề mục.
+
+### Thay đổi không tương thích
+
+- Tên tệp, thư mục và tùy chọn dòng lệnh chuyển sang tiếng Anh, ví dụ `soat_docx.py --quy-cach` thành `inspect_docx.py --profile`, `don_docx.py --gach-dau-dong` thành `clean_docx.py --dash-bullets`, `soat_van_ban.py --goc` thành `check_text.py --original`.
+- `hcmute-cntt-mau5` thành `university/it/hcmute-form5`. `tuy-chinh` được thay bằng `university/general`: mục 1.1 cỡ 13, tên hình và tên bảng không đậm, không nghiêng.
+- Tệp điểm đổi từ `_Diem.json` sang `_scores.json`, bảng gộp từ `bang-diem.csv` sang `scores.csv`.
+
+Cài lại thì xóa bốn thư mục skill cũ trong `~/.claude/skills/` trước khi chép, để không còn script tên cũ.
+
 ## 1.0.0 (27/12/2026)
 
 Bản công khai đầu tiên, chuẩn hóa từ bốn skill dùng nội bộ.

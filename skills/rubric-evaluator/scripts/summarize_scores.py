@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Kiểm tra các tệp *_Diem.json theo rubric rồi gộp thành một bảng CSV mở được bằng Excel.
+"""Kiểm tra các tệp *_scores.json theo rubric rồi gộp thành một bảng CSV mở được bằng Excel.
 
-  python3 tong_hop_diem.py ket-qua/ -o bang-diem.csv
-  python3 tong_hop_diem.py ket-qua/ --rubric rubric-khoa.json
+  python3 summarize_scores.py output/ -o scores.csv
+  python3 summarize_scores.py output/ --rubric rubric-khoa.json
 
 Tệp sai (vượt điểm tối đa, tổng không khớp, thiếu bằng chứng) được báo và script trả mã lỗi 1.
 """
@@ -54,16 +54,16 @@ def an_toan(v):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("thu_muc", type=Path)
-    p.add_argument("-o", "--ra", type=Path)
+    p.add_argument("-o", "--output", type=Path)
     p.add_argument("--rubric", type=Path, default=RUBRIC)
     a = p.parse_args()
     try:
         rubric = json.loads(a.rubric.read_text(encoding="utf-8"))
     except (OSError, ValueError) as e:
         sys.exit(f"Lỗi đọc rubric: {e}")
-    tep = sorted(a.thu_muc.glob("*_Diem.json"))
+    tep = sorted(a.thu_muc.glob("*_scores.json"))
     if not tep:
-        sys.exit(f"Không có tệp *_Diem.json trong {a.thu_muc}")
+        sys.exit(f"Không có tệp *_scores.json trong {a.thu_muc}")
     dong, hong = [], 0
     for t in tep:
         try:
@@ -78,7 +78,7 @@ def main():
             continue
         dong.append([d.get("ten_bai", t.stem[:-5]), *(d["tieu_chi"][c["ma"]]["diem"] for c in rubric["tieu_chi"]),
                      tong, xep_loai(tong, rubric), d.get("nhan_xet", "")])
-    ra = a.ra or a.thu_muc / "bang-diem.csv"
+    ra = a.output or a.thu_muc / "scores.csv"
     with open(ra, "w", encoding="utf-8-sig", newline="") as f:
         g = csv.writer(f)
         g.writerow(["Tên bài", *(f"{c['ten']} ({c['toi_da']})" for c in rubric["tieu_chi"]), "Tổng", "Xếp loại", "Nhận xét"])

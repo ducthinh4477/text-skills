@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Soát văn phong tiếng Việt: từ hay lặp, nhịp câu, khẩu ngữ, xưng hô, lỗi gõ; so số liệu với bản gốc.
 
-  python3 soat_van_ban.py bai.docx
-  python3 soat_van_ban.py bai-sua.docx --goc bai-goc.docx    # báo con số bị mất hoặc thêm
-  python3 soat_van_ban.py bai.txt --json
+  python3 check_text.py essay.docx
+  python3 check_text.py edited.docx --original original.docx    # báo con số bị mất hoặc thêm
+  python3 check_text.py bai.txt --json
 
 Kết quả là gợi ý để đọc lại, không phải kết luận ai viết bài.
 """
@@ -15,7 +15,7 @@ import sys
 from collections import Counter
 from pathlib import Path
 
-DU_LIEU = Path(__file__).resolve().parent.parent / "data/hanh-vi-cau-truc.json"
+DU_LIEU = Path(__file__).resolve().parent.parent / "data/behavior-and-structure.json"
 XUNG = {"nhóm em": r"\bnhóm em\b", "nhóm": r"\b[Nn]hóm(?= (?:đã|chỉ|cần|dùng|chọn|xây|sử|thực|chưa|sẽ|có thể|nhận|tự))",
         "chúng tôi": r"\b[Cc]húng tôi\b", "chúng em": r"\b[Cc]húng em\b", "ta": r"\b(?:[Cc]húng ta|ta có thể|ta thấy)\b",
         "tôi": r"(?<![Cc]húng )\b[Tt]ôi\b", "em": r"(?<!nhóm )(?<![Cc]húng )\b[Ee]m\b"}
@@ -28,7 +28,7 @@ def doc_tep(duong_dan):
     """Trả về danh sách (số đoạn, chữ, là_đề_mục, trong_bảng)."""
     p = Path(duong_dan)
     if p.suffix.lower() == ".docx":
-        from docx_doc import Docx
+        from docx_reader import Docx
         return [(d.so, d.chu.strip(), d.cap_de_muc() > 0, d.trong_bang) for d in Docx(p).doan if d.chu.strip()]
     if p.suffix.lower() not in (".txt", ".md"):
         raise ValueError(f"Chỉ đọc .docx, .txt, .md; không đọc {p.suffix or 'tệp không đuôi'}")
@@ -154,15 +154,15 @@ def in_ra(k, pp):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("tep")
-    p.add_argument("--goc", help="bản gốc để so số liệu")
+    p.add_argument("--original", help="bản gốc để so số liệu")
     p.add_argument("--json", action="store_true")
     a = p.parse_args()
     du_lieu = json.loads(DU_LIEU.read_text(encoding="utf-8"))
     try:
         doan = doc_tep(a.tep)
         k = soat(doan, du_lieu)
-        if a.goc:
-            k["so_voi_goc"] = so_voi_goc(doan, doc_tep(a.goc))
+        if a.original:
+            k["so_voi_goc"] = so_voi_goc(doan, doc_tep(a.original))
     except Exception as e:  # tệp hỏng, sai đuôi, không có quyền đọc
         sys.exit(f"Lỗi: {e}")
     print(json.dumps(k, ensure_ascii=False, indent=2)) if a.json else in_ra(k, du_lieu["phan_phoi"])

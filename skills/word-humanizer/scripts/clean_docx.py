@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Dọn rác định dạng trong .docx và ghi ra tệp mới. Không đụng vào câu chữ, hình, bảng.
 
-  python3 don_docx.py bai.docx -o bai-sach.docx                    # xóa ký tự rộng bằng không
-  python3 don_docx.py bai.docx -o bai-sach.docx --gach-dau-dong    # chấm tròn thành - (cấp 1) và + (cấp 2)
-  python3 don_docx.py bai.docx -o bai-sach.docx --bo-nen --nbsp    # bỏ nền chữ, đổi U+00A0 thành khoảng trắng
+  python3 clean_docx.py essay.docx -o clean.docx                    # xóa ký tự rộng bằng không
+  python3 clean_docx.py essay.docx -o clean.docx --dash-bullets    # chấm tròn thành - (cấp 1) và + (cấp 2)
+  python3 clean_docx.py essay.docx -o clean.docx --remove-shading --nbsp    # bỏ nền chữ, đổi U+00A0 thành khoảng trắng
 
 Script không sửa siêu dữ liệu, thời gian chỉnh sửa hay rsid. Các mục đó phải phản ánh đúng quá trình làm bài.
 """
@@ -13,9 +13,9 @@ import sys
 import zipfile
 from pathlib import Path
 
-from docx_doc import Docx, LoiTep
+from docx_reader import Docx, LoiTep
 
-# U+200C, U+200D có nghĩa trong emoji và một số chữ viết nên chỉ báo ở soat_docx.py, không tự xóa.
+# U+200C, U+200D có nghĩa trong emoji và một số chữ viết nên chỉ báo ở inspect_docx.py, không tự xóa.
 RONG = "\u200b\u2060\ufeff"
 PHAN_CHU = re.compile(r"word/(?:document|header\d*|footer\d*|footnotes|endnotes)\.xml")
 
@@ -111,21 +111,21 @@ def don(vao, ra, nbsp=False, nen=False, gach_dau_dong=False):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("tep", type=Path)
-    p.add_argument("-o", "--ra", type=Path, required=True)
+    p.add_argument("-o", "--output", type=Path, required=True)
     p.add_argument("--nbsp", action="store_true", help="đổi khoảng trắng không ngắt thành khoảng trắng thường")
-    p.add_argument("--bo-nen", action="store_true", help="bỏ màu nền chữ còn sót khi dán từ web")
-    p.add_argument("--gach-dau-dong", action="store_true", help="đổi chấm tròn đầu dòng thành - và +")
-    p.add_argument("--ghi-de", action="store_true", help="cho phép ghi đè tệp kết quả đã có")
+    p.add_argument("--remove-shading", action="store_true", help="bỏ màu nền chữ còn sót khi dán từ web")
+    p.add_argument("--dash-bullets", action="store_true", help="đổi chấm tròn đầu dòng thành - và +")
+    p.add_argument("--overwrite", action="store_true", help="cho phép ghi đè tệp kết quả đã có")
     a = p.parse_args()
-    if a.ra.resolve() == a.tep.resolve():
+    if a.output.resolve() == a.tep.resolve():
         sys.exit("Lỗi: tệp kết quả phải khác tệp gốc")
-    if a.ra.exists() and not a.ghi_de:
-        sys.exit(f"Lỗi: {a.ra} đã có; thêm --ghi-de nếu muốn thay")
+    if a.output.exists() and not a.overwrite:
+        sys.exit(f"Lỗi: {a.output} đã có; thêm --overwrite nếu muốn thay")
     try:
-        k = don(a.tep, a.ra, a.nbsp, a.bo_nen, a.gach_dau_dong)
+        k = don(a.tep, a.output, a.nbsp, a.remove_shading, a.dash_bullets)
     except (LoiTep, OSError) as e:
         sys.exit(f"Lỗi: {e}")
-    print(f"Đã ghi {a.ra}: {k['ky_tu']} ký tự, {k['nen']} chỗ tô nền, {k['cap_danh_sach']} cấp danh sách")
+    print(f"Đã ghi {a.output}: {k['ky_tu']} ký tự, {k['nen']} chỗ tô nền, {k['cap_danh_sach']} cấp danh sách")
 
 
 if __name__ == "__main__":

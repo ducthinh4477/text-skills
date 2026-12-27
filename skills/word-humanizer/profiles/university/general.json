@@ -1,0 +1,52 @@
+{
+ "ten": "Tiểu luận, báo cáo môn học",
+ "nguon": "Mặc định của skill cho bài nộp ở trường chưa có quy định, KHÔNG phải quy định của trường nào",
+ "le": {
+  "tren": 2.5,
+  "duoi": 2.5,
+  "trai": 3.5,
+  "phai": 2.0
+ },
+ "phong": "Times New Roman",
+ "gian_dong": 1.5,
+ "de_muc": {
+  "1": {
+   "co": 16,
+   "dam": true,
+   "can": "center"
+  },
+  "2": {
+   "co": 13,
+   "dam": true,
+   "can": "left"
+  },
+  "3": {
+   "co": 13,
+   "dam": true,
+   "nghieng": true,
+   "can": "left"
+  }
+ },
+ "than_bai": {
+  "co": 13,
+  "can": "both"
+ },
+ "bang": {
+  "co": 12
+ },
+ "ten_bang": {
+  "co": 13,
+  "dam": false,
+  "can": "center",
+  "vi_tri": "trên bảng"
+ },
+ "ten_hinh": {
+  "co": 13,
+  "dam": false,
+  "can": "center",
+  "vi_tri": "dưới hình"
+ },
+ "tai_lieu_tham_khao": {
+  "co": 13
+ }
+}

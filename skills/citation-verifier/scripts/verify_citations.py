@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Đối chiếu tài liệu tham khảo với CrossRef, DataCite, doi.org và arXiv.
 
-  python3 verify_citations.py bai_references.json -o ket-qua.json
-  python3 verify_citations.py bai_references.json --thu-cong doi-chieu.json
+  python3 verify_citations.py essay_references.json -o output.json
+  python3 verify_citations.py essay_references.json --manual manual-checks.json
 
 Nội dung từng trích dẫn được gửi tới các dịch vụ trên để tra. Chỉ dùng thư viện chuẩn.
 
@@ -231,12 +231,12 @@ def tong_ket(kq):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("tep", type=Path, help="tệp *_references.json do parse_essay.py tạo")
-    p.add_argument("-o", "--ra", type=Path)
-    p.add_argument("--thu-cong", type=Path, help='{"<id>": {"status": "...", "evidence": "..."}}; mục thiếu evidence bị bỏ qua')
+    p.add_argument("-o", "--output", type=Path)
+    p.add_argument("--manual", type=Path, help='{"<id>": {"status": "...", "evidence": "..."}}; mục thiếu evidence bị bỏ qua')
     a = p.parse_args()
     try:
         ds = json.loads(a.tep.read_text(encoding="utf-8"))["citations"]
-        tay = json.loads(a.thu_cong.read_text(encoding="utf-8")) if a.thu_cong else {}
+        tay = json.loads(a.manual.read_text(encoding="utf-8")) if a.manual else {}
     except (OSError, ValueError, KeyError) as e:
         sys.exit(f"Lỗi đọc đầu vào: {e!r}")
     kq = []
@@ -250,7 +250,7 @@ def main():
         kq.append(r)
         print(f"{c['id']:>3} {r['status']:<21} {r['note']}")
     t = tong_ket(kq)
-    ra = a.ra or a.tep.with_name(a.tep.stem + "_verified.json")
+    ra = a.output or a.tep.with_name(a.tep.stem + "_verified.json")
     ra.write_text(json.dumps(t, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\n{t['counts']['VERIFIED_VALID']}/{t['total_citations']} khớp bản ghi -> {ra}")
     if t["counts"]["ID_NOT_FOUND"] or t["counts"]["NEEDS_MANUAL_SEARCH"]:

@@ -1,11 +1,16 @@
 __pycache__/
 *.pyc
 .venv/
-du-lieu-do/
+measurement-data/
 # Bài làm và kết quả không đưa lên kho công khai
 *.docx
+*.pptx
+*.xlsx
+/pages/
+page-*.png
+contact-sheet-*.png
 *.pdf
 *_references.json
 *_verified.json
-*_Diem.json
-bang-diem.csv
+*_scores.json
+scores.csv

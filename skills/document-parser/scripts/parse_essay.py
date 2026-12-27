@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Chuyển tiểu luận .docx hoặc .pdf thành Markdown có mốc trang và tách danh mục tài liệu tham khảo.
 
-  python3 parse_essay.py bai.docx -o ket-qua/
-  python3 parse_essay.py bai1.pdf bai2.docx -o ket-qua/
+  python3 parse_essay.py essay.docx -o output/
+  python3 parse_essay.py bai1.pdf bai2.docx -o output/
 
 .docx chỉ cần Python. .pdf cần PyMuPDF (pip install pymupdf) hoặc lệnh pdftotext của Poppler.
 Kết quả: <tên>.md và <tên>_references.json.
@@ -15,7 +15,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from docx_doc import Docx, LoiTep, w
+from docx_reader import Docx, LoiTep, w
 
 DE_MUC_TLTK = re.compile(r"(?i)^(?:#+\s*)?(?:(?:chương\s+)?\d+[.:]?\s+)?(?:danh mục\s+)?"
                          r"(?:tài liệu tham khảo|references|bibliography)\s*:?$")
@@ -211,12 +211,12 @@ def xu_ly(tep, ra):
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("tep", nargs="+", type=Path)
-    p.add_argument("-o", "--ra", type=Path, default=Path("parsed"))
+    p.add_argument("-o", "--output", type=Path, default=Path("parsed"))
     a = p.parse_args()
     hong = 0
     for t in a.tep:
         try:
-            xu_ly(t, a.ra)
+            xu_ly(t, a.output)
         except (LoiTep, OSError, RuntimeError, subprocess.TimeoutExpired) as e:
             hong += 1
             print(f"Lỗi {t}: {e}", file=sys.stderr)

@@ -1,0 +1,62 @@
+{
+ "ten": "Khoa CNTT, HCMUTE, Mẫu 5",
+ "nguon": "Khoa CNTT, Trường ĐH Sư phạm Kỹ thuật TP.HCM: 'Một số qui định về bố cục, nội dung, hình thức trình bày TLCN và Khóa luận tốt nghiệp' (Mẫu 5)",
+ "le": {
+  "tren": 2.0,
+  "duoi": 2.0,
+  "trai": 3.0,
+  "phai": 2.0
+ },
+ "phong": "Times New Roman",
+ "gian_dong": 1.5,
+ "de_muc": {
+  "1": {
+   "co": 14,
+   "dam": true,
+   "hoa": true,
+   "can": "center"
+  },
+  "2": {
+   "co": 13,
+   "dam": true,
+   "hoa": true,
+   "can": "left"
+  },
+  "3": {
+   "co": 13,
+   "dam": true,
+   "hoa": false,
+   "can": "left"
+  },
+  "4": {
+   "co": 13,
+   "nghieng": true,
+   "hoa": false,
+   "can": "left"
+  }
+ },
+ "than_bai": {
+  "co": 13,
+  "can": "both"
+ },
+ "bang": {
+  "co": 12
+ },
+ "ten_bang": {
+  "co": 11,
+  "dam": true,
+  "can": "center",
+  "vi_tri": "trên bảng"
+ },
+ "ten_hinh": {
+  "co": 11,
+  "dam": true,
+  "can": "center",
+  "vi_tri": "dưới hình"
+ },
+ "tai_lieu_tham_khao": {
+  "co": 11,
+  "can": "left",
+  "thu_tu": "từ điển"
+ }
+}

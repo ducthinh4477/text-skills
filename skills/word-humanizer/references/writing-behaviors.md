@@ -1,6 +1,6 @@
 # Hành vi viết
 
-Tệp này do `cong-cu/sinh_tai_lieu.py` sinh ra từ `data/hanh-vi-cau-truc.json`, không sửa tay.
+Tệp này do `tools/generate_docs.py` sinh ra từ `data/behavior-and-structure.json`, không sửa tay.
 
 Các hiệu ứng dưới đây là kết quả về phán đoán, trí nhớ và thiện cảm. Áp chúng vào văn viết là suy luận, chưa có thí nghiệm nào chứng minh. Vì vậy skill dùng chúng làm câu hỏi để soát bài, không dùng làm công thức giả giọng người.
 

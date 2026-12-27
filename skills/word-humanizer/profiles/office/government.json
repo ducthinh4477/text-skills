@@ -1,0 +1,35 @@
+{
+ "ten": "Văn bản hành chính",
+ "nguon": "Phụ lục I, Nghị định 30/2020/NĐ-CP. Phần quốc hiệu, số hiệu, chữ ký phải đối chiếu tay với phụ lục",
+ "le": {
+  "tren": [
+   2.0,
+   2.5
+  ],
+  "duoi": [
+   2.0,
+   2.5
+  ],
+  "trai": [
+   3.0,
+   3.5
+  ],
+  "phai": [
+   1.5,
+   2.0
+  ]
+ },
+ "phong": "Times New Roman",
+ "de_muc": {},
+ "than_bai": {
+  "co": [
+   13,
+   14
+  ],
+  "can": "both"
+ },
+ "gian_dong": [
+  1.0,
+  1.5
+ ]
+}
