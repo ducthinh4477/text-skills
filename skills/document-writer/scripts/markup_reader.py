@@ -1,6 +1,6 @@
 """Đọc chữ trong tệp .md, .tex mà không đụng tới mã: khối mã, công thức, lệnh, trích dẫn. Chỉ đọc, không ghi.
 
-Tệp này có hai bản giống nhau, ở word-humanizer và document-parser. Sửa một bản thì chép sang bản kia.
+Tệp này có hai bản giống nhau, ở document-writer và document-parser. Sửa một bản thì chép sang bản kia.
 """
 import re
 from collections import Counter

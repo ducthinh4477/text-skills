@@ -2,6 +2,7 @@
 name: document-parser
 description: Chuyển báo cáo, tài liệu, tiểu luận .docx, .pdf, .tex, .md thành Markdown, có mốc trang với .docx và .pdf, giữ bảng và số thứ tự, đồng thời tách danh mục tài liệu tham khảo ra JSON. Dùng khi cần đọc, trích dẫn theo trang hoặc chuẩn bị dữ liệu cho citation-verifier và rubric-evaluator.
 license: MIT
+compatibility: Python 3.9 trở lên. Đọc PDF cần thêm pymupdf hoặc lệnh pdftotext.
 ---
 
 # Đọc tài liệu thành Markdown

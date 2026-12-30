@@ -4,7 +4,7 @@ Người dùng đưa link kho này kèm một việc thì làm theo đây. Khôn
 
 | Tình huống | Việc phải làm |
 |---|---|
-| Có terminal | Clone kho vào thư mục tạm, đọc `skills/word-humanizer/SKILL.md`, làm đủ mục "CỔNG VÀO" và bước 7, kể cả khi bài ngắn. Đặt `writing-workspace/` trong thư mục của người dùng. Bài phải nằm trong tệp ở `output/`, kèm `change-report.md`. Không tự cài skill vào máy |
+| Có terminal | Clone kho vào thư mục tạm, đọc `skills/document-writer/SKILL.md`, bắt đầu từ mục "Chọn đường đi". Việc ngắn không kèm tài liệu thì đi lối nhanh, trả bài trong chat. Còn lại làm đủ "CỔNG VÀO" và bước 7: đặt `writing-workspace/` trong thư mục của người dùng, bài phải nằm trong tệp ở `output/`, kèm `change-report.md`. Không tự cài skill vào máy |
 | Chatbot web, không chạy được lệnh | Làm theo [web-prompt.md](https://raw.githubusercontent.com/ducthinh4477/text-skills/main/web-prompt.md). Viết bài và hỏi trong cùng một câu trả lời, kết bằng khối "Trước khi gửi" |
 | Có việc nhưng không có số liệu | Vẫn viết khung ra tệp, chỗ thiếu ghi `[cần bổ sung: ...]`, danh sách cần xin thêm để cuối tin. Không bịa số, tên, trích dẫn |
 | Người dùng đi vắng | Dùng mặc định ngay, ghi rõ đã tự chọn gì. Không ghi đè, xóa, gửi hay đăng thứ gì |

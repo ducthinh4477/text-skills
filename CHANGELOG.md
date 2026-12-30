@@ -1,5 +1,13 @@
 # Thay đổi
 
+## 2.12.0 (30/12/2026)
+
+- **Đổi tên:** `word-humanizer` thành `document-writer`, vì skill viết và sửa mọi loại văn bản chứ không riêng tệp Word, và không dùng để che việc có AI. Đã cài bản cũ thì xóa thư mục `word-humanizer` rồi cài lại; `evaluation.json` của bạn vẫn dùng được. Tên script, tùy chọn và luật chấm giữ nguyên.
+- **Đổi hành vi:** thêm lối nhanh. Việc ngắn, không kèm tài liệu thì trợ lý viết ngay trong chat, không tạo thư mục, không chờ, vẫn kèm lời nhắc. Có tệp hoặc bài dài thì quy trình như cũ.
+- `SKILL.md` của `document-writer` gọn hơn, chi tiết trình bày để ở `references/formatting.md`. Bốn skill khai báo `compatibility`.
+- `check_text.py`: báo khi chữ chép từ PDF bị ngắt dòng nên số đo không đáng tin; nhắc đoạn dài trên 150 chữ.
+- `evaluation/triggers.json`: câu thử xem skill có được gọi đúng lúc không.
+
 ## 2.11.0 (30/12/2026)
 
 - Markdown và LaTeX: `check_text.py`, `list_traces.py`, `change_report.py` đọc `.tex`; với cả `.md` và `.tex` thì bỏ qua khối mã, khai báo đầu tệp, công thức, và báo phần nào trong đó khác bản gốc. Trước đây `.md` bị báo nhầm `**in đậm**` là lỗi gõ, khối `~~~` bị tính là lời văn.

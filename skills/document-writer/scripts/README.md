@@ -17,7 +17,7 @@ Các script chạy được độc lập, không cần trợ lý AI. Script ghi 
 | `evaluation.py` | Quản lý luật chấm và tình huống thử |
 
 ```bash
-cd skills/word-humanizer
+cd skills/document-writer
 python3 scripts/format_docx.py report.docx -o report-formatted.docx --profile office/general
 python3 scripts/check_style.py report-formatted.docx --profile office/general
 ```

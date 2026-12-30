@@ -2,6 +2,7 @@
 name: rubric-evaluator
 description: Chấm thử và phản biện tiểu luận, khóa luận, nghiên cứu khoa học sinh viên theo rubric, mỗi điểm kèm trích dẫn và vị trí, rồi gộp thành bảng điểm CSV. Dùng khi muốn tự đánh giá bài trước khi nộp hoặc hỗ trợ người chấm.
 license: MIT
+compatibility: Python 3.9 trở lên. Dùng cùng document-parser và citation-verifier.
 ---
 
 # Chấm theo rubric và phản biện

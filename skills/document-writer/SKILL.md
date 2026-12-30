@@ -1,18 +1,30 @@
 ---
-name: word-humanizer
-description: Viết và sửa văn bản văn phòng tiếng Việt (báo cáo, email, tờ trình, biên bản, kế hoạch, tiểu luận) cho tự nhiên, đúng người đọc và đúng giọng người viết, giữ nguyên số liệu; soát, dọn và chuẩn hóa định dạng tệp Word (.docx), rồi đổi ra PDF và ảnh để xem từng trang trước khi giao. Dùng khi người dùng muốn văn bản bớt cứng, bớt giọng máy, sửa đề mục, chỉnh lề, cỡ chữ, bảng, hoặc kiểm tra tệp Word trước khi gửi, nộp. Dùng ngay khi người dùng gửi tệp, link để "tham khảo" kèm yêu cầu viết.
+name: document-writer
+description: Viết mới và sửa văn bản tiếng Việt như báo cáo, email, công văn, tờ trình, biên bản, kế hoạch, tiểu luận, sao cho đúng người đọc, đúng giọng người viết, giữ nguyên số liệu. Soát và chuẩn hóa tệp Word (.docx), kể cả thể thức Nghị định 30/2020/NĐ-CP, rồi xem lại từng trang; sửa lời văn trong .md, .tex. Dùng khi người dùng nhờ soạn, viết lại, bớt cứng, bớt giọng máy, rút gọn, sửa đề mục, chỉnh lề, cỡ chữ, bảng, hoặc kiểm tra tệp trước khi gửi, nộp; và ngay khi họ gửi tệp, link để "tham khảo" kèm yêu cầu viết. Không dùng để viết mã, dịch thuần túy, chỉ kiểm tra trích dẫn, hoặc chỉ chấm điểm theo rubric.
 license: MIT
+compatibility: Python 3.9 trở lên, chỉ dùng thư viện chuẩn. Xem trang cần thêm pymupdf và LibreOffice hoặc Docker; vẽ hình cần nbconvert, ipykernel, matplotlib. Không chạy được lệnh thì theo web-prompt.md của kho.
 ---
 
 # Văn bản văn phòng và tệp Word
 
 Mục tiêu là văn bản đúng người đọc, đọc như chính người viết nói về việc họ đã làm, và tệp Word sạch, nhìn ổn. Đổi cách nói, không đổi điều được nói.
 
+## Chọn đường đi
+
+| Người dùng đưa | Làm |
+|---|---|
+| Việc ngắn, khoảng một trang trở lại, nằm gọn trong tin nhắn: dán một đoạn nhờ sửa, nhờ viết một email. Không kèm tệp hay tài liệu | **Lối nhanh** |
+| Tệp, thư mục, link tài liệu; bài dài; văn bản hành chính, bài nộp; cần tệp Word | **Cổng vào** và đủ các bước |
+
+Link tới chính kho skill này không tính là tài liệu. Đang đi lối nhanh mà họ gửi tệp hoặc cần tệp Word thì chuyển sang cổng vào.
+
+**Lối nhanh:** không tạo thư mục làm việc, không hỏi trước, không chờ. Đọc mục "Bốn điều không làm" và bước 3, viết luôn, trả bài ngay trong chat. Tự so lại từng con số, tên, ngày với tin nhắn của họ. Sau bài là khối "Trước khi gửi" ba dòng trong `references/source-intake.md`; điều gì họ trả lời sẽ làm bài khác đi thì hỏi ở đó, tối đa hai câu.
+
 ## CỔNG VÀO: người dùng gửi tệp hoặc link tham khảo
 
 **Làm ngay trong tin nhắn đầu tiên, trước khi đọc nội dung tài liệu.** Người dùng hay gửi một đống tài liệu rồi đi ngủ; hỏi muộn là mất cả đêm.
 
-Chạy được lệnh thì đi đủ cổng, **kể cả khi bài ngắn và kể cả khi người dùng chỉ dán link kho này**. Bài phải nằm trong tệp ở `output/` kèm `change-report.md`; trả lời thẳng trong chat là chưa xong. `scripts/` nằm trong thư mục skill nên gọi bằng đường dẫn đầy đủ, còn `writing-workspace/` đặt ở thư mục của người dùng.
+Chạy được lệnh thì đi đủ cổng. Bài phải nằm trong tệp ở `output/` kèm `change-report.md`; trả lời thẳng trong chat là chưa xong. `scripts/` nằm trong thư mục skill nên gọi bằng đường dẫn đầy đủ, còn `writing-workspace/` đặt ở thư mục của người dùng.
 
 ```bash
 python3 scripts/workspace.py init writing-workspace/<task-name> --watch .
@@ -20,12 +32,12 @@ python3 scripts/workspace.py add  writing-workspace/<task-name> <tệp, thư m�
 python3 scripts/workspace.py ask  writing-workspace/<task-name>      # gửi nguyên văn kết quả cho người dùng
 ```
 
-1. **Hỏi ngay, hỏi bằng chữ, rồi làm tiếp.** Không dừng lượt để chờ. Không dùng công cụ hỏi có hộp chọn khi chưa chắc người dùng còn ngồi đó, vì nó chặn cả phiên.
+1. **Hỏi ngay, hỏi bằng chữ, rồi làm tiếp.** Không dừng lượt để chờ, không dùng hộp chọn vì nó chặn cả phiên khi người dùng đã đi.
 2. **Chờ tối đa 5 phút,** bằng cách chạy nền `workspace.py wait <ws> --minutes 5` và đọc tài liệu trong lúc đó. Người dùng nói đi vắng thì chờ 0 phút. Chatbot web không hẹn giờ được: gửi câu hỏi và bản viết theo mặc định trong cùng một câu trả lời, không nhắc tới 5 phút, và **luôn kết bằng khối "Trước khi gửi"** trong `references/source-intake.md`.
 3. **Đủ dữ liệu mới viết.** `workspace.py check` phải báo `ĐƯỢC VIẾT`. Hết giờ mà thiếu thì chạy `defaults` rồi `check`. Mặc định không thay được số liệu, tên, căn cứ, trích dẫn: thiếu thì ghi `[cần bổ sung: ...]`. Không có số liệu nào thì vẫn viết khung ra tệp, đừng chỉ hỏi xin rồi dừng.
 4. **Hết giờ không phải là đồng ý.** Khi người dùng vắng mặt, không ghi đè, xóa tệp có sẵn, không gửi, nộp, đăng thứ gì.
-5. **Chưa có tệp trong `output/` thì chưa được kết thúc lượt.** Chuẩn bị xong mà dừng thì sáng ra người dùng không có gì. Bị chặn thật thì vẫn phải gửi tin nhắn nói vướng ở đâu, không bao giờ kết thúc bằng tin nhắn trống.
-6. **Tin nhắn cuối giao văn bản trước, lời nhắc sau,** dùng nguyên phần `change_report.py` in ra, kể cả bài ngắn. Người dùng chỉ đọc tin nhắn, ít khi mở báo cáo.
+5. **Chưa có tệp trong `output/` thì chưa được kết thúc lượt.** Bị chặn thật thì vẫn phải nhắn là vướng ở đâu.
+6. **Tin nhắn cuối giao văn bản trước, lời nhắc sau,** dùng nguyên phần `change_report.py` in ra. Người dùng chỉ đọc tin nhắn, ít khi mở báo cáo.
 
 **Tên tệp, thư mục tự tạo đặt bằng tiếng Anh,** chữ thường, nối bằng gạch ngang: `november-report.docx`, không phải `bao-cao-thang-11.docx`. Người dùng đã đặt tên thì giữ tên đó. Nội dung bài vẫn viết tiếng Việt.
 
@@ -44,11 +56,9 @@ Cách làm cho từng công cụ (Claude Code, OpenCode, Antigravity, chatbot we
 
 ### 0. Hỏi người dùng
 
-Đã đi qua cổng vào thì không hỏi lại. **Chưa hỏi thì chưa viết.** Đọc tệp và yêu cầu trước, rồi hỏi một lượt, tối đa 6 câu: ai đọc, đọc xong họ làm gì, họ đọc thế nào, hay hỏi vặn chỗ nào, giọng của người viết, chỗ nào không được đụng. Điều gì đã biết thì không hỏi lại.
+Đã đi qua cổng vào hoặc đi lối nhanh thì không hỏi lại. **Chưa hỏi thì chưa viết.** Đọc tệp và yêu cầu trước, rồi hỏi một lượt, tối đa 6 câu: ai đọc, đọc xong họ làm gì, họ đọc thế nào, hay hỏi vặn chỗ nào, giọng của người viết, chỗ nào không được đụng. Điều gì đã biết thì không hỏi lại.
 
-Người dùng từ chối hoặc bảo cứ viết thì làm ngay theo mặc định và nói rõ đã dùng mặc định nào. Việc nhỏ như sửa một câu thì không cần hỏi.
-
-Người dùng tả thói quen của người đọc thì **viết dự đoán trước rồi mới sửa**, và trả kèm bảng Trước, Sau, Lý do. Lời đoán của người dùng ghi là lời đoán.
+Người dùng từ chối hoặc bảo cứ viết thì làm ngay theo mặc định và nói rõ đã dùng mặc định nào. Họ tả thói quen của người đọc thì **viết dự đoán trước rồi mới sửa**, và trả kèm bảng Trước, Sau, Lý do.
 
 Câu hỏi, mặc định và cách đổi hành vi người đọc thành cách viết: `references/grill-user.md`. Bố cục từng loại văn bản, bảng phân công nhiệm vụ và cách sửa đề mục: `references/office-genres.md`.
 
@@ -56,9 +66,7 @@ Câu hỏi, mặc định và cách đổi hành vi người đọc thành cách
 
 Đọc bài người dùng tự viết trước mọi quy tắc khác. Chưa có thì xin một đoạn, tối đa hai trang A4, nhưng vẫn làm tiếp chứ không dừng chờ. Từ bài mẫu, ghi ra: cách xưng hô, từ nối hay dùng, cách nêu số liệu, câu dài hay ngắn, dấu đầu dòng.
 
-Người dùng sửa lại câu của trợ lý thì so hai bản và tự hỏi: **vì sao họ viết vậy mà không lấy nguyên câu của mình?** Rút ra quy tắc rồi áp cho cả bài.
-
-Không có bài mẫu thì dùng mục `quy_uoc` trong `data/behavior-and-structure.json`. Chi tiết: `references/voice.md`.
+Người dùng sửa lại câu của trợ lý thì so hai bản và tự hỏi: **vì sao họ viết vậy mà không lấy nguyên câu của mình?** Rút ra quy tắc rồi áp cho cả bài. Không có bài mẫu thì dùng mục `quy_uoc` trong `data/behavior-and-structure.json`. Chi tiết: `references/voice.md`.
 
 ### 2. Soát
 
@@ -87,7 +95,7 @@ Các thói quen viết và cách xử lý: `references/writing-behaviors.md`. Vi
 python3 scripts/check_text.py edited.docx --original original.docx
 ```
 
-Mỗi số bị mất hoặc thêm vào phải giải thích được. Sau đó đọc lại một lượt **như chính người nhận**: câu nào họ phải hỏi lại "cái này là gì" thì viết lại.
+Mỗi số bị mất hoặc thêm vào phải giải thích được. Câu nêu số lượng rồi kể tên, như "gồm 16 mô-đun: ...", thì đếm lại số tên đã kể. Chuyển bảng thành đoạn văn thì tách đoạn, đừng dồn cả bảng vào một đoạn. Sau đó đọc lại một lượt **như chính người nhận**: câu nào họ phải hỏi lại "cái này là gì" thì viết lại.
 
 **Tệp `.md`, `.tex`:** chỉ sửa lời văn, giữ nguyên khối mã, bảng, liên kết, công thức, `\cite`, `\ref`. Các script soát chữ, báo cáo đọc thẳng được và báo phần mã nào khác bản gốc. Trả lại đúng loại tệp đã nhận, bỏ qua bước 5 và 6. Người dùng cần Word thì xem mục "Tệp không phải Word" trong `references/office-genres.md`.
 
@@ -107,24 +115,18 @@ Chỉ chuẩn hóa phần người dùng đồng ý, chọn bằng `--scope`. T�
 python3 scripts/check_style.py out.docx --profile office/general --notebook <ws>/output/figures.ipynb --strict
 ```
 
-1. **Chữ chỉ màu đen,** kể cả chữ trong hình; xanh dương bị trừ nặng nhất. Khối, mũi tên, cột, đường trong hình thì ngược lại, phải có màu.
-2. Đoạn văn căn đều hai bên, thụt đầu dòng 1,27 cm. Đề mục căn trái. **Cấm chấm tròn đầu dòng:** chỉ dùng `-`, cấp nhỏ hơn `+`, hoặc đánh thứ tự Chương, Mục, Tiểu mục, Điều, Khoản, Điểm. Danh sách lùi vào, dấu ở giữa khoảng tab; câu dẫn một dòng ngay trên danh sách thì sát lề. Hình và tên hình căn giữa.
-3. Bảng dùng kiểu `Table Grid` có sẵn, không tô nền. Hàng đầu, cột số, cột chữ ngắn căn giữa; cột chữ dài căn trái. Theo chiều dọc: mặc định căn giữa; hai cột chữ dài đọc song song thì để trên; dưới rất hiếm. Quốc hiệu, chữ ký, hai khối chữ cạnh nhau thì xếp bằng bảng rồi ẩn viền.
-4. Không dùng chữ nghiêng cỡ nhỏ hơn thân bài. Lưu ý, nguồn, đầu trang viết chữ đứng.
-5. Hình tự vẽ phải tạo từ notebook `templates/figures.ipynb`. **Cấm tiêu đề, lời giải thích, số thứ tự trong khối.** Câu dẫn kết bằng dấu hai chấm, rồi hình, tên hình, đoạn giải thích. Sơ đồ là bản nháp: nói lại các khối và mũi tên bằng chữ cho người dùng sửa. Hình họ đưa thì giữ nguyên, thêm `--own-figures`.
-6. Ngoặc tròn dùng ít: không quá hai cặp một đoạn, không để ba đoạn liền nhau đều có.
+1. **Chữ chỉ màu đen,** kể cả chữ trong hình. Khối, mũi tên, cột, đường trong hình thì phải có màu.
+2. Đoạn văn căn đều hai bên, thụt đầu dòng 1,27 cm; đề mục căn trái. **Cấm chấm tròn đầu dòng:** chỉ dùng `-`, cấp nhỏ hơn `+`, hoặc đánh thứ tự Chương, Mục, Tiểu mục, Điều, Khoản, Điểm. Câu dẫn một dòng ngay trên danh sách thì sát lề.
+3. Bảng `Table Grid`, không tô nền. Cột số, cột chữ ngắn căn giữa, cột chữ dài căn trái; theo chiều dọc mặc định căn giữa. Quốc hiệu, chữ ký xếp bằng bảng ẩn viền.
+4. Không dùng chữ nghiêng cỡ nhỏ hơn thân bài.
+5. Hình tự vẽ phải tạo từ notebook `templates/figures.ipynb`. **Cấm tiêu đề, lời giải thích, số thứ tự trong khối.** Trước hình là câu dẫn kết bằng dấu hai chấm, sau hình là tên hình và đoạn giải thích. Hình người dùng đưa thì giữ nguyên, thêm `--own-figures`.
+6. Ngoặc tròn: không quá hai cặp một đoạn, không để ba đoạn liền nhau đều có.
 
-`format_docx.py` tự sửa bốn luật đầu trong Word. Hai luật sau phải tự viết lại, vẽ lại. Nơi nhận có mẫu riêng thì đổi `--profile` ở cả `format_docx.py`, `check_style.py`, `change_report.py`. Tệp của người dùng thì chỉ báo điểm, họ đồng ý mới sửa; mẫu của cơ quan, trường có màu thì theo mẫu đó.
+**Trước khi vẽ hình, kẻ bảng hoặc chỉnh định dạng, đọc `references/formatting.md`**: các trường hợp riêng nằm ở đó. `format_docx.py` tự sửa bốn luật đầu, hai luật sau phải tự làm. Nơi nhận có mẫu riêng thì theo mẫu đó, đổi `--profile` ở cả `format_docx.py`, `check_style.py`, `change_report.py`. Tệp của người dùng thì chỉ báo điểm, họ đồng ý mới sửa.
 
-**Đổi evaluation.** Người dùng góp ý về cách chấm, như "đừng trừ điểm ngoặc nữa", "thêm luật cấm chữ này", thì:
+Công văn, tờ trình, quyết định, báo cáo của cơ quan nhà nước thì dùng `--profile office/government` và tự đối chiếu thể thức theo `references/office-genres.md`.
 
-1. Nói lại luật hiện tại và cách bạn hiểu ý họ. Chưa rõ thì trao đổi thêm, chưa sửa.
-2. Chạy `evaluation.py add`, `edit`, `remove` hoặc `reset` trong thư mục của họ. Không sửa `evaluation/rules.json` của skill.
-3. Chấm lại và báo điểm trước, sau cùng luật vừa đổi.
-
-Chỉ đổi khi người dùng yêu cầu. **Không tự nới luật để bài đủ điểm.** Mục "Bốn điều không làm" không thuộc evaluation và không đổi được. Chi tiết: `evaluation/README.md`.
-
-Công văn, tờ trình, quyết định, báo cáo của cơ quan nhà nước thì dùng `--profile office/government`, theo Nghị định 30/2020/NĐ-CP, và tự đối chiếu phần thể thức theo `references/office-genres.md`. Mẫu trình bày: `profiles/README.md`. Quy tắc: `references/formatting.md`. Ý nghĩa dấu vết trong tệp: `references/docx-traces.md`.
+**Đổi evaluation.** Người dùng góp ý về cách chấm, như "đừng trừ điểm ngoặc nữa", thì nói lại luật hiện tại và cách bạn hiểu ý họ, chạy `evaluation.py add`, `edit`, `remove` hoặc `reset` trong thư mục của họ, rồi báo điểm trước và sau. Không sửa `evaluation/rules.json` của skill, không tự nới luật để bài đủ điểm. Mục "Bốn điều không làm" không đổi được. Chi tiết: `evaluation/README.md`.
 
 ### 6. Xem bằng mắt trước khi giao
 
@@ -132,7 +134,7 @@ Công văn, tờ trình, quyết định, báo cáo của cơ quan nhà nước 
 python3 scripts/render_pages.py out.docx -o pages/
 ```
 
-Bước này bắt buộc với mọi tệp có sửa định dạng, chữ trong bảng hoặc độ dài. Mở ảnh ghép, rồi mở từng trang script nhắc tới. Thấy bảng bị cắt, trang trống, đề mục rơi cuối trang thì sửa trong `.docx`, chụp lại và xem lại. Chỉ đọc danh sách script in ra mà không mở ảnh thì chưa tính là đã xem.
+Bước này bắt buộc với mọi tệp có sửa định dạng, chữ trong bảng hoặc độ dài. Mở ảnh ghép, rồi mở từng trang script nhắc tới. Thấy bảng bị cắt, trang trống, đề mục rơi cuối trang thì sửa trong `.docx`, chụp lại và xem lại.
 
 Không đổi được ra PDF thì nói rõ là chưa xem, và nhờ người dùng xuất PDF từ Word; `render_pages.py` nhận thẳng tệp PDF đó, không cần LibreOffice.
 
@@ -142,7 +144,7 @@ Không đổi được ra PDF thì nói rõ là chưa xem, và nhờ người d�
 python3 scripts/change_report.py out.docx --original essay.docx --workspace <ws> -o <ws>/output/change-report.md
 ```
 
-**Chạy mỗi khi tạo, sửa hoặc xóa tệp.** Người dùng cần một văn bản dùng được và vài việc nên làm tiếp, không cần một bài răn. Tin nhắn giao bài theo thứ tự:
+**Chạy mỗi khi tạo, sửa hoặc xóa tệp.** Tin nhắn giao bài theo thứ tự:
 
 1. **Văn bản:** tệp ở đâu, đã sửa gì, đã xem những trang nào, tệp nào khác được tạo hay xóa.
 2. **Câu tự suy ra:** nguyên nhân, đánh giá, đề nghị trong bài mà nguồn không ghi. Đọc lại từng câu có "do", "vì", "nên", "cho thấy" và từng đề nghị, đối chiếu với nguồn. Máy không bắt được lỗi này, kể cả khi điểm là 100.
@@ -154,23 +156,6 @@ Nhắc một lần, bằng giọng bình thường, mỗi việc kèm cách làm
 
 Người học cần giải thích được từng câu khi bảo vệ. Nhắc họ một lần: xem quy định về dùng AI của trường, có yêu cầu thì công bố. Sau mỗi phần đã sửa, đặt vài câu hỏi giáo viên có thể hỏi để họ kiểm tra mình có hiểu bài không.
 
-## Tệp trong skill
+## Tệp khác
 
-| Tệp | Nội dung |
-|---|---|
-| `references/source-intake.md` | Nhận tài liệu tham khảo, thời gian chờ, cổng đủ dữ liệu |
-| `references/risk-notice.md` | Giao văn bản kèm lời nhắc, dấu vết trong tệp |
-| `references/grill-user.md` | Câu hỏi trước khi viết, mặc định, hành vi người đọc |
-| `references/office-genres.md` | Bố cục từng loại văn bản, bảng phân công, cách sửa đề mục |
-| `references/long-documents.md` | Viết văn bản dài, tạo tệp Word từ đầu |
-| `references/voice.md` | Cách lấy giọng và sửa câu |
-| `references/writing-behaviors.md` | 11 hiệu ứng tâm lý, độ chắc chắn và cách dùng |
-| `references/formatting.md` | Chuẩn hóa định dạng, cách xem trang, hình, bảng, danh sách |
-| `references/docx-traces.md` | Dấu vết trong .docx, đúng và sai tới đâu |
-| `references/measurements.md` | Bảng số đo, tự sinh |
-| `audiences/` | Cách ứng xử với từng bên nhận văn bản, người dùng tự thêm được |
-| `profiles/` | Mẫu lề, phông, cỡ chữ: `office/`, `university/` theo ngành |
-| `templates/` | Notebook vẽ hình `figures.ipynb`; `README.md` liệt kê loại hình và cách người dùng thêm mẫu riêng |
-| `data/behavior-and-structure.json` | Hành vi viết, dấu hiệu từ ngữ, dấu vết .docx, quy ước |
-| `evaluation/` | Luật chấm trình bày; người dùng thêm, sửa, xóa được. `cases/` là đề thử có sẵn đáp án, không đọc khi đang viết bài |
-| `scripts/` | Python 3.9 trở lên. Riêng `render_pages.py` cần LibreOffice hoặc Docker, và `pymupdf`; vẽ hình cần `nbconvert`, `ipykernel`, `matplotlib` |
+Các bước trên đã ghi khi nào mở tệp nào trong `references/`. Dấu vết có trong tệp Word: `references/docx-traces.md`. Danh sách script: `scripts/README.md`. Người dùng thêm được phong cách ứng xử vào `audiences/`, mẫu trình bày vào `profiles/`, luật chấm vào `evaluation/`. Không đọc `evaluation/cases/` khi đang viết bài.

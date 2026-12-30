@@ -52,7 +52,7 @@ Hỏi xong **không dừng lượt để chờ**, và không kết thúc lượt
 | Chạy tự động, không có người (`claude -p`, `opencode run`) | Không hỏi | `defaults` ngay từ đầu, ghi câu hỏi vào báo cáo |
 | Chatbot web | Không có đồng hồ: trả lời xong là dừng, không tự viết tiếp được. Gửi tối đa 3 câu hỏi và **bản viết theo mặc định trong cùng một câu trả lời**. Không hỏi "trả lời trong 5 phút". Cuối tin là khối "Trước khi gửi" bên dưới | Người dùng trả lời lúc nào thì sửa lại lúc đó |
 
-Khối "Trước khi gửi" của chatbot web, thiếu dòng nào cũng coi như trả lời chưa xong:
+Khối "Trước khi gửi" của chatbot web và lối nhanh, thiếu dòng nào cũng coi như trả lời chưa xong:
 
 ```text
 **Trước khi gửi**

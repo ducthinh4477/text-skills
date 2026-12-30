@@ -2,6 +2,7 @@
 name: citation-verifier
 description: Đối chiếu tài liệu tham khảo của báo cáo, tiểu luận, bài báo với CrossRef, DataCite, doi.org và arXiv để tìm trích dẫn sai tác giả, sai năm, DOI trỏ nhầm bài hoặc không tồn tại. Dùng khi cần kiểm tra danh mục tham khảo có thật và đúng không.
 license: MIT
+compatibility: Python 3.9 trở lên và kết nối mạng tới CrossRef, DataCite, doi.org, arXiv. Môi trường chặn mạng thì chỉ tra tay được.
 ---
 
 # Đối chiếu tài liệu tham khảo

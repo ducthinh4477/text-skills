@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Đo lại số liệu trong skills/word-humanizer/data/behavior-and-structure.json.
+"""Đo lại số liệu trong skills/document-writer/data/behavior-and-structure.json.
 
 Dữ liệu: ngocminhta/FAIDSet trên Hugging Face (giấy phép MIT), chỉ lấy văn bản tiếng Việt từ 60 chữ.
   python3 tools/measure_signals.py --download measurement-data/     # tải khoảng 65 MB
@@ -16,7 +16,7 @@ from concurrent.futures import ProcessPoolExecutor, ThreadPoolExecutor
 from pathlib import Path
 
 GOC = Path(__file__).resolve().parent.parent
-TEP = GOC / "skills/word-humanizer/data/behavior-and-structure.json"
+TEP = GOC / "skills/document-writer/data/behavior-and-structure.json"
 sys.path.insert(0, str(TEP.parent.parent / "scripts"))
 from check_text import nhip, tach_cau  # noqa: E402
 

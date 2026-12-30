@@ -44,14 +44,14 @@ Tệp Word cũng được chuẩn hóa. Bên trái là bản nháp, bên phải 
 
 | Skill | Chức năng |
 |---|---|
-| [word-humanizer](skills/word-humanizer/SKILL.md) | Viết và sửa theo người đọc và giọng của người viết, giữ nguyên số liệu; chuẩn hóa tệp Word và xem lại từng trang; soát tệp Markdown, LaTeX mà không đụng tới mã, công thức |
+| [document-writer](skills/document-writer/SKILL.md) | Viết và sửa theo người đọc và giọng của người viết, giữ nguyên số liệu; chuẩn hóa tệp Word và xem lại từng trang; soát tệp Markdown, LaTeX mà không đụng tới mã, công thức |
 | [document-parser](skills/document-parser/SKILL.md) | Chuyển `.docx`, `.pdf`, `.tex`, `.md` thành Markdown; tách tài liệu tham khảo |
 | [citation-verifier](skills/citation-verifier/SKILL.md) | Đối chiếu tài liệu tham khảo hoặc tệp `.bib` với CrossRef, DataCite, doi.org, arXiv |
 | [rubric-evaluator](skills/rubric-evaluator/SKILL.md) | Chấm thử theo rubric, mỗi điểm kèm trích dẫn; gộp kết quả thành CSV |
 
 ## Bạn nhận được gì
 
-Mỗi lần làm xong một văn bản, trợ lý giao:
+Việc ngắn như sửa một đoạn, viết một email thì có bài và lời nhắc ngay trong chat. Văn bản dài hoặc có tệp kèm theo thì trợ lý giao:
 
 1. **Văn bản dùng được:** tệp mới, đã chuẩn hóa lề, phông, đề mục, bảng. Tệp gốc giữ nguyên.
 2. **Lời nhắc trước khi gửi:** vài việc nên làm, kèm cách làm từng việc.
@@ -91,13 +91,13 @@ Cần Python 3.9 trở lên. Các chức năng sau cần cài thêm:
 Các script chạy được độc lập và không sửa tệp gốc.
 
 ```bash
-cd skills/word-humanizer
+cd skills/document-writer
 python3 scripts/format_docx.py report.docx -o report-formatted.docx --profile office/general
 python3 scripts/check_style.py report-formatted.docx --profile office/general
 python3 scripts/list_traces.py report-formatted.docx
 ```
 
-Xem [danh sách script](skills/word-humanizer/scripts/README.md).
+Xem [danh sách script](skills/document-writer/scripts/README.md).
 
 ## Dấu vết AI và watermark
 
@@ -107,7 +107,7 @@ Viết lại câu có thể làm mất loại watermark nằm trong câu chữ m
 
 ## Tiêu chí chấm và tình huống thử
 
-Hai phần này nằm riêng trong [`evaluation/`](skills/word-humanizer/evaluation/README.md). Bạn xem, bổ sung, sửa, xóa được cho riêng mình bằng `evaluation.py` hoặc nói thẳng với trợ lý, không phải sửa skill. Muốn trao đổi để đổi cho mọi người thì [mở issue Evaluation](https://github.com/ducthinh4477/text-skills/issues/new?template=evaluation.yml).
+Hai phần này nằm riêng trong [`evaluation/`](skills/document-writer/evaluation/README.md). Bạn xem, bổ sung, sửa, xóa được cho riêng mình bằng `evaluation.py` hoặc nói thẳng với trợ lý, không phải sửa skill. Muốn trao đổi để đổi cho mọi người thì [mở issue Evaluation](https://github.com/ducthinh4477/text-skills/issues/new?template=evaluation.yml).
 
 ## Cấu trúc thư mục
 
@@ -118,7 +118,7 @@ skills/<name>/
   SKILL.md                     quy trình của skill
   scripts/                     mã Python
   references/                  tài liệu đọc khi cần
-skills/word-humanizer/
+skills/document-writer/
   data/                        dữ liệu về cách viết
   evaluation/                  luật chấm và tình huống thử
   audiences/                   cách ứng xử với từng bên nhận văn bản
@@ -129,13 +129,13 @@ tools/                         đo số liệu, sinh tài liệu
 tests/                         kiểm thử, không cần mạng
 ```
 
-Dữ liệu về cách viết được đo trên phần tiếng Việt của [FAIDSet](https://huggingface.co/datasets/ngocminhta/FAIDSet) (giấy phép MIT). Xem [kết quả đo](skills/word-humanizer/references/measurements.md).
+Dữ liệu về cách viết được đo trên phần tiếng Việt của [FAIDSet](https://huggingface.co/datasets/ngocminhta/FAIDSet) (giấy phép MIT). Xem [kết quả đo](skills/document-writer/references/measurements.md).
 
 ## Hướng dẫn đóng góp
 
-- Mẫu trình bày của trường, cơ quan: thêm tệp vào [`profiles/`](skills/word-humanizer/profiles/README.md).
-- Cách ứng xử với một bên nhận văn bản: thêm tệp vào [`audiences/`](skills/word-humanizer/audiences/README.md).
-- Luật chấm, tình huống thử: xem [`evaluation/`](skills/word-humanizer/evaluation/README.md).
+- Mẫu trình bày của trường, cơ quan: thêm tệp vào [`profiles/`](skills/document-writer/profiles/README.md).
+- Cách ứng xử với một bên nhận văn bản: thêm tệp vào [`audiences/`](skills/document-writer/audiences/README.md).
+- Luật chấm, tình huống thử: xem [`evaluation/`](skills/document-writer/evaluation/README.md).
 - Chạy `python3 -m unittest discover -s tests` trước khi gửi pull request.
 - Đừng đưa bài làm thật hay thông tin cá nhân vào issue và pull request.
 

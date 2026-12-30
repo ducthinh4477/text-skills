@@ -6,6 +6,7 @@ Nơi quy định bài thế nào là đạt và trợ lý phải xử lý từng
 |---|---|
 | [`rules.json`](rules.json) | Luật chấm trình bày: tên lỗi, điểm trừ, mức nặng, cách sửa, mức đạt |
 | [`cases/`](cases) | Tình huống thử: yêu cầu, tài liệu, cách xử lý mong đợi, phần máy kiểm, phần phải tự xem |
+| [`triggers.json`](triggers.json) | Câu người dùng hay nói và skill nên được gọi, hoặc không gọi skill nào |
 
 ## Đổi luật cho riêng bạn
 
@@ -38,6 +39,10 @@ python3 scripts/evaluation.py grade user-away trial/ --message reply.md
 Trợ lý đang được thử không được đọc `cases/`, vì trong đó có sẵn cách xử lý mong đợi. Xem lại các lệnh nó đã chạy; có đọc thì kết quả không tính, hãy thử bằng tình huống của riêng bạn đặt ngoài thư mục skill.
 
 Máy chỉ kiểm được một phần. Phần "Phải tự xem" cần người đọc bài và mở từng trang. Kết quả của một lần chạy chưa nói lên nhiều, vì cùng một yêu cầu trợ lý có thể làm khác nhau.
+
+## Thử xem skill có được gọi đúng lúc không
+
+Cài đủ bốn skill, mở phiên mới cho từng câu trong `triggers.json`, gửi nguyên câu `cau` và ghi lại trợ lý có đọc skill `goi` không. Mỗi câu thử ba lần, trúng từ hai lần trở lên là đạt; `goi` để trống nghĩa là không skill nào nên được gọi. Câu `sua` dùng để chỉnh phần `description` trong `SKILL.md`, câu `kiem` chỉ để kiểm lại, đừng chỉnh theo. Cách làm dựa theo [hướng dẫn của Agent Skills](https://agentskills.io/skill-creation/optimizing-descriptions).
 
 ## Thêm, sửa, xóa tình huống
 

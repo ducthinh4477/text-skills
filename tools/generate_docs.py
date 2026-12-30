@@ -3,7 +3,7 @@
 import json
 from pathlib import Path
 
-SKILL = Path(__file__).resolve().parent.parent / "skills/word-humanizer"
+SKILL = Path(__file__).resolve().parent.parent / "skills/document-writer"
 DICH = SKILL / "references/writing-behaviors.md"
 
 

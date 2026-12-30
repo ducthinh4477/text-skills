@@ -14,7 +14,7 @@ from unittest import mock
 
 GOC = Path(__file__).resolve().parent.parent
 SK = GOC / "skills"
-for x in ("word-humanizer", "document-parser", "citation-verifier", "rubric-evaluator"):
+for x in ("document-writer", "document-parser", "citation-verifier", "rubric-evaluator"):
     sys.path.insert(0, str(SK / x / "scripts"))
 sys.path[:0] = [str(GOC / "tests"), str(GOC / "tools")]
 
@@ -38,7 +38,7 @@ import verify_citations as vc  # noqa: E402
 from docx_reader import Docx, LoiTep, w  # noqa: E402
 from make_docx import bang, p, tao  # noqa: E402
 
-DL = json.loads((SK / "word-humanizer/data/behavior-and-structure.json").read_text(encoding="utf-8"))
+DL = json.loads((SK / "document-writer/data/behavior-and-structure.json").read_text(encoding="utf-8"))
 
 
 class CoTam(unittest.TestCase):
@@ -51,7 +51,7 @@ class CoTam(unittest.TestCase):
 class Kho(unittest.TestCase):
     def test_frontmatter(self):
         for f in SK.glob("*/SKILL.md"):
-            m = re.match(r"---\nname: (\S+)\ndescription: (.+)\nlicense: MIT\n---\n", f.read_text(encoding="utf-8"))
+            m = re.match(r"---\nname: (\S+)\ndescription: (.+)\nlicense: MIT\ncompatibility: (.+)\n---\n", f.read_text(encoding="utf-8"))
             self.assertTrue(m, f)
             self.assertEqual(m[1], f.parent.name)
             self.assertLess(len(m[2]), 1024)
@@ -63,12 +63,12 @@ class Kho(unittest.TestCase):
 
     def test_hai_ban_docx_reader_giong_nhau(self):
         for ten in ("docx_reader.py", "markup_reader.py"):
-            a, b = (SK / s / "scripts" / ten for s in ("word-humanizer", "document-parser"))
+            a, b = (SK / s / "scripts" / ten for s in ("document-writer", "document-parser"))
             self.assertEqual(a.read_bytes(), b.read_bytes(), ten)
 
     def test_tai_lieu_sinh_ra_khop_du_lieu(self):
-        self.assertEqual((SK / "word-humanizer/references/writing-behaviors.md").read_text(encoding="utf-8"), generate_docs.noi_dung())
-        self.assertEqual((SK / "word-humanizer/references/measurements.md").read_text(encoding="utf-8"), measure_signals.bang_md(DL))
+        self.assertEqual((SK / "document-writer/references/writing-behaviors.md").read_text(encoding="utf-8"), generate_docs.noi_dung())
+        self.assertEqual((SK / "document-writer/references/measurements.md").read_text(encoding="utf-8"), measure_signals.bang_md(DL))
 
     def test_ten_tep_tieng_anh(self):
         tep = subprocess.run(["git", "ls-files"], cwd=GOC, capture_output=True, text=True).stdout.split("\n")
@@ -79,6 +79,24 @@ class Kho(unittest.TestCase):
         for f in GOC.rglob("*.md"):
             for d in re.findall(r"\]\((?!https?:|#)([^)#]+)", f.read_text(encoding="utf-8")):
                 self.assertTrue((f.parent / d).exists(), f"{f}: {d}")
+
+    def test_dau_tep_skill_theo_chuan(self):
+        """Giới hạn của agentskills.io/specification."""
+        for f in sorted(SK.glob("*/SKILL.md")):
+            m = re.match(r"---\n(.*?)\n---\n", f.read_text(encoding="utf-8"), re.S)
+            d = dict(x.split(": ", 1) for x in m[1].split("\n"))
+            self.assertEqual(d["name"], f.parent.name)
+            self.assertRegex(d["name"], r"^[a-z0-9]+(-[a-z0-9]+)*$")
+            self.assertLessEqual(len(d["description"]), 1024, f)
+            self.assertTrue(1 <= len(d["compatibility"]) <= 500, f)
+            self.assertNotRegex(d["description"] + d["compatibility"], r": | #", f)  # YAML sẽ hiểu thành khóa hoặc ghi chú
+
+    def test_cau_thu_goi_skill(self):
+        c = json.loads((SK / "document-writer/evaluation/triggers.json").read_text(encoding="utf-8"))["cau"]
+        ten = {f.parent.name for f in SK.glob("*/SKILL.md")}
+        self.assertEqual({x["goi"] for x in c}, ten | {""})
+        self.assertEqual({(bool(x["goi"]), x["nhom"]) for x in c}, {(a, b) for a in (True, False) for b in ("sua", "kiem")})
+        self.assertEqual(len({x["cau"] for x in c}), len(c))
 
     def test_moi_mau_dung_khoa(self):
         khoa = {"ten", "nguon", "le", "phong", "gian_dong", "de_muc", "than_bai", "bang", "ten_bang", "ten_hinh", "tai_lieu_tham_khao", "danh_sach"}
@@ -97,7 +115,7 @@ class Kho(unittest.TestCase):
 
 class Evaluation(CoTam):
     def chay(self, *lenh):
-        return subprocess.run([sys.executable, str(SK / "word-humanizer/scripts/evaluation.py"), *lenh], cwd=self.t, capture_output=True, text=True, encoding="utf-8")
+        return subprocess.run([sys.executable, str(SK / "document-writer/scripts/evaluation.py"), *lenh], cwd=self.t, capture_output=True, text=True, encoding="utf-8")
 
     def test_them_sua_xoa_tra_lai(self):
         for lenh in (["add", "old-name", "--name", "Tên cũ", "--pattern", "Công ty ABC", "--penalty", "10", "--level", "CAO"], ["edit", "ngoac_day", "--penalty", "1"],
@@ -198,10 +216,16 @@ class VanBan(CoTam):
     def test_mot_lan_khong_vuot(self):
         self.assertFalse(self.soat("Kết quả đáng kể so với lần trước đó.")["dau_hieu"][0]["vuot"])
 
+    def test_chu_chep_tu_pdf_va_doan_dai(self):
+        ngat = [(i, "tổ kỹ thuật đã kiểm tra máy in và ghi lại", False, False) for i in range(12)]
+        self.assertTrue(sv.soat(ngat, DL, self.t / "a.txt")["ngat_giua_cau"])
+        self.assertFalse(sv.soat([(i, "Tổ kỹ thuật đã kiểm tra máy in.", False, False) for i in range(12)], DL, self.t / "a.txt")["ngat_giua_cau"])
+        self.assertEqual(self.soat("chữ " * 150, "chữ " * 151)["doan_dai"], [(1, 151)])
+
     def test_dong_lenh(self):
         f = self.t / "a.txt"
         f.write_text("Nhóm đã chạy thử hệ thống.\n", encoding="utf-8")
-        s = str(SK / "word-humanizer/scripts/check_text.py")
+        s = str(SK / "document-writer/scripts/check_text.py")
         r = subprocess.run([sys.executable, s, str(f), "--json"], capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(json.loads(r.stdout)["so_doan"], 1)
         self.assertNotEqual(subprocess.run([sys.executable, s, str(self.t / "khong-co.docx")], capture_output=True).returncode, 0)
@@ -370,7 +394,7 @@ class TepWord(CoTam):
         self.assertNotIn("Ten Rieng", str(ds))
         # chuẩn hóa không làm mất dấu vết nào
         clean_docx.don(a, b, nbsp=True, nen=True, gach_dau_dong=True)
-        subprocess.run([sys.executable, str(SK / "word-humanizer/scripts/format_docx.py"), str(b), "-o", str(c), "--profile", "office/general"], capture_output=True, check=True)
+        subprocess.run([sys.executable, str(SK / "document-writer/scripts/format_docx.py"), str(b), "-o", str(c), "--profile", "office/general"], capture_output=True, check=True)
         self.assertEqual(list_traces.mat(list_traces.tim(a), list_traces.tim(c)), [])
 
     def test_bai_noi_ve_ai_khong_phai_dau_vet(self):
@@ -386,7 +410,7 @@ class TepWord(CoTam):
 
     def test_khong_ghi_de_tep_goc(self):
         a = tao(self.t / "a.docx", p("x"))
-        s = str(SK / "word-humanizer/scripts/clean_docx.py")
+        s = str(SK / "document-writer/scripts/clean_docx.py")
         self.assertNotEqual(subprocess.run([sys.executable, s, str(a), "-o", str(a)], capture_output=True).returncode, 0)
 
 
@@ -465,7 +489,7 @@ class DinhDang(CoTam):
                 inspect_docx.nap_mau(t)
 
     def test_dong_lenh(self):
-        a, s = self.bai(), str(SK / "word-humanizer/scripts/format_docx.py")
+        a, s = self.bai(), str(SK / "document-writer/scripts/format_docx.py")
         chay = lambda *k: subprocess.run([sys.executable, s, str(a), "--profile", "office/general", *k], capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(chay("--dry-run").returncode, 0)
         self.assertEqual([f.name for f in self.t.iterdir()], ["a.docx"])
@@ -649,7 +673,7 @@ class TrinhBay(CoTam):
             self.assertFalse({"hinh_ngoai_notebook", "hinh_khong_mau"} & set(check_style.soat_trinh_bay(a, co_san=[noi])[0]))
 
     def test_notebook_mau_sach(self):
-        f = SK / "word-humanizer/templates/figures.ipynb"
+        f = SK / "document-writer/templates/figures.ipynb"
         self.assertEqual(check_style.doc_notebook([f]), (set(), dict(chu_trong_hinh=[], chu_mau_trong_hinh=[], so_trong_so_do=[])))  # chưa chạy, không có ảnh cũ
         for o in json.loads(f.read_text(encoding="utf-8"))["cells"]:
             if o["cell_type"] == "code":
@@ -1045,7 +1069,7 @@ class BaoCao(CoTam):
 
     def test_dong_lenh(self):
         a = tao(self.t / "a.docx", p("[cần bổ sung: số]"))
-        s = str(SK / "word-humanizer/scripts/change_report.py")
+        s = str(SK / "document-writer/scripts/change_report.py")
         chay = lambda *k: subprocess.run([sys.executable, s, str(a), *k], capture_output=True).returncode
         self.assertEqual((chay("-o", str(self.t / "b.md")), chay("--strict"), chay("-o", str(a))), (0, 1, 1))
 

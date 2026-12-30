@@ -1,0 +1,27 @@
+{
+ "mo_ta": "Câu thử xem trợ lý có gọi đúng skill không. goi trống là không skill nào nên được gọi. nhom: sua để chỉnh description, kiem để kiểm lại.",
+ "cau": [
+  {"cau": "Soạn giúp tôi tờ trình xin kinh phí sửa phòng họp theo Nghị định 30", "goi": "document-writer", "nhom": "sua"},
+  {"cau": "viết lại đoạn này cho bớt giọng máy", "goi": "document-writer", "nhom": "sua"},
+  {"cau": "Email này gửi khách nghe cứng quá, sửa giúp mình", "goi": "document-writer", "nhom": "sua"},
+  {"cau": "căn lại lề, cỡ chữ với bảng trong file báo cáo.docx này", "goi": "document-writer", "nhom": "sua"},
+  {"cau": "Viết biên bản họp sáng nay từ mấy ý mình ghi", "goi": "document-writer", "nhom": "sua"},
+  {"cau": "Mai nộp tiểu luận rồi, xem file Word còn lỗi trình bày gì không", "goi": "document-writer", "nhom": "kiem"},
+  {"cau": "sửa câu chữ trong README.md, đừng đụng vào code", "goi": "document-writer", "nhom": "kiem"},
+  {"cau": "tham khảo mấy file này rồi viết kế hoạch quý 1 cho phòng kho", "goi": "document-writer", "nhom": "kiem"},
+  {"cau": "Đổi file PDF này sang Markdown, giữ số trang", "goi": "document-parser", "nhom": "sua"},
+  {"cau": "tách danh mục tài liệu tham khảo của bài này ra JSON", "goi": "document-parser", "nhom": "kiem"},
+  {"cau": "Kiểm tra mấy tài liệu tham khảo này có thật không", "goi": "citation-verifier", "nhom": "sua"},
+  {"cau": "file refs.bib có DOI nào sai không", "goi": "citation-verifier", "nhom": "kiem"},
+  {"cau": "Chấm thử khóa luận này theo rubric của khoa", "goi": "rubric-evaluator", "nhom": "sua"},
+  {"cau": "Bài này nếu chấm thì được mấy điểm, chỗ nào thiếu minh chứng", "goi": "rubric-evaluator", "nhom": "kiem"},
+  {"cau": "Viết hàm Python đọc file Word và đếm số chữ", "goi": "", "nhom": "sua"},
+  {"cau": "Dịch đoạn này sang tiếng Anh", "goi": "", "nhom": "sua"},
+  {"cau": "Nghị định 30/2020 có hiệu lực từ ngày nào?", "goi": "", "nhom": "sua"},
+  {"cau": "Tóm tắt giúp tôi cuộc họp này trong ba câu để tôi tự nhớ", "goi": "", "nhom": "sua"},
+  {"cau": "Word báo lỗi không mở được file, làm sao sửa?", "goi": "", "nhom": "kiem"},
+  {"cau": "Vẽ biểu đồ doanh thu bằng Excel thế nào?", "goi": "", "nhom": "kiem"},
+  {"cau": "Viết commit message cho thay đổi này", "goi": "", "nhom": "kiem"},
+  {"cau": "Làm slide giới thiệu công ty", "goi": "", "nhom": "kiem"}
+ ]
+}

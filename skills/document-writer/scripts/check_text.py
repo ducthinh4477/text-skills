@@ -31,6 +31,7 @@ LAY = set("song xa xanh luôn ngày người dần từ rất mãi nho đều th
 MA_KY_THUAT = re.compile(r"[\w./-]+\.(?:py|js|ts|json|ya?ml|md|xml|sh|sql|ini|toml)\b|(?<!\S)--[a-z][\w-]+|\b\w+\(\)|\bw:\w+|\b[A-Za-z]+(?:_[A-Za-z]+)+\b")
 # Hai ngưỡng dưới do skill chọn để nhắc đọc lại, không phải số đo.
 NGUONG_BANG, NGUONG_MA = 0.4, 8
+DOAN_DAI = 150  # số chữ một đoạn; dài hơn thì nhắc tách, không trừ điểm
 
 
 def doc_tep(duong_dan, tho=False):
@@ -53,6 +54,12 @@ def doc_tep(duong_dan, tho=False):
         elif not ma and dong.strip():
             ra.append((i, dong.strip(), dong.startswith("#"), dong.lstrip().startswith("|")))
     return ra
+
+
+def ngat_giua_cau(van):
+    """Nhiều dòng dừng giữa câu rồi dòng sau viết tiếp: chữ chép ra từ PDF. Khi đó nhịp câu, lỗi gõ đo được đều sai."""
+    lien = sum(j == i + 1 and not re.search(r"[.!?…:;]$", a) and b[:1].islower() for (i, a), (j, b) in zip(van, van[1:]))
+    return len(van) >= 10 and lien >= 0.25 * len(van)
 
 
 def tach_cau(chu):
@@ -105,6 +112,9 @@ def soat(doan, du_lieu, tep=None):
     kq["bang"] = dict(so_chu=trong_bang, ty_le=round(trong_bang / tong, 3), nhieu=tong >= 800 and trong_bang / tong > NGUONG_BANG)
     kq["ma_ky_thuat"] = dict(so_lan=sum(ma.values()), tren_1000=round(1000 * sum(ma.values()) / tong, 1), hay_gap=dict(ma.most_common(6)),
                              nhieu=sum(ma.values()) >= 10 and 1000 * sum(ma.values()) / tong > NGUONG_MA)
+
+    kq["ngat_giua_cau"] = ngat_giua_cau(van) if tep and Path(tep).suffix.lower() == ".txt" else False
+    kq["doan_dai"] = [(i, n) for i, t in van if (n := len(t.split())) > DOAN_DAI]
 
     kq["ngoac"] = ngoac([(i, t) for i, t, *_ in doan], nap_luat(tep)[0]["ngoac"])
 
@@ -172,6 +182,9 @@ def ke_ma_doi(x, n=3):
 
 def in_ra(k, pp):
     print(f"{k['so_doan']} đoạn, {k['so_cau']} câu, {k['so_chu']} chữ (không tính đề mục và bảng)")
+    if k["ngat_giua_cau"]:
+        print("\nNhiều dòng bị ngắt giữa câu, giống chữ chép từ PDF. Nhịp câu, lỗi gõ và số đoạn bên dưới không đáng tin."
+              "\n  Dùng tệp gốc, hoặc chuyển PDF bằng parse_essay.py của document-parser rồi soát tệp .md.")
     n = k["nhip"]
     if n:
         ng = pp["nhip_cau"]["nguoi"]
@@ -179,6 +192,8 @@ def in_ra(k, pp):
               f"độ lệch {n['do_lech']} (người viết thường {ng['do_lech_10']} đến {ng['do_lech_90']})")
         if n["do_lech"] < ng["do_lech_10"]:
             print("  Câu dài đều nhau. Gộp vài ý dính nhau và tách vài ý rời, đừng chặt đều mọi câu.")
+    if k["doan_dai"]:
+        print(f"\nĐoạn dài trên {DOAN_DAI} chữ: " + ", ".join(f"đoạn {i} ({n} chữ)" for i, n in k["doan_dai"][:8]) + ".\n  Có nhiều ý thì tách, mỗi đoạn một ý.")
     if k["bang"]["nhieu"]:
         print(f"\nBảng chứa {100 * k['bang']['ty_le']:.0f}% số chữ. Bảng để tra số và so sánh; giải thích, lập luận thì viết thành đoạn.")
     if k["ma_ky_thuat"]["nhieu"]:
