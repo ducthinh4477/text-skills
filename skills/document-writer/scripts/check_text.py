@@ -113,7 +113,7 @@ def soat(doan, du_lieu, tep=None):
     kq["ma_ky_thuat"] = dict(so_lan=sum(ma.values()), tren_1000=round(1000 * sum(ma.values()) / tong, 1), hay_gap=dict(ma.most_common(6)),
                              nhieu=sum(ma.values()) >= 10 and 1000 * sum(ma.values()) / tong > NGUONG_MA)
 
-    kq["ngat_giua_cau"] = ngat_giua_cau(van) if tep and Path(tep).suffix.lower() == ".txt" else False
+    kq["ngat_giua_cau"] = bool(tep) and Path(tep).suffix.lower() in (".txt", ".md") and ngat_giua_cau(van)
     kq["doan_dai"] = [(i, n) for i, t in van if (n := len(t.split())) > DOAN_DAI]
 
     kq["ngoac"] = ngoac([(i, t) for i, t, *_ in doan], nap_luat(tep)[0]["ngoac"])
@@ -183,8 +183,8 @@ def ke_ma_doi(x, n=3):
 def in_ra(k, pp):
     print(f"{k['so_doan']} đoạn, {k['so_cau']} câu, {k['so_chu']} chữ (không tính đề mục và bảng)")
     if k["ngat_giua_cau"]:
-        print("\nNhiều dòng bị ngắt giữa câu, giống chữ chép từ PDF. Nhịp câu, lỗi gõ và số đoạn bên dưới không đáng tin."
-              "\n  Dùng tệp gốc, hoặc chuyển PDF bằng parse_essay.py của document-parser rồi soát tệp .md.")
+        print("\nNhiều dòng bị ngắt giữa câu, thường gặp khi chép chữ từ PDF. Nhịp câu, lỗi gõ và số đoạn bên dưới không đáng tin."
+              "\n  Soát tệp gốc, hoặc nối các dòng lại thành đoạn rồi soát lại.")
     n = k["nhip"]
     if n:
         ng = pp["nhip_cau"]["nguoi"]

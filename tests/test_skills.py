@@ -218,7 +218,8 @@ class VanBan(CoTam):
 
     def test_chu_chep_tu_pdf_va_doan_dai(self):
         ngat = [(i, "tổ kỹ thuật đã kiểm tra máy in và ghi lại", False, False) for i in range(12)]
-        self.assertTrue(sv.soat(ngat, DL, self.t / "a.txt")["ngat_giua_cau"])
+        for ten, kq in (("a.txt", True), ("a.md", True), ("a.docx", False)):
+            self.assertEqual(sv.soat(ngat, DL, self.t / ten)["ngat_giua_cau"], kq, ten)
         self.assertFalse(sv.soat([(i, "Tổ kỹ thuật đã kiểm tra máy in.", False, False) for i in range(12)], DL, self.t / "a.txt")["ngat_giua_cau"])
         self.assertEqual(self.soat("chữ " * 150, "chữ " * 151)["doan_dai"], [(1, 151)])
 
