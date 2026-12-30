@@ -14,13 +14,14 @@ import hashlib
 import json
 import re
 import sys
+import zipfile
 from collections import Counter, defaultdict
 from pathlib import Path
 
 from check_text import ngoac
 from docx_reader import Doan, Docx, LoiTep, bat, gia_tri, w
 from evaluation import nap_luat
-from inspect_docx import CANH, DON_CACH, lech_doan, nap_mau, phan_loai
+from inspect_docx import CANH, DON_CACH, co_hang_dau, khung_hien, la_bo_cuc, lech_doan, nap_mau, phan_loai, rong_trang, uoc_dong
 
 A = "{http://schemas.openxmlformats.org/drawingml/2006/main}"
 R = "{http://schemas.openxmlformats.org/officeDocument/2006/relationships}"
@@ -88,14 +89,6 @@ def ma_luoi(d):
     return next((m for m, k in d._kieu.items() if (k["ten"] or "").lower() == "table grid"), None)
 
 
-def la_bo_cuc(t, o_bia=False):
-    """Khung sắp chữ, không phải bảng số liệu: không viền và tối đa 3 hàng (chữ ký, quốc hiệu, công thức). Trên bìa thì chỉ cần một trong hai."""
-    vien = [c for ten in ("tblBorders", "tcBorders") for b in t.iter(w(ten)) for c in b]
-    co_kieu = gia_tri(t.find(f"{w('tblPr')}/{w('tblStyle')}")) not in (None, "TableNormal")
-    ngan, tron = len(t.findall(w("tr"))) <= 3, not co_kieu and all(gia_tri(c) in ("nil", "none") for c in vien)
-    return ngan or tron if o_bia else ngan and tron
-
-
 def bang_lech(d, t):
     """Lý do bảng không phải Table Grid trơn, hoặc None."""
     if gia_tri(t.find(f"{w('tblPr')}/{w('tblStyle')}")) != (ma_luoi(d) or "?"):
@@ -122,14 +115,7 @@ def can_o(d, t, luat):
     x_cua = {id(x.p): x for x in d.doan}
     chu = lambda n: " ".join(x_cua[id(p)].chu.strip() for p in n.iter(w("p")) if id(p) in x_cua).strip()
 
-    def dam(n):
-        r = [(x_cua[id(p)], z) for p in n.iter(w("p")) if id(p) in x_cua for z in x_cua[id(p)].run if x_cua[id(p)].chu_cua(z).strip()]
-        return bool(r) and all(bat(x.rp(z, "b")) for x, z in r)
-    hang = t.findall(w("tr"))
-    dau = [n for i, _, n in o if i == 0]
-    # bảng "nhãn: giá trị" không có hàng tiêu đề: cột đầu in đậm từ trên xuống
-    co_dau = len(hang) > 1 and (hang[0].find(f"{w('trPr')}/{w('tblHeader')}") is not None or all(dam(n) for n in dau if chu(n))) \
-        and not all(dam(n) for i, k, n in o if k == 0 and i)
+    co_dau = co_hang_dau(d, t)
     cot = {}
     for i, k, n in o:
         if (i or not co_dau) and chu(n):
@@ -173,13 +159,67 @@ def co_lan_lon(d, t):
     return ra
 
 
-def cach_tren(x):
-    """Khoảng trống phía trên đoạn, tính bằng twip."""
-    for g in [x.pPr, *(k["pPr"] for k in x.chuoi), x.doc._mac_dinh[0]]:
+def cach(x, phia="before", kieu_bang=None):
+    """Khoảng trống phía trên (before) hoặc dưới (after) đoạn, tính bằng twip."""
+    for g in [x.pPr, *(k["pPr"] for k in x.chuoi), kieu_bang, x.doc._mac_dinh[0]]:
         n = g.find(w("spacing")) if g is not None else None
-        if n is not None and n.get(w("before")):
-            return int(float(n.get(w("before"))))
+        if n is not None and n.get(w(phia)):
+            return int(float(n.get(w(phia))))
     return 0
+
+
+def rong_o(d, t):
+    """{ô: bề rộng tính bằng twip}. Không ghi trong tệp thì chia đều."""
+    luoi = [int(float(g.get(w("w"), "0"))) for g in t.findall(f"{w('tblGrid')}/{w('gridCol')}")]
+    ra = {}
+    so_cot = max((k for _, k, _ in cot_cua(t)), default=0) + 1
+    for _, k, n in cot_cua(t):
+        r, gop = n.find(f"{w('tcPr')}/{w('tcW')}"), int(gia_tri(n.find(f"{w('tcPr')}/{w('gridSpan')}"), mac_dinh="1"))
+        ghi = int(float(r.get(w("w"), "0"))) if r is not None and r.get(w("type")) == "dxa" else 0
+        ra[n] = ghi or sum(luoi[k:k + gop]) or rong_trang(d) // so_cot * gop
+    return ra
+
+
+def o_can_giua(d, t, luat):
+    """(các ô nên đưa về giữa theo chiều dọc, số ô nhìn thấy lệch).
+
+    Mặc định là giữa. Có hàng chứa từ hai ô nhiều dòng trở lên, hoặc một ô rất dài, thì thân bảng để ở trên cho người đọc
+    bắt đầu từ cùng một dòng. Ô đã được đặt giữa hoặc dưới thì là chủ ý, không đụng tới.
+    """
+    x_cua, rong = {x.p: x for x in d.doan}, rong_o(d, t)
+    dong = {n: sum(uoc_dong(x_cua[p], rong[n] - 216) for p in n.iter(w("p")) if p in x_cua) for n in rong}
+    dau, hang = co_hang_dau(d, t), {}
+    for i, _, n in cot_cua(t):
+        hang.setdefault(i, []).append(n)
+    than = [h for i, h in hang.items() if i or not dau]
+    song_song = any(sum(dong[n] >= luat["dong_dai"] for n in h) >= 2 or max(dong[n] for n in h) >= luat["rat_dai"] for h in than)
+    ra, lech = [], 0
+    for i, h in hang.items():
+        if song_song and not (dau and i == 0):
+            continue
+        tren = [n for n in h if gia_tri(n.find(f"{w('tcPr')}/{w('vAlign')}"), mac_dinh="top") == "top"]
+        ra += tren
+        cao = max(dong[n] for n in h)
+        lech += sum(any(p in x_cua and x_cua[p].chu.strip() for p in n.iter(w("p"))) and dong[n] < cao for n in tren)
+    return ra, lech
+
+
+def lech_dem(d, t):
+    """[(đoạn đầu, đoạn cuối)] của các ô có khoảng trống trên và dưới chữ chênh nhau, làm chữ trông không ở giữa."""
+    x_cua, ma = {x.p: x for x in d.doan}, gia_tri(t.find(f"{w('tblPr')}/{w('tblStyle')}"))
+    kieu = d._kieu.get(ma, {}).get("pPr")
+    for n in t.iter(w("tc")):
+        x = [x_cua[p] for p in n.findall(w("p")) if p in x_cua]
+        if x and any(y.chu.strip() for y in x) and abs(cach(x[0], "before", kieu) - cach(x[-1], "after", kieu)) > 30:
+            yield x[0], x[-1]
+
+
+def xep_dau_cach(d):
+    """Các đoạn đặt hai khối chữ cạnh nhau bằng dấu cách hoặc tab. Bỏ qua mục lục, công thức có số, dòng điền tay."""
+    for x in d.doan:
+        t = x.chu.strip()
+        if not x.trong_bang and not re.search(r"\.{4,}|…|_{3,}|\t\s*\(?[\d.]+\)?$", t) and re.search(r"[^\W\d_]{2,}[^\w\s]?(?: {5,}|\t[ \t]*\t)[^\W\d_]{2,}", t):
+            yield x
 
 
 def dinh_bang(d):
@@ -187,7 +227,7 @@ def dinh_bang(d):
     x_cua, bia, con = {id(x.p): x for x in d.doan}, het_bia(d), [n for n in d.than if n.tag in (w("p"), w("tbl"))]
     for t, n in zip(con, con[1:]):
         x = x_cua.get(id(n))
-        if t.tag == w("tbl") and x is not None and x.so >= bia and x.chu.strip() and not la_bo_cuc(t) and cach_tren(x) < 60:
+        if t.tag == w("tbl") and x is not None and x.so >= bia and x.chu.strip() and not la_bo_cuc(d, t) and cach(x) < 60:
             yield x
 
 
@@ -239,6 +279,23 @@ def doc_notebook(tep):
     return anh, loi
 
 
+def anh_co_san(noi):
+    """Mã băm của ảnh người dùng đưa: tệp ảnh, thư mục, hoặc ảnh nằm trong tệp Word, PowerPoint, Excel."""
+    ra = set()
+    for g in noi:
+        g = Path(g)
+        for f in ([g] if g.is_file() else sorted(x for x in g.rglob("*") if x.is_file()) if g.is_dir() else []):
+            if f.suffix.lower() in (".png", ".jpg", ".jpeg", ".gif", ".bmp", ".tif", ".tiff", ".svg", ".emf", ".wmf", ".webp"):
+                ra.add(hashlib.sha256(f.read_bytes()).hexdigest())
+            elif f.suffix.lower() in (".docx", ".pptx", ".xlsx"):
+                try:
+                    with zipfile.ZipFile(f) as z:
+                        ra |= {hashlib.sha256(z.read(m)).hexdigest() for m in z.infolist() if "/media/" in m.filename and m.file_size <= 50 << 20}
+                except (zipfile.BadZipFile, OSError, RuntimeError, NotImplementedError):
+                    continue
+    return ra
+
+
 def cac_hinh(d):
     """[(đoạn, tên tệp trong word/)] của hình trong thân bài, theo thứ tự."""
     rel = d.xml("word/_rels/document.xml.rels")
@@ -262,7 +319,7 @@ def thieu_loi(d, x):
     return not ten or not any(len(y.chu.split()) >= 12 and y not in ten and not y.cap_de_muc() for y in sau)
 
 
-def soat_trinh_bay(tep, notebook=(), mau="office/general", luat=None):
+def soat_trinh_bay(tep, notebook=(), mau="office/general", luat=None, co_san=()):
     """{mã lỗi: [ví dụ]} theo evaluation/rules.json. Căn lề, thụt dòng so với mẫu trong profiles/."""
     luat = luat or nap_luat(tep)[0]
     q, d, loi = nap_mau(mau), Docx(tep), defaultdict(list)
@@ -293,12 +350,17 @@ def soat_trinh_bay(tep, notebook=(), mau="office/general", luat=None):
         so = {x.p: x.so for x in d.doan}
         for i, t in enumerate(d.than.iter(w("tbl")), 1):
             dau = next(t.iter(w("p")), None)
-            if not la_bo_cuc(t, so.get(dau, 0) < bia) and (vi := bang_lech(d, t)):
+            if khung_hien(d, t):
+                loi["khung_hien"].append(f"bảng thứ {i}: {' / '.join(x.chu.strip() for x in d.doan if x.p in set(t.iter(w('p'))) and x.chu.strip())[:60]}")
+                continue
+            if not la_bo_cuc(d, t, so.get(dau, 0) < bia) and (vi := bang_lech(d, t)):
                 loi["bang_khac_luoi"].append(f"bảng thứ {i}: {vi}")
-            if so.get(dau, 0) >= bia and not la_bo_cuc(t) and (sai := lech_o(d, t, luat["o_bang"])):
-                n, x, can = sai[0]
-                loi["o_bang"].append(f"bảng thứ {i}: {len(sai)} ô, ví dụ “{x.chu.strip()[:25]}” nên căn {CANH[can]}")
-            if so.get(dau, 0) >= bia and not la_bo_cuc(t):
+            if so.get(dau, 0) >= bia and not la_bo_cuc(d, t):
+                if sai := lech_o(d, t, luat["o_bang"]):
+                    n, x, can = sai[0]
+                    loi["o_bang"].append(f"bảng thứ {i}: {len(sai)} ô, ví dụ “{x.chu.strip()[:25]}” nên căn {CANH[can]}")
+                if lech := o_can_giua(d, t, luat["o_bang"])[1]:
+                    loi["o_doc"].append(f"bảng thứ {i}: {lech} ô ngắn nằm sát mép trên cạnh ô nhiều dòng")
                 loi["co_o_bang"] += [f"bảng thứ {i}: “{x.chu.strip()[:30]}” cỡ {c:g}, cả cột cỡ {chung:g}" for x, c, chung in co_lan_lon(d, t)]
         for x, loai, cap, _ in phan_loai(d):
             can = (q.get("de_muc", {}).get(str(cap), {}) if cap else q.get("than_bai", {}) if loai == "than_bai" else {}).get("can")
@@ -306,10 +368,12 @@ def soat_trinh_bay(tep, notebook=(), mau="office/general", luat=None):
             if can and {"start": "left", "end": "right"}.get(nay, nay) != can and (cap or len(x.chu.strip()) > 60):
                 loi["can_doan"].append(f"đoạn {x.so} nên căn {CANH[can]}: {x.chu.strip()[:40]}")
         for ma, x, *_ in lech_doan(d, q):
-            loi["danh_sach" if ma == "danh_sach" else "thut"].append(f"đoạn {x.so}: {x.chu.strip()[:40] or 'hình'}")
+            loi[{"danh_sach": "danh_sach", "cau_dan": "cau_dan_ds"}.get(ma, "thut")].append(f"đoạn {x.so}: {x.chu.strip()[:40] or 'hình'}")
+        loi["xep_dau_cach"] = [f"đoạn {x.so}: {' '.join(x.chu.split())[:60]}" for x in xep_dau_cach(d)]
         loi["bang_dinh_chu"] = [f"đoạn {x.so}: {x.chu.strip()[:40]}" for x in dinh_bang(d)]
         anh, trong_hinh = doc_notebook(notebook)
         loi.update(trong_hinh)
+        cua_ho = anh_co_san(co_san)
         for i, (x, ten) in enumerate(cac_hinh(d), 1):
             nhan = f"hình thứ {i} ({Path(ten).name})"
             if thieu_loi(d, x):
@@ -321,7 +385,10 @@ def soat_trinh_bay(tep, notebook=(), mau="office/general", luat=None):
             if ten.startswith("charts/"):
                 loi["hinh_ngoai_notebook"].append(nhan + ", biểu đồ của Word")
                 continue
-            if hashlib.sha256(b).hexdigest() not in anh:
+            ma = hashlib.sha256(b).hexdigest()
+            if ma in cua_ho:
+                continue  # ảnh của người dùng: giữ nguyên, không chấm cách vẽ
+            if ma not in anh:
                 loi["hinh_ngoai_notebook"].append(nhan)
             elif co_mau(b) is False:
                 loi["hinh_khong_mau"].append(nhan)
@@ -337,9 +404,9 @@ def soat_trinh_bay(tep, notebook=(), mau="office/general", luat=None):
     return {k: loi[k] for k in luat["loi"] if loi[k]}, luat
 
 
-def cham(tep, notebook=(), mau="office/general", rieng=None):
+def cham(tep, notebook=(), mau="office/general", rieng=None, co_san=()):
     luat, f, doi = nap_luat(tep, rieng)
-    loi, luat = soat_trinh_bay(tep, notebook, mau, luat)
+    loi, luat = soat_trinh_bay(tep, notebook, mau, luat, co_san)
     muc = [dict(ma=k, **{a: luat["loi"][k][a] for a in ("ten", "muc", "sua")}, so=len(v), vi_du=v,
                 tru=min(luat["loi"][k]["tru"] * len(v), luat["loi"][k]["toi_da"])) for k, v in loi.items()]
     muc.sort(key=lambda x: (x["muc"] != "CAO", -x["tru"]))
@@ -352,13 +419,14 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("tep", type=Path)
     p.add_argument("--notebook", type=Path, nargs="*", default=[], help="notebook .ipynb đã chạy, nơi tạo ra các hình")
+    p.add_argument("--own-figures", type=Path, nargs="*", default=[], help="ảnh, thư mục hoặc tệp Word có hình của người dùng; các hình này không bị chấm cách vẽ")
     p.add_argument("--profile", default="office/general", help="mẫu căn lề, thụt dòng; mặc định %(default)s")
     p.add_argument("--rules", type=Path, help="tệp evaluation riêng; mặc định tìm evaluation.json gần tài liệu")
     p.add_argument("--strict", action="store_true")
     p.add_argument("--json", action="store_true")
     a = p.parse_args()
     try:
-        k = cham(a.tep, a.notebook, a.profile, a.rules)
+        k = cham(a.tep, a.notebook, a.profile, a.rules, a.own_figures)
     except (LoiTep, OSError, ValueError) as e:
         sys.exit(f"Lỗi: {e}")
     if a.json:

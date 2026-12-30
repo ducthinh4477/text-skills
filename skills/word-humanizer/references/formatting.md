@@ -30,6 +30,7 @@ python3 scripts/render_pages.py out.docx -o pages/
 | Nửa trang trống | Hình hoặc bảng lớn bị đẩy sang trang sau | Thu hình, hoặc đưa đoạn chữ phía sau lên trước hình |
 | Đề mục nằm cuối trang | Kiểu đề mục mất "Keep with next" | Bật lại trong kiểu Heading |
 | Số trang mục lục sai | Mục lục chưa cập nhật | Trong Word: Ctrl+A rồi F9 |
+| Quốc hiệu bị xuống hai dòng | Cột phải hẹp hoặc chữ to | Nới cột phải, thu cột trái, hoặc giảm chữ xuống cỡ 12 |
 | Chữ thành ô vuông | Máy đổi PDF thiếu phông | Xuất PDF từ Word để xem, tệp gốc có thể vẫn đúng |
 
 LibreOffice ngắt trang gần giống Word, không giống hẳn. Cần số trang chính xác thì xuất PDF từ Word rồi đưa tệp PDF vào `render_pages.py`.
@@ -61,11 +62,50 @@ LibreOffice ngắt trang gần giống Word, không giống hẳn. Cần số tr
 | Cột số dài hơn 7 ký tự như tiền | Phải, để các hàng đơn vị thẳng nhau |
 | Cột chữ dài, và cột đầu ghi tên hàng | Trái |
 | Danh sách | Dấu ở 0,63 cm, chữ ở 1,27 cm |
+| Câu dẫn một dòng ngay trên danh sách | Trái, sát lề |
 | Đoạn ngay sau bảng | Cách bảng 6 pt, không dính vào viền |
 
-`format_docx.py` tự xếp theo bảng này (`body`, `headings`, `indent`, `cell-align`), tính theo cả cột chứ không theo từng ô. Mẫu của cơ quan, trường quy định khác thì ghi vào tệp trong `profiles/`: `can`, `thut`, `danh_sach`.
+Vì sao câu dẫn sát lề: "Đội thi cam kết:" chỉ có một dòng, thụt 1,27 cm thì nằm sâu hơn cả dấu gạch bên dưới, nhìn như câu dẫn thuộc về danh sách. Câu dẫn dài từ hai dòng trở lên là một đoạn văn, vẫn thụt đầu dòng. Danh sách nằm ngay dưới đề mục thì không cần thêm câu dẫn.
+
+`format_docx.py` tự xếp theo bảng này (`body`, `headings`, `indent`, `cell-align`), tính theo cả cột chứ không theo từng ô. Mẫu của cơ quan, trường quy định khác thì ghi vào tệp trong `profiles/`: `can`, `thut`, `danh_sach`. Bỏ `cau_dan` khỏi `danh_sach` thì câu dẫn thụt như đoạn văn.
+
+### Trong ô bảng: trên, giữa hay dưới
+
+| Căn dọc | Khi nào |
+|---|---|
+| Giữa, dùng cho hầu hết bảng | Hàng tiêu đề; ô ngắn đứng cạnh ô nhiều dòng, để mắt dò ngang không bị lệch |
+| Trên | Một hàng có từ hai ô dài khoảng năm dòng trở lên, hoặc một ô dài trên mười dòng. Người đọc phải bắt đầu các ô từ cùng một dòng. Cả thân bảng cùng để trên, trừ hàng tiêu đề |
+| Dưới, rất hiếm | Hàng tiêu đề có ô một dòng, ô ba dòng mà bên dưới là cột số; dòng ghi tên dưới chỗ ký. Script không tự đặt, và không đổi ô người viết đã đặt |
+
+Khoảng trống trong bảng:
+
+- Chữ không chạm viền: chừa trên và dưới khoảng 0,07 cm, hai bên 0,19 cm.
+- Trên và dưới bằng nhau. Đoạn trong ô còn giữ "After 8 pt" của thân bài thì chữ bị đẩy lên, căn giữa vẫn trông lệch.
+- Giãn dòng đơn trong ô, kể cả khi thân bài giãn 1,5.
+- Cột nhiều chữ được rộng hơn, cột mã, số thu vừa đủ một dòng. Ô cao quá sáu dòng trong khi cột bên còn trống nhiều thì chia lại bề rộng cột trước khi giảm cỡ chữ. Phần này làm tay, script không tự đổi.
+
+`--scope cell-align` làm hai ý đầu, `--scope tables` làm giãn dòng. Ngưỡng nằm ở `o_bang` trong `evaluation/rules.json`: `dong_dai`, `rat_dai`, `dem_doc`.
+
+### Bảng ẩn viền để xếp chữ
+
+Dùng bảng một hàng, nhiều cột rồi chọn **No Border** khi có hai khối chữ phải đứng cạnh nhau và mỗi khối tự căn riêng. Đừng canh bằng dấu cách hay tab: đổi phông hoặc sửa một chữ là lệch.
+
+| Nên dùng | Không dùng |
+|---|---|
+| Tên cơ quan bên trái, quốc hiệu bên phải | Đoạn văn, danh sách bình thường |
+| Hai, ba chỗ ký tên cạnh nhau | Số liệu cần so sánh: để viền Table Grid |
+| Logo cạnh tên đơn vị; ảnh cạnh thông tin | Hồ sơ nộp qua cổng có máy đọc tự động, như CV: máy có thể đọc sai thứ tự ô |
+| Nhãn và nội dung nhiều dòng: "Kính gửi", "Địa chỉ" | Chỉ một khối chữ cần căn giữa: dùng căn giữa của đoạn |
+
+Cách đặt cho quốc hiệu trên khổ A4, lề trái 3 cm và phải 2 cm, chữ cỡ 12: cột trái 6,8 cm, cột phải 9,2 cm, lề trái và phải của ô 0,05 cm, cả hai căn giữa. Dòng quốc hiệu phải nằm trọn một dòng; chữ cỡ 13 thì riêng cột phải cần 9,7 cm, tên đơn vị dài thì ngắt dòng theo ý. Chữ trong bảng này theo cỡ thân bài, không theo cỡ chữ của bảng số liệu.
+
+`check_style.py` nhắc khi bảng quốc hiệu, chữ ký còn hiện viền, hoặc khi hai khối chữ được canh bằng dấu cách. `format_docx.py --scope table-grid` ẩn viền giúp, `--scope table-rows` giữ khối chữ ký cùng trang với đoạn phía trên. Bảng đã ẩn viền thì script để yên, trừ khi ngay trên nó có dòng "Bảng 2.1".
 
 ### Vẽ hình
+
+Hình vẽ ra là **bản nháp để người dùng sửa**, ý trong đầu họ có thể khác. Trước khi vẽ sơ đồ, nói lại bằng một, hai dòng chữ: gồm khối nào, nối ra sao, ví dụ `Nhận hồ sơ → Đủ giấy tờ? → Duyệt; thiếu thì trả lại`. Họ vắng mặt thì cứ vẽ, và ghi dòng đó vào tin nhắn giao bài để họ chỉ ra chỗ sai.
+
+Thứ tự ưu tiên: hình người dùng đưa, rồi mẫu vẽ của họ, rồi mẫu có sẵn. Hình của họ giữ nguyên, không vẽ lại cho giống mẫu, và không bị trừ điểm khi thêm `--own-figures`. `change_report.py` tự nhận ra hình nằm trong bản gốc hoặc tài liệu đã gửi. Mẫu có sẵn không hợp thì viết ô mới trong notebook. Các loại hình và cách thêm mẫu riêng: `templates/README.md`.
 
 Hình tự vẽ phải tạo từ notebook, để ai cũng chạy lại được và số trong hình có chỗ đối chiếu:
 
@@ -77,7 +117,7 @@ cd <ws>/output && python3 -m nbconvert --to notebook --execute --inplace figures
 - Chèn nguyên tệp trong `figures/` vào Word. `check_style.py` so mã băm của ảnh với ảnh notebook in ra, chụp lại hoặc nén lại là không khớp.
 - Trong hình chỉ có tên trục, đơn vị, tên nhóm, tên khối, con số. **Không tiêu đề, không ghi chú, không mũi tên kèm lời, không nguồn.**
 - Chữ màu đen. Khối, mũi tên, cột, đường có màu; thêm gạch chéo, kiểu nét để in đen trắng vẫn phân biệt được.
-- Khối trong sơ đồ không đánh số, không ghi "Bước 1", "GĐ 1". Dùng hàm `so_do([...], "figure-3")` có sẵn.
+- Khối trong sơ đồ không đánh số, không ghi "Bước 1", "GĐ 1". Hàm `so_do` có sẵn vẽ được một hàng, nhiều hàng, có nhánh và có vòng quay lại.
 - Câu ngay trước hình kết bằng dấu hai chấm, không viết "như minh họa trên Hình 7.1":
 
 ```text

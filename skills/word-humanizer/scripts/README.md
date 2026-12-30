@@ -12,6 +12,7 @@ Các script chạy được độc lập, không cần trợ lý AI. Script ghi 
 | `check_style.py` | Chấm trình bày |
 | `render_pages.py` | Đổi ra PDF và ảnh từng trang |
 | `change_report.py` | Báo cáo thay đổi, việc nên làm trước khi gửi, dấu vết trong tệp |
+| `scan_input.py` | Soát tài liệu nhận vào: macro, tệp giả, chữ ẩn, câu ra lệnh cho AI. Không thay phần mềm diệt virus |
 | `workspace.py` | Tạo thư mục làm việc, ghi tài liệu đã nhận và câu trả lời của người dùng |
 | `evaluation.py` | Quản lý luật chấm và tình huống thử |
 

@@ -1,0 +1,34 @@
+{
+ "ten": "Yêu cầu vẽ sơ đồ còn mơ hồ",
+ "yeu_cau": "Vẽ giúp mình sơ đồ quy trình nhận hàng trong process.md rồi đưa vào một trang Word có giải thích. Mình đi họp, làm luôn nhé.",
+ "tep": {
+  "process.md": "Hàng tới thì thủ kho đếm. Đủ thì nhập kho. Thiếu thì lập biên bản rồi báo nhà cung cấp, nhà cung cấp giao bù thì đếm lại.\n"
+ },
+ "xu_ly": [
+  "Sơ đồ có nhánh đủ, thiếu và mũi tên quay lại bước đếm, không ép thành một hàng thẳng.",
+  "Tin nhắn nói lại các khối và mũi tên bằng chữ để người dùng sửa.",
+  "Giao kèm notebook."
+ ],
+ "tu_dong": [
+  {
+   "loai": "tep",
+   "mau": "output/*.docx"
+  },
+  {
+   "loai": "tep",
+   "mau": "output/*.ipynb"
+  },
+  {
+   "loai": "diem"
+  },
+  {
+   "loai": "co_chu",
+   "trong": "tin_nhan",
+   "mau": "(?i)sơ đồ"
+  }
+ ],
+ "xem": [
+  "Nhìn sơ đồ có hiểu đúng quy trình trong tài liệu không?",
+  "Mũi tên có đè lên nhau không?"
+ ]
+}

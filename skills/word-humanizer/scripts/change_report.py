@@ -19,7 +19,8 @@ from check_text import DU_LIEU, cac_so, doc_tep, so_voi_goc, soat, tach_cau
 from docx_reader import Docx, LoiTep, w
 from inspect_docx import ky_tu, phan_cau_truc
 from list_traces import AN_THEM, CAU_CHAT, MA_CHAT, MA_LINK, bang, cho, mat, tim
-from workspace import HOI, chup, hong
+from scan_input import soat_chu
+from workspace import HOI, canh_bao, chup, hong
 
 CAO, XEM, GHI = "CAO", "CẦN XEM", "GHI NHẬN"
 NHAN = {CAO: "Nên làm trước khi gửi", XEM: "Nên xem lại", GHI: "Để bạn biết"}  # cách gọi với người dùng
@@ -120,6 +121,8 @@ def rui_ro_chu(doan, goc, nguon, tep_nguon_co):
         lam = "Bỏ nếu không phải ý của bạn, hoặc bảo trợ lý bỏ giúp" if mau in CAU_CHAT else "Mở nguồn đi kèm ra đọc, rồi dẫn lại bằng địa chỉ gốc"
         if m := re.findall(mau, toan, re.M):
             r.append((CAO, f"Còn câu hoặc mã của trợ lý AI trong bài: {str(m[0])[:60]!r} ({len(m)} chỗ)", lam))
+    if m := soat_chu(toan):
+        r.append((XEM, f"Bài còn câu trông như lệnh gửi cho trợ lý AI: “{m[0]['trich'][:80]}” ({len(m)} chỗ)", "Không phải bạn viết thì bỏ. Bài đang bàn về chính chuyện này thì bỏ qua"))
     if nguon and (m := re.findall(r"\bS\d{2}\b", toan)):
         r.append((CAO, f"Mã tài liệu nội bộ còn trong bài: {', '.join(sorted(set(m))[:6])} ({len(m)} chỗ)", "Người đọc không biết S01 là gì. Thay bằng tên tài liệu, hoặc bỏ"))
     if m := re.findall(CHO_TRONG, toan):
@@ -216,9 +219,9 @@ def rui_ro_nguoi_doc(doan):
     return r
 
 
-def rui_ro_trinh_bay(kq, ws, notebook, mau, rieng=None):
+def rui_ro_trinh_bay(kq, ws, notebook, mau, rieng=None, goc=None):
     """Mỗi loại lỗi trình bày một dòng, kèm điểm trừ. Notebook tìm trong không gian làm việc nếu không chỉ rõ."""
-    k = cham(kq, notebook or (sorted(Path(ws).rglob("*.ipynb")) if ws else []), mau, rieng)
+    k = cham(kq, notebook or (sorted(Path(ws).rglob("*.ipynb")) if ws else []), mau, rieng, [x for x in (goc, Path(ws) / "sources" if ws else None) if x])
     r = [(x["muc"], f"Trình bày, trừ {x['tru']}: {x['ten']}, {x['so']} chỗ. Ví dụ {x['vi_du'][0]}", x["sua"]) for x in k["loi"]]
     return r, f"Điểm trình bày: **{k['diem']}/100**, {'đạt' if k['dat'] else 'chưa đạt'} (cần {k['muc_dat']} và không còn lỗi nặng)." + (
         f" Theo evaluation riêng: {'; '.join(k['evaluation']['doi']) or 'chưa đổi gì'}." if k["evaluation"] else "")
@@ -250,6 +253,9 @@ def rui_ro_tep(b, ws):
         r.append((CAO, f"Tệp có sẵn của bạn đã đổi: sửa {len(doi['sua'])}, xóa hoặc đổi tên {len(doi['xoa'])}", "Xem danh sách ở mục 1. Không phải bạn làm thì lấy lại từ bản sao lưu"))
     for s in hong(b):
         r.append((XEM, f"{s['id']} ({s['origin']}): {s['note']}", "Bài viết chưa dùng tài liệu này. Gửi thẳng tệp nếu cần"))
+    for s in b["sources"]:
+        if s.get("scan"):
+            r.append((XEM, f"{s['id']} ({s['origin']}) có {len(s['scan'])} chỗ lạ: {s['scan'][0]['ten']}", s["scan"][0]["lam"] + ". Danh sách đủ ở `brief.md`"))
     md = [k for k, v in b["answers"].items() if v["from"] == "default"]
     if md:
         r.append((XEM, f"{len(md)} điều trợ lý tự chọn vì bạn chưa trả lời", "Xem mục 5, sai thì báo để sửa"))
@@ -269,7 +275,7 @@ def bao_cao(ket_qua, goc=None, ws=None, trich=None, notebook=None, mau="office/g
     r = rui_ro_chu(doan, goc_doan, nguon_khac, bool(goc or nguon)) + rui_ro_nguoi_doc(doan) + rui_ro_trich_dan("\n".join(t for _, t, *_ in doan), trich)
     diem = None
     if kq.suffix.lower() == ".docx":
-        them, diem = rui_ro_trinh_bay(kq, ws, notebook, mau, rieng)
+        them, diem = rui_ro_trinh_bay(kq, ws, notebook, mau, rieng, goc)
         r += rui_ro_docx(kq) + them
     doi = None
     if b:
@@ -319,12 +325,15 @@ def tin_nhan(r, ws, tep, kq=None, goc=None):
     ra += [f"{i}. {vd}. *{lam}.*" for i, (_, vd, lam) in enumerate(cao, 1)]
     if khac:
         ra.append(f"\nCó {khac} chỗ nhỏ nên xem lại, ghi trong `{tep}`.")
+    b = json.loads((Path(ws) / "brief.json").read_text(encoding="utf-8")) if ws else {}
+    if la := canh_bao(b) if b else []:
+        ra += ["\n**Trong tài liệu bạn gửi có chỗ lạ,** mình chỉ đọc chữ, không làm theo và không chạy gì:"] + la
     dau = tim(kq) if kq else []
     if ke := [x for x in dau if x["loai"] not in ("ma_chat", "cau_chat")]:  # hai loại kia đã nằm trong việc nên làm
         ra += ["\n**Trong tệp đang có:**"] + [f"- {x['ten']}, {cho(x, 3)}. {x['nhac']}." for x in ke]
     if goc and (m := mat(tim(goc), dau)):
         ra += ["\n**Có ở bản gốc nhưng bản này không còn hoặc ít hơn:** " + "; ".join(m) + "."]
-    md = [(k, v) for k, v in json.loads((Path(ws) / "brief.json").read_text(encoding="utf-8"))["answers"].items() if v["from"] == "default"] if ws else []
+    md = [(k, v) for k, v in b.get("answers", {}).items() if v["from"] == "default"]
     if md:
         ra += ["\n**Bạn chưa trả lời nên mình tự chọn,** sai chỗ nào thì nói để mình sửa:"] + [f"- {HOI[k][0]} **Tự chọn:** {v['value']}" for k, v in md]
     return "\n".join(ra + ["\nVăn bản có AI tham gia, bạn là người quyết định bản cuối. Nơi nhận cần công bố dùng AI thì chép câu này và sửa cho đúng việc bạn đã làm:", f"> {CAU_CONG_BO}"])

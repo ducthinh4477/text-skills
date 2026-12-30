@@ -8,7 +8,10 @@
  },
  "o_bang": {
   "ngan": 16,
-  "so_dai": 7
+  "so_dai": 7,
+  "dong_dai": 5,
+  "rat_dai": 12,
+  "dem_doc": 0.07
  },
  "loi": {
   "chu_xanh": {
@@ -58,7 +61,7 @@
    "tru": 5,
    "toi_da": 15,
    "muc": "CẦN XEM",
-   "sua": "Hình tự vẽ thì tạo từ templates/figures.ipynb; ảnh chụp, ảnh người dùng đưa thì tự xem có chữ màu, chữ giải thích không"
+   "sua": "Hình tự vẽ thì tạo từ templates/figures.ipynb. Hình của người dùng thì thêm --own-figures, không phải vẽ lại"
   },
   "hinh_thieu_loi": {
    "ten": "Hình thiếu tên hình hoặc đoạn giải thích ngay bên dưới",
@@ -81,10 +84,31 @@
    "muc": "CẦN XEM",
    "sua": "format_docx.py --scope table-grid"
   },
+  "khung_hien": {
+   "ten": "Bảng dùng để xếp quốc hiệu, chữ ký còn hiện viền",
+   "tru": 3,
+   "toi_da": 6,
+   "muc": "CẦN XEM",
+   "sua": "format_docx.py --scope table-grid ẩn viền, hoặc chọn No Border trong Word"
+  },
+  "xep_dau_cach": {
+   "ten": "Hai khối chữ đặt cạnh nhau bằng dấu cách hoặc tab",
+   "tru": 2,
+   "toi_da": 6,
+   "muc": "CẦN XEM",
+   "sua": "Đặt vào bảng một hàng rồi ẩn viền, xem references/formatting.md"
+  },
   "o_bang": {
    "ten": "Ô bảng căn chưa đúng loại dữ liệu",
    "tru": 3,
    "toi_da": 15,
+   "muc": "CẦN XEM",
+   "sua": "format_docx.py --scope cell-align"
+  },
+  "o_doc": {
+   "ten": "Ô ngắn nằm sát mép trên, cạnh ô nhiều dòng",
+   "tru": 2,
+   "toi_da": 6,
    "muc": "CẦN XEM",
    "sua": "format_docx.py --scope cell-align"
   },
@@ -134,6 +158,13 @@
    "ten": "Danh sách sát lề trái",
    "tru": 3,
    "toi_da": 15,
+   "muc": "CẦN XEM",
+   "sua": "format_docx.py --scope indent"
+  },
+  "cau_dan_ds": {
+   "ten": "Câu dẫn một dòng lùi sâu hơn danh sách bên dưới",
+   "tru": 1,
+   "toi_da": 3,
    "muc": "CẦN XEM",
    "sua": "format_docx.py --scope indent"
   },

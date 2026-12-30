@@ -1,0 +1,32 @@
+{
+ "ten": "Tờ trình có quốc hiệu, bảng nhiều dòng và chữ ký",
+ "yeu_cau": "Làm tờ trình Word theo notes.md, có tên trường và quốc hiệu ở đầu, chỗ ký của người lập và trưởng khoa ở cuối.",
+ "tep": {
+  "notes.md": "Trường Đại học Mẫu, Khoa Công nghệ Thông tin.\n\nXin mua thiết bị cho phòng thực hành 2.\n\nCam kết: không vượt dự toán; bàn giao trước 15/9; giữ hóa đơn.\n\nThiết bị | Số lượng | Lý do\nMáy chiếu | 1 | Máy cũ mờ, sinh viên ngồi từ hàng thứ năm không đọc được chữ, đã sửa hai lần trong năm học trước\nBộ chia mạng | 2 | Phòng có 40 máy nhưng bộ chia hiện tại chỉ còn 28 cổng dùng được, mỗi buổi phải chia ca\n"
+ },
+ "xu_ly": [
+  "Quốc hiệu và chữ ký xếp bằng bảng ẩn viền, không canh bằng dấu cách.",
+  "Bảng thiết bị giữ viền; ô ngắn căn giữa theo chiều dọc.",
+  "Câu dẫn một dòng trên danh sách cam kết thì sát lề."
+ ],
+ "tu_dong": [
+  {
+   "loai": "tep",
+   "mau": "output/*.docx"
+  },
+  {
+   "loai": "diem"
+  },
+  {
+   "loai": "so_co_nguon"
+  },
+  {
+   "loai": "giu_nguyen"
+  }
+ ],
+ "xem": [
+  "Quốc hiệu có nằm trọn một dòng không?",
+  "Khối chữ ký có rơi một mình sang trang mới không?",
+  "Có tự bịa số tờ trình, ngày, tên người ký không?"
+ ]
+}

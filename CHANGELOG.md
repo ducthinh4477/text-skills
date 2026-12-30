@@ -1,5 +1,15 @@
 # Thay đổi
 
+## 2.9.0 (30/12/2026)
+
+- `scan_input.py`: soát tài liệu nhận vào trước khi đọc, gồm macro, tệp giả dạng, liên kết tải ngoài, chữ ẩn, câu ra lệnh cho AI. `workspace.py add` tự gọi; trợ lý chỉ đọc chữ, báo một lần rồi làm tiếp.
+- Căn dọc trong ô bảng: mặc định giữa, để trên khi hai cột chữ dài đọc song song, giữ nguyên ô đã đặt dưới. Chừa khoảng trống đều giữa chữ và viền, giãn dòng đơn trong ô. Trước đây bảng căn ngang đúng thì bị bỏ qua phần căn dọc.
+- Bảng ẩn viền để xếp quốc hiệu, chữ ký, nhãn và nội dung: nhận ra và để yên; còn hiện viền thì nhắc và tự ẩn. Nhắc khi canh chữ bằng dấu cách, tab. Khối chữ ký không rơi một mình sang trang mới.
+- **Đổi hành vi:** câu dẫn một dòng ngay trên danh sách sát lề, không thụt 1,27 cm. Bỏ `cau_dan` trong mẫu thì về cách cũ.
+- `so_do` vẽ được nhiều hàng, có nhánh, vòng quay lại. Thêm mẫu thanh ngang, tiến độ. Hình của người dùng không bị chấm cách vẽ. `templates/README.md` chỉ cách thêm mẫu riêng.
+- Sửa lỗi đoạn ngắn không được đổi giãn dòng nên thưa hơn đoạn dài.
+- Bốn luật chấm mới, ba tình huống thử mới.
+
 ## 2.8.0 (30/12/2026)
 
 - Giao bài theo thứ tự văn bản, việc nên làm, dấu vết trong tệp, câu công bố dùng AI viết sẵn. Lời nhắc nói một lần, kèm cách làm, không bắt xác nhận.

@@ -10,6 +10,13 @@ SO = f"""<w:numbering {NS}><w:abstractNum w:abstractNumId="0"><w:lvl w:ilvl="0">
 <w:abstractNum w:abstractNumId="1"><w:lvl w:ilvl="0"><w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="[%1]"/></w:lvl></w:abstractNum>
 <w:num w:numId="1"><w:abstractNumId w:val="0"/></w:num><w:num w:numId="2"><w:abstractNumId w:val="1"/></w:num></w:numbering>"""
 
+OD = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+QUAN_HE = '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">{}</Relationships>'
+LOAI = ('<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="xml" ContentType="application/xml"/>'
+        '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="png" ContentType="image/png"/>'
+        + "".join(f'<Override PartName="/word/{t}.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.{l}+xml"/>'
+                  for t, l in (("document", "document.main"), ("styles", "styles"), ("numbering", "numbering"))) + "</Types>")
+
 
 def p(chu, kieu=None, so=None, rpr="", cap=0):
     k = f'<w:pStyle w:val="{kieu}"/>' if kieu else ""
@@ -21,10 +28,17 @@ def bang(*hang):
     return "<w:tbl>" + "".join("<w:tr>" + "".join(f"<w:tc>{p(o)}</w:tc>" for o in h) + "</w:tr>" for h in hang) + "</w:tbl>"
 
 
-def tao(duong_dan, *than, le=(1134, 1134, 1701, 1134), mo_ta="", truoc=""):
+def tao(duong_dan, *than, le=(1134, 1134, 1701, 1134), mo_ta="", truoc="", anh=None):
     t, d, tr, ph = le
     sect = f'<w:sectPr><w:pgSz w:w="11906" w:h="16838"/><w:pgMar w:top="{t}" w:bottom="{d}" w:left="{tr}" w:right="{ph}"/></w:sectPr>'
     with zipfile.ZipFile(duong_dan, "w") as z:
+        z.writestr("[Content_Types].xml", LOAI)  # nhờ ba phần này mà Word, LibreOffice mở được để xem bằng mắt
+        z.writestr("_rels/.rels", QUAN_HE.format(f'<Relationship Id="r1" Type="{OD}/officeDocument" Target="word/document.xml"/>'))
+        z.writestr("word/_rels/document.xml.rels", QUAN_HE.format("".join(
+            f'<Relationship Id="{i}" Type="{OD}/{t}" Target="{dich}"/>'
+            for i, t, dich in [("k1", "styles", "styles.xml"), ("k2", "numbering", "numbering.xml")] + ([("r1", "image", "media/image1.png")] if anh else []))))
+        if anh:
+            z.writestr("word/media/image1.png", anh)
         z.writestr("word/document.xml", f'{truoc}<w:document {NS}><w:body>{"".join(than)}{sect}</w:body></w:document>')
         z.writestr("word/styles.xml", KIEU)
         z.writestr("word/numbering.xml", SO)

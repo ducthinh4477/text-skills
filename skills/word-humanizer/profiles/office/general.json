@@ -33,7 +33,8 @@
   "thut": 1.27
  },
  "bang": {
-  "co": 11
+  "co": 11,
+  "gian_dong": 1.0
  },
  "ten_bang": {
   "co": 12,
@@ -49,6 +50,7 @@
  },
  "danh_sach": {
   "dau": 0.63,
-  "chu": 1.27
+  "chu": 1.27,
+  "cau_dan": 0
  }
 }

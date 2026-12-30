@@ -24,10 +24,10 @@ from collections import Counter
 from pathlib import Path
 from xml.parsers import expat
 
-from check_style import PHAN_CHU, bang_lech, cac_phan, co_than, dinh_bang, het_bia, la_bo_cuc, la_nghieng_nho, lech_o, ma_luoi
+from check_style import PHAN_CHU, bang_lech, cac_phan, co_than, dinh_bang, het_bia, la_nghieng_nho, lech_dem, lech_o, ma_luoi, o_can_giua
 from docx_reader import Docx, LoiTep, bat, gia_tri, w
 from evaluation import nap_luat
-from inspect_docx import DON_CACH, TEN_LE, TEN_LOAI, co_hinh, dich, lech_doan, nap_mau, phan_loai, quy_cach
+from inspect_docx import CHU_KY, DON_CACH, TEN_LE, TEN_LOAI, co_hinh, dich, khung_hien, la_bo_cuc, lech_doan, nap_mau, phan_loai, quy_cach
 
 PHAM_VI = ("margins", "font", "headings", "captions", "tables", "table-rows", "body", "references", "black-white", "table-grid", "italics", "cell-align", "indent")
 PHAN = {"ten_bang": "captions", "ten_hinh": "captions", "bang": "tables", "than_bai": "body", "tai_lieu_tham_khao": "references"}
@@ -41,12 +41,16 @@ PPR = ("pStyle keepNext keepLines pageBreakBefore framePr widowControl numPr sup
 TBLPR = ("tblStyle tblpPr tblOverlap bidiVisual tblStyleRowBandSize tblStyleColBandSize tblW jc tblCellSpacing tblInd tblBorders shd tblLayout "
          "tblCellMar tblLook tblCaption tblDescription tblPrChange").split()
 TCPR = "cnfStyle tcW gridSpan hMerge vMerge tcBorders shd noWrap tcMar textDirection tcFitText vAlign hideMark".split()
-TEN_LECH = {"thut": "thân bài: thụt đầu dòng", "danh_sach": "danh sách: lùi vào giữa khoảng tab", "hinh": "hình: căn giữa", "ten": "tên hình, tên bảng: bỏ thụt để vào giữa"}
+TEN_LECH = {"thut": "thân bài: thụt đầu dòng", "danh_sach": "danh sách: lùi vào giữa khoảng tab", "cau_dan": "câu dẫn một dòng: sát lề, danh sách lùi vào bên dưới", "hinh": "hình: căn giữa", "ten": "tên hình, tên bảng: bỏ thụt để vào giữa"}
 TABLE_GRID = ('<w:style w:type="table" w:styleId="TableGrid"><w:name w:val="Table Grid"/><w:uiPriority w:val="39"/><w:pPr><w:spacing w:after="0" w:line="240" '
               'w:lineRule="auto"/></w:pPr><w:tblPr><w:tblInd w:w="0" w:type="dxa"/><w:tblBorders>'
               + "".join(f'<w:{c} w:val="single" w:sz="4" w:space="0" w:color="auto"/>' for c in ("top", "left", "bottom", "right", "insideH", "insideV"))
               + '</w:tblBorders><w:tblCellMar><w:top w:w="0" w:type="dxa"/><w:left w:w="108" w:type="dxa"/><w:bottom w:w="0" w:type="dxa"/>'
               '<w:right w:w="108" w:type="dxa"/></w:tblCellMar></w:tblPr></w:style>').encode()
+
+
+CANH_BANG = ("top", "left", "bottom", "right", "insideH", "insideV")
+KHONG_VIEN = "<w:tblBorders>" + "".join(f'<w:{c} w:val="nil"/>' for c in CANH_BANG) + "</w:tblBorders>"
 
 
 class Nut:
@@ -256,7 +260,9 @@ def sua_than(d, q, pv, b):
             s.them(p, "pPr", "jc", f'<w:jc w:val="{y["can"]}"/>')
             dem[f"{nhan}: căn lề"] += 1
         g = x.gian_dong()
-        moi = dich(g, q["gian_dong"]) if loai == "than_bai" and g is not None and "gian_dong" in q and len(x.chu.strip()) > 60 else None
+        moi = dich(g, q["gian_dong"]) if loai == "than_bai" and g is not None and "gian_dong" in q else None
+        if loai == "bang" and g is not None and g > y.get("gian_dong", g) + 0.15:
+            moi = y["gian_dong"]  # bảng giãn dòng như thân bài thì chữ rời rạc và hàng cao gấp rưỡi
         if moi is not None:
             pp = p.tim("w:pPr")
             cu = pp.tim("w:spacing") if pp else None
@@ -297,6 +303,13 @@ def sua_bang(d, s, P, dem):
     for t in s.goc.duyet("w:tbl"):
         hang = [c for c in t.con if c.ten == "w:tr"]
         dau = next(t.duyet("w:p"), None)
+        # khối chữ ký không được rơi một mình sang trang mới: giữ đoạn chữ ngay trên đi cùng
+        i = t.cha.con.index(t)
+        truoc = t.cha.con[i - 1] if i else None
+        if dau is not None and truoc is not None and truoc.ten == "w:p" and so.get(id(truoc), -1) >= bat_dau and re.search(CHU_KY, "\n".join(d.doan[so[id(p)]].chu for p in t.duyet("w:p") if id(p) in so)):
+            if not bat(d.doan[so[id(truoc)]].pp("keepNext")):
+                s.them(truoc, "pPr", "keepNext", "<w:keepNext/>")
+                dem["khối chữ ký: giữ cùng trang với đoạn trên"] += 1
         if len(hang) < 2 or dau is None or so.get(id(dau), 0) < bat_dau:
             continue
         for i, h in enumerate(hang):
@@ -346,8 +359,15 @@ def trinh_bay(tep, pv, dem, q):
                         dem["chữ nghiêng nhỏ thành chữ đứng"] += 1
         if "table-grid" in pv and n == "word/document.xml":
             so = {x.p: x.so for x in doan}
+            an = "khung_hien" in nap_luat(tep)[0]["loi"]
             for t, nt in zip(d.goc.iter(w("tbl")), s.goc.duyet("w:tbl")):
-                if la_bo_cuc(t, so.get(next(t.iter(w("p")), None), 0) < bia) or not bang_lech(d, t):
+                if an and khung_hien(d, t):
+                    s.them(nt, "tblPr", "tblBorders", KHONG_VIEN)
+                    for o in nt.duyet("w:tc"):
+                        s.them(o, "tcPr", "tcBorders", None)
+                    dem["bảng xếp quốc hiệu, chữ ký: ẩn viền"] += 1
+                    continue
+                if la_bo_cuc(d, t, so.get(next(t.iter(w("p")), None), 0) < bia) or not bang_lech(d, t):
                     continue
                 s.them(nt, "tblPr", "tblStyle", f'<w:tblStyle w:val="{luoi or "TableGrid"}"/>')
                 for ten in ("tblBorders", "shd"):
@@ -375,16 +395,30 @@ def trinh_bay(tep, pv, dem, q):
                 s.them(P[x.so], "pPr", "spacing", "<w:spacing " + " ".join(f'{k}="{v}"' for k, v in a.items()) + "/>")
                 dem["đoạn sau bảng: cách bảng 6 pt"] += 1
         if "cell-align" in pv and n == "word/document.xml":
-            luat = nap_luat(tep)[0]["o_bang"]
-            so, o_nut = {x.p: x.so for x in doan}, dict(zip((id(o) for o in d.goc.iter(w("tc"))), s.goc.duyet("w:tc")))
-            for t in d.than.iter(w("tbl")):
-                if so.get(next(t.iter(w("p")), None), 0) < bia or la_bo_cuc(t) or not (sai := lech_o(d, t, luat)):
+            tat_ca = nap_luat(tep)[0]
+            luat = tat_ca["o_bang"]
+            so, o_nut = {x.p: x.so for x in doan}, dict(zip(d.goc.iter(w("tc")), s.goc.duyet("w:tc")))
+            for t, nt in zip(d.goc.iter(w("tbl")), s.goc.duyet("w:tbl")):
+                if so.get(next(t.iter(w("p")), None), 0) < bia or la_bo_cuc(d, t):
                     continue
-                for o, x, can in sai:
+                for _, x, can in lech_o(d, t, luat):
                     s.them(P[x.so], "pPr", "jc", f'<w:jc w:val="{can}"/>')
-                for o in t.iter(w("tc")):
-                    s.them(o_nut[id(o)], "tcPr", "vAlign", '<w:vAlign w:val="center"/>')
-                dem["ô bảng: căn theo loại dữ liệu"] += len(sai)
+                    dem["ô bảng: căn theo loại dữ liệu"] += 1
+                for o in o_can_giua(d, t, luat)[0] if "o_doc" in tat_ca["loi"] else []:
+                    s.them(o_nut[o], "tcPr", "vAlign", '<w:vAlign w:val="center"/>')
+                    dem["ô bảng: căn giữa theo chiều dọc"] += 1
+                for dau, cuoi in lech_dem(d, t):
+                    for x, phia in ((dau, ("before",)), (cuoi, ("after",))) if dau is not cuoi else ((dau, ("before", "after")),):
+                        pp = P[x.so].tim("w:pPr")
+                        cu = pp.tim("w:spacing") if pp else None
+                        a = {k: v for k, v in (cu.a if cu else {}).items() if "Autospacing" not in k and "Lines" not in k}
+                        a.update({f"w:{k}": "0" for k in phia})
+                        s.them(P[x.so], "pPr", "spacing", "<w:spacing " + " ".join(f'{k}="{v}"' for k, v in a.items()) + "/>")
+                    dem["ô bảng: khoảng trống trên và dưới bằng nhau"] += 1
+                if (dem_doc := round(567 * luat["dem_doc"])) and t.find(f"{w('tblPr')}/{w('tblCellMar')}") is None:
+                    s.them(nt, "tblPr", "tblCellMar", "<w:tblCellMar>" + "".join(
+                        f'<w:{c} w:w="{v}" w:type="dxa"/>' for c, v in (("top", dem_doc), ("left", 108), ("bottom", dem_doc), ("right", 108))) + "</w:tblCellMar>")
+                    dem["bảng: chừa khoảng trống giữa chữ và viền"] += 1
         thay[n] = s.ap() if s.dat else d.chu(n)
     if (kieu := d.chu("word/styles.xml")) and dem["bảng về Table Grid"] and not luoi:
         thay["word/styles.xml"] = kieu.replace(b"</w:styles>", TABLE_GRID + b"</w:styles>")
