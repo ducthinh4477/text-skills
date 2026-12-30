@@ -11,7 +11,7 @@ Người dùng gửi kèm tệp hoặc link tham khảo thì làm theo [source-i
 3. **Hỏi vặn thêm một lượt** nếu người dùng đang trả lời mà câu trả lời còn chung chung. Họ đã im lặng thì không hỏi thêm. "Cho sếp đọc" thì hỏi: sếp đọc xong phải quyết định gì, và lần trước sếp hỏi vặn chỗ nào.
 4. **Người dùng từ chối, nói "cứ viết đi" hoặc không trả lời được thì dừng hỏi,** dùng mặc định ở dưới và ghi rõ đã dùng gì. Không hỏi lần thứ ba.
 5. Phiên chạy tự động, không có người trả lời, thì dùng mặc định ngay.
-6. Việc nhỏ như sửa một câu, xóa ký tự ẩn thì làm luôn, không hỏi.
+6. Việc nhỏ như sửa một câu thì làm luôn, không hỏi.
 
 ## Bộ câu hỏi
 
@@ -66,7 +66,7 @@ Người dùng tả thói quen của người đọc thì đừng sửa ngay. Vi
 | "Thầy ít dùng công nghệ mới" | Người dùng đoán | Vướng ở tên công cụ | Giữ tên công cụ, thêm vài chữ nói nó làm gì |
 | "Phải giống mẫu thầy đưa" | Đã biết | Thấy khác mẫu là hỏi | Giữ nguyên tên cột, số cột, thứ tự cột |
 
-Người dùng lo người chấm soi dấu vết AI thì nói thẳng: skill không che việc dùng AI. Việc nên làm là khai báo theo quy định, viết đúng điều đã làm và tập giải thích từng dòng.
+Người dùng lo người chấm soi dấu vết AI thì nói thẳng: skill không che việc dùng AI. Việc nên làm là công bố theo quy định bằng câu viết sẵn trong báo cáo, viết đúng điều đã làm và tập giải thích từng dòng.
 
 ## Ghi lại
 

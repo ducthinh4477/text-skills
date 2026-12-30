@@ -23,6 +23,7 @@ import measure_signals  # noqa: E402
 import parse_essay  # noqa: E402
 import generate_docs  # noqa: E402
 import inspect_docx  # noqa: E402
+import list_traces  # noqa: E402
 import check_text as sv  # noqa: E402
 import summarize_scores as td  # noqa: E402
 import change_report  # noqa: E402
@@ -55,7 +56,7 @@ class Kho(unittest.TestCase):
 
     def test_tep_duoc_nhac_deu_co(self):
         for f in SK.glob("*/SKILL.md"):
-            for d in re.findall(r"`?((?:scripts|references|data|profiles|evaluation|templates)/[\w./-]+\.\w+)", f.read_text(encoding="utf-8")):
+            for d in re.findall(r"`?((?:scripts|references|data|profiles|evaluation|templates|audiences)/[\w./-]+\.\w+)", f.read_text(encoding="utf-8")):
                 self.assertTrue((f.parent / d).exists(), f"{f}: {d}")
 
     def test_hai_ban_docx_reader_giong_nhau(self):
@@ -224,8 +225,8 @@ class TepWord(CoTam):
     def test_don_chi_doi_dung_cho(self):
         a, b = self.t / "a.docx", self.t / "b.docx"
         tao(a, p("Dữ\u200b liệu 13\u00a0pt", rpr='<w:b/><w:shd w:val="clear" w:fill="F0F0F0"/>'), p("Ý một", so=1), p("Ý con", so=1, cap=1))
-        k = clean_docx.don(a, b, nen=True, gach_dau_dong=True)
-        self.assertEqual(k, dict(ky_tu=1, nen=1, cap_danh_sach=2))
+        k = clean_docx.don(a, b, nen=True, gach_dau_dong=True, an=True)
+        self.assertEqual(k, dict(ky_tu=1, nen=1, cap_danh_sach=2, con_an=0))
         d = Docx(b)
         self.assertEqual(d.doan[0].chu, "Dữ liệu 13\u00a0pt")
         self.assertIsNotNone(d.doan[0].rp(d.doan[0].run[0], "b"))
@@ -239,6 +240,35 @@ class TepWord(CoTam):
         a = tao(self.t / "a.docx", p("13\u00a0pt"))
         clean_docx.don(a, self.t / "b.docx", nbsp=True)
         self.assertEqual(Docx(self.t / "b.docx").doan[0].chu, "13 pt")
+
+    def test_ky_tu_an_chi_xoa_khi_yeu_cau(self):
+        a, b, c = (self.t / f"{x}.docx" for x in "abc")
+        tao(a, p("Dữ\u200b liệu 13\u00a0pt"))
+        self.assertEqual(clean_docx.don(a, b, nbsp=True)["con_an"], 1)
+        self.assertEqual(Docx(b).doan[0].chu, "Dữ\u200b liệu 13 pt")
+        self.assertEqual(list_traces.mat(list_traces.tim(a), list_traces.tim(b)), [])
+        clean_docx.don(a, c, an=True)
+        self.assertEqual(list_traces.mat(list_traces.tim(a), list_traces.tim(c)), ["Ký tự ẩn: 1 thành 0"])
+
+    def test_liet_ke_dau_vet(self):
+        a, b, c = (self.t / f"{x}.docx" for x in "abc")
+        tao(a, p("Xem https://vi-du.org/a?utm_source=chatgpt.com"), p("Chắc chắn rồi! Nội dung đây."), p("Văn bản này có sử dụng công cụ AI để soạn thảo."))
+        with zipfile.ZipFile(a, "a") as z:
+            z.writestr("customXml/item1.xml", "<nhan>AI generated</nhan>")
+            z.writestr("customXml/item2.xml", '<b:Sources xmlns:b="http://schemas.openxmlformats.org/officeDocument/2006/bibliography">OpenAI</b:Sources>')
+            z.writestr("word/media/image1.png", b"\x89PNG c2pa")
+        ds = {x["loai"]: x for x in list_traces.tim(a)}
+        self.assertLessEqual({"cong_bo", "nhan", "anh", "ma_chat", "cau_chat", "ten_nguoi"}, set(ds))
+        self.assertEqual(ds["nhan"]["vi_tri"], ["customXml/item1.xml"])
+        self.assertNotIn("Ten Rieng", str(ds))
+        # chuẩn hóa không làm mất dấu vết nào
+        clean_docx.don(a, b, nbsp=True, nen=True, gach_dau_dong=True)
+        subprocess.run([sys.executable, str(SK / "word-humanizer/scripts/format_docx.py"), str(b), "-o", str(c), "--profile", "office/general"], capture_output=True, check=True)
+        self.assertEqual(list_traces.mat(list_traces.tim(a), list_traces.tim(c)), [])
+
+    def test_bai_noi_ve_ai_khong_phai_dau_vet(self):
+        a = tao(self.t / "a.docx", p("Nhóm so sánh ChatGPT với Gemini trên 200 câu hỏi. Trí tuệ nhân tạo đang phát triển nhanh."))
+        self.assertEqual({x["loai"] for x in list_traces.tim(a)} & {"cong_bo", "nhan", "ma_chat", "cau_chat"}, set())
 
     def test_tu_choi_tep_xau(self):
         with self.assertRaises(LoiTep):
@@ -614,7 +644,8 @@ class BaoCao(CoTam):
         for x in ("9876", "trùng nguyên văn", "mã của trợ lý AI", "chỗ trống", "chưa kiểm tra có thật", "xóa hoặc đổi tên 1"):
             self.assertEqual(self.muc(r, x)[:1], ["CAO"], x)
         self.assertEqual(self.muc(r, "tự chọn"), ["CẦN XEM"])
-        self.assertIn("không chịu trách nhiệm", md)
+        self.assertIn("DISCLAIMER.md", md)
+        self.assertIn(change_report.CAU_CONG_BO, md)
         self.assertIn("xoa.txt", md)
         self.assertNotIn("Ten Rieng", md)
 
@@ -709,8 +740,12 @@ class BaoCao(CoTam):
     def test_tin_nhan_co_du_muc_cao(self):
         r = [("CAO", "Lỗi một", "Sửa"), ("CAO", "Lỗi hai", "Sửa"), ("CẦN XEM", "Ba", "Xem")]
         t = change_report.tin_nhan(r, None, "b.md")
-        for x in ("còn 2 việc", "Lỗi một", "Lỗi hai", "chịu trách nhiệm"):
+        for x in ("còn 2 việc", "Lỗi một", "Lỗi hai", change_report.CAU_CONG_BO):
             self.assertIn(x, t)
+        a = tao(self.t / "a.docx", p("Dữ\u200b liệu"))
+        t = change_report.tin_nhan(r, None, "b.md", a)
+        self.assertLess(t.index("Văn bản của bạn"), t.index("Trước khi gửi"))
+        self.assertIn("Ký tự ẩn, đoạn 0", t)
 
     def test_trich_dan_da_kiem(self):
         a = tao(self.t / "a.docx", p("Theo nghiên cứu [1] thì đúng."))

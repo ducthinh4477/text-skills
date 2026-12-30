@@ -15,7 +15,7 @@ Người dùng đưa link kho này kèm một việc thì làm theo đây. Khôn
 **Trước khi gửi**
 - Mình tự chọn: <người đọc, giọng, độ dài...>
 - Cần bạn kiểm tra: <câu mình tự suy ra, số tự tính, link không mở được, chỗ [cần bổ sung]>
-- ⚠️ AI viết bài này, có thể sai số liệu và trích dẫn. Người gửi chịu trách nhiệm về nội dung. Nơi nhận có quy định về dùng AI thì khai báo.
+- Nhắc bạn: bài có AI tham gia, bạn quyết định bản cuối. Nơi nhận cần công bố dùng AI thì dùng câu: "Văn bản này có dùng công cụ AI <tên> để <việc đã làm>. Người viết đã đọc lại và chịu trách nhiệm về nội dung."
 ```
 
 ## Khi sửa mã của kho

@@ -761,7 +761,7 @@
     "ma": "CT05",
     "ten": "Ký tự ẩn",
     "vi_tri": "word/document.xml: U+200B, U+2060, U+FEFF, U+00A0",
-    "y_nghia": "Ký tự độ rộng bằng không làm hỏng tìm kiếm và kiểm tra chính tả, nên xóa.",
+    "y_nghia": "Ký tự độ rộng bằng không làm hỏng tìm kiếm và kiểm tra chính tả. Báo cho người dùng, họ muốn thì mới xóa.",
     "giai_thich_khac": "U+00A0 (khoảng trắng không ngắt) có ích ở '13 pt', 'Hình 2'. Trang web và PDF đều sinh ra các ký tự này.",
     "ket_luan": "dung_mot_phan",
     "dinh_chinh": "Trong bộ khóa luận đã đo, cả văn người lẫn văn AI đều có 0 ký tự loại này, nên không dùng để phân biệt."

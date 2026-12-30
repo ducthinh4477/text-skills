@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Dọn rác định dạng trong .docx và ghi ra tệp mới. Không đụng vào câu chữ, hình, bảng.
 
-  python3 clean_docx.py essay.docx -o clean.docx                    # xóa ký tự rộng bằng không
   python3 clean_docx.py essay.docx -o clean.docx --dash-bullets    # chấm tròn thành - (cấp 1) và + (cấp 2)
+  python3 clean_docx.py essay.docx -o clean.docx --hidden-chars    # xóa ký tự rộng bằng không, khi người dùng đã xem và muốn bỏ
   python3 clean_docx.py essay.docx -o clean.docx --remove-shading --nbsp    # bỏ nền chữ, đổi U+00A0 thành khoảng trắng
 
+Không có tùy chọn nào thì tệp mới giống tệp gốc; ký tự ẩn chỉ được đếm và báo.
 Script không sửa siêu dữ liệu, thời gian chỉnh sửa hay rsid. Các mục đó phải phản ánh đúng quá trình làm bài.
 """
 import argparse
@@ -20,16 +21,20 @@ RONG = "\u200b\u2060\ufeff"
 PHAN_CHU = re.compile(r"word/(?:document|header\d*|footer\d*|footnotes|endnotes)\.xml")
 
 
-def don_chu(x, nbsp):
-    dem = 0
+def don_chu(x, nbsp, an):
+    dem = con = 0
 
     def mot(m):
-        nonlocal dem
+        nonlocal dem, con
         c = re.sub(r"&#x([0-9A-Fa-f]+);|&#(\d+);",
                    lambda e: chr(int(e[1], 16) if e[1] else int(e[2]))
                    if (int(e[1], 16) if e[1] else int(e[2])) in (0x200B, 0x2060, 0xFEFF, 0xA0) else e[0], m[2])
         moi = re.sub(f"[{RONG}]", "", c)
-        dem += len(c) - len(moi)
+        if an:
+            dem += len(c) - len(moi)
+        else:
+            con += len(c) - len(moi)
+            moi = c
         if nbsp:
             dem += moi.count("\u00a0")
             moi = moi.replace("\u00a0", " ")
@@ -40,7 +45,7 @@ def don_chu(x, nbsp):
             mo = mo[:-1] + ' xml:space="preserve">'
         return mo + moi + "</w:t>"
 
-    return re.sub(r"(<w:t(?: [^>]*)?(?<!/)>)([^<]*)</w:t>", mot, x), dem
+    return re.sub(r"(<w:t(?: [^>]*)?(?<!/)>)([^<]*)</w:t>", mot, x), dem, con
 
 
 def bo_nen(x):
@@ -81,9 +86,9 @@ def gach(x):
     return re.sub(r"<w:lvl .*?</w:lvl>", cap, x, flags=re.S), dem
 
 
-def don(vao, ra, nbsp=False, nen=False, gach_dau_dong=False):
+def don(vao, ra, nbsp=False, nen=False, gach_dau_dong=False, an=False):
     Docx(vao)  # kiểm tra tệp đọc được trước khi ghi
-    dem = dict(ky_tu=0, nen=0, cap_danh_sach=0)
+    dem = dict(ky_tu=0, nen=0, cap_danh_sach=0, con_an=0)
     tam = Path(str(ra) + ".tam")
     try:
         with zipfile.ZipFile(vao) as z, zipfile.ZipFile(tam, "w", zipfile.ZIP_DEFLATED) as o:
@@ -91,8 +96,9 @@ def don(vao, ra, nbsp=False, nen=False, gach_dau_dong=False):
                 b = z.read(m.filename)
                 if PHAN_CHU.fullmatch(m.filename):
                     x = b.decode("utf-8")
-                    y, n = don_chu(x, nbsp)
+                    y, n, con = don_chu(x, nbsp, an)
                     dem["ky_tu"] += n
+                    dem["con_an"] += con
                     if nen:
                         y, n = bo_nen(y)
                         dem["nen"] += n
@@ -112,6 +118,7 @@ def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("tep", type=Path)
     p.add_argument("-o", "--output", type=Path, required=True)
+    p.add_argument("--hidden-chars", action="store_true", help="xóa ký tự rộng bằng không; chỉ dùng khi người dùng đã xem danh sách và muốn bỏ")
     p.add_argument("--nbsp", action="store_true", help="đổi khoảng trắng không ngắt thành khoảng trắng thường")
     p.add_argument("--remove-shading", action="store_true", help="bỏ màu nền chữ còn sót khi dán từ web")
     p.add_argument("--dash-bullets", action="store_true", help="đổi chấm tròn đầu dòng thành - và +")
@@ -122,10 +129,12 @@ def main():
     if a.output.exists() and not a.overwrite:
         sys.exit(f"Lỗi: {a.output} đã có; thêm --overwrite nếu muốn thay")
     try:
-        k = don(a.tep, a.output, a.nbsp, a.remove_shading, a.dash_bullets)
+        k = don(a.tep, a.output, a.nbsp, a.remove_shading, a.dash_bullets, a.hidden_chars)
     except (LoiTep, OSError) as e:
         sys.exit(f"Lỗi: {e}")
     print(f"Đã ghi {a.output}: {k['ky_tu']} ký tự, {k['nen']} chỗ tô nền, {k['cap_danh_sach']} cấp danh sách")
+    if k["con_an"]:
+        print(f"Giữ nguyên {k['con_an']} ký tự ẩn. Xem chỗ nào bằng list_traces.py; muốn bỏ thì thêm --hidden-chars.")
 
 
 if __name__ == "__main__":

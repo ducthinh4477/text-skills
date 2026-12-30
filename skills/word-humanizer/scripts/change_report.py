@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Báo cáo sau khi viết, sửa: đã đổi gì, còn rủi ro nào. Giao kèm tệp kết quả.
+"""Báo cáo sau khi viết, sửa: đã đổi gì, nên làm gì trước khi gửi, tệp còn dấu vết nào. Giao kèm tệp kết quả.
 
   python3 change_report.py out.docx --original report.docx --workspace ws/ -o ws/output/change-report.md
   python3 change_report.py out.docx --citations essay_verified.json        # kèm kết quả của citation-verifier
   python3 change_report.py out.docx --strict                               # mã thoát 1 nếu còn mục CAO
 
-Script chỉ đọc và báo, không tự gỡ dấu vết nào. Không thấy rủi ro ở đây không có nghĩa là không có.
+Script chỉ đọc và nhắc, không sửa hay gỡ gì. Không thấy ở đây không có nghĩa là không có.
 """
 import argparse
 import difflib
@@ -17,29 +17,29 @@ from pathlib import Path
 from check_style import cham
 from check_text import DU_LIEU, cac_so, doc_tep, so_voi_goc, soat, tach_cau
 from docx_reader import Docx, LoiTep, w
-from inspect_docx import ky_tu, phan_cau_truc, thong_tin
+from inspect_docx import ky_tu, phan_cau_truc
+from list_traces import AN_THEM, CAU_CHAT, MA_CHAT, MA_LINK, bang, cho, mat, tim
 from workspace import HOI, chup, hong
 
 CAO, XEM, GHI = "CAO", "CẦN XEM", "GHI NHẬN"
+NHAN = {CAO: "Nên làm trước khi gửi", XEM: "Nên xem lại", GHI: "Để bạn biết"}  # cách gọi với người dùng
 CHUOI = 12  # số chữ liên tiếp trùng với nguồn thì báo
-# Mã sót lại khi chép từ trợ lý AI. Người đọc nào cũng tìm ra bằng Ctrl+F.
-MA_AI = (r"utm_source=(?:chatgpt\.com|openai|copilot\.com|perplexity)", r"oaicite|contentReference\[|oai_citation", r"\bciteturn\d|turn\d+(?:search|view|news)\d+",
-         r"\[cite(?:_start|_end|: ?\d)", r"(?i)\bas an ai (?:language )?model\b|\blà (?:một )?(?:mô hình ngôn ngữ|trợ lý) AI\b",
-         r"(?i)^(?:chắc chắn rồi|dĩ nhiên rồi|certainly)[!,.]|(?:dưới đây|sau đây) là (?:bản|phiên bản) (?:đã )?(?:viết lại|chỉnh sửa)|bạn có muốn (?:mình|tôi) (?:viết|sửa|làm) (?:thêm|tiếp)")
 CHO_TRONG = r"(?i)\[(?:cần (?:bổ sung|kiểm tra|xác nhận)|điền|tên|họ tên|ngày|insert|your|todo|xxx?)[^\]]*\]|\bTODO\b|\blorem ipsum\b"
-ANH_AI = {b"c2pa": "C2PA", b"trainedAlgorithmicMedia": "nhãn IPTC 'ảnh do AI tạo'", b"Stable Diffusion": "Stable Diffusion", b"Midjourney": "Midjourney"}
 KHONG_PHAI_SO_LIEU = (r"(?im)\bS\d{2}\b|\b(?:tháng|ngày|quý|năm|mục|chương|hình|bảng|trang|bước|phần)\s+\d+(?:[./-]\d+)*|\b\d{1,2}/\d{1,2}(?:/\d{4})?\b"
                       r"|\[\d{1,3}\]|https?://\S+|\b\d{1,3}(?:\.\d{1,3}){3}\b|[\w-]+\.(?:csv|xlsx?|docx?|pdf|txt|md|pptx?)\b|^\W*\d{1,2}(?:\.\d{1,2})*\.?\s")
 SO_CHU = {t: i for i, t in enumerate("hai ba bốn năm sáu bảy tám chín mười".split(), 2)}
 DEM = re.compile(r"\b(" + "|".join(SO_CHU) + r"|\d{1,2}) (?:nhóm|loại|lỗi|mục|mẫu|bộ|thành phần|dấu|tiêu chí|rủi ro|bước|chức năng|công cụ|hạng mục|đầu việc|yêu cầu|phương án)\b", re.I)
 COT_VIEC = r"(?i)(?:nội dung )?(?:nhiệm vụ|công việc|phần việc|đầu việc|phân công)\b"
 TEN_LATIN = r"[A-Za-z][A-Za-z0-9]*(?:[-.][A-Za-z0-9]+)*"
-CANH_BAO = """Trợ lý AI đã viết hoặc sửa tệp này. Người gửi, người nộp chịu trách nhiệm về nội dung.
+LUU_Y = """Văn bản này có AI tham gia viết hoặc sửa. Bạn là người quyết định bản cuối và chịu trách nhiệm khi gửi đi.
 
-- Kiểm tra lại số liệu, tên riêng, căn cứ và từng trích dẫn trước khi dùng. AI có thể sai mà câu văn vẫn trôi chảy.
-- Script chỉ thấy dấu vết nằm trong tệp. Nó không thấy watermark thống kê trong câu chữ, SynthID trong ảnh, lịch sử phiên bản trên OneDrive, Google Docs, hay kết quả của máy dò AI.
-- Nơi nhận có quy định về dùng AI thì khai báo theo quy định. Đừng gỡ dấu vết để che việc dùng AI: bị hỏi tới thì hậu quả nặng hơn nhiều so với khai báo từ đầu.
-- Công cụ được cung cấp nguyên trạng theo giấy phép MIT, không kèm bảo đảm. Tác giả không chịu trách nhiệm về thiệt hại, mất dữ liệu, điểm số hay kỷ luật phát sinh khi dùng."""
+- AI có thể sai mà câu văn vẫn trôi chảy, nên đọc lại số liệu, tên riêng, căn cứ và trích dẫn.
+- Nơi nhận yêu cầu công bố việc dùng AI thì công bố từ đầu. Có thể dùng câu này, sửa lại cho đúng việc bạn đã làm:
+
+> {}
+
+Phạm vi trách nhiệm của công cụ: [Tuyên bố miễn trừ trách nhiệm](https://github.com/ducthinh4477/text-skills/blob/main/DISCLAIMER.md)."""
+CAU_CONG_BO = "Văn bản này có dùng công cụ AI [tên công cụ] để [soạn thảo, chỉnh sửa câu chữ, trình bày]. Người viết đã đọc lại và chịu trách nhiệm về nội dung."
 
 
 def gon(so):
@@ -91,18 +91,14 @@ def trung_nguon(doan, nguon):
 
 def rui_ro_docx(p):
     d, r = Docx(p), []
-    k, c, t = ky_tu(d), phan_cau_truc(d), thong_tin(d)
+    k, c = ky_tu(d), phan_cau_truc(d)
     if c["sua_doi_chua_duyet"] or c["chu_thich"]:
         r.append((CAO, f"Còn {c['sua_doi_chua_duyet']} chỗ theo dõi sửa đổi và {c['chu_thich']} chú thích, người nhận mở ra là thấy", "Duyệt hết trong Word rồi xóa chú thích"))
     if k["markdown"]:
         r.append((CAO, f"Còn ký hiệu Markdown (**, ##) ở đoạn {', '.join(map(str, k['markdown'][:8]))}", "Đổi thành định dạng Word"))
-    rong = {a: b for a, b in k["ky_tu_an"].items() if "U+00A0" not in a}
-    if rong:
-        r.append((XEM, "Có ký tự ẩn: " + ", ".join(f"{a} {b['so_lan']} lần" for a, b in rong.items()), "Thường do dán từ web; clean_docx.py xóa loại rộng bằng không"))
     if c["run_co_nen"]:
-        r.append((XEM, f"{len(c['run_co_nen'])} đoạn có chữ tô nền, dễ là phần dán từ web hoặc chỗ đánh dấu còn quên", "Xem lại, hoặc clean_docx.py --remove-shading"))
+        r.append((XEM, f"{len(c['run_co_nen'])} đoạn có chữ tô nền, dễ là phần dán từ web hoặc chỗ đánh dấu còn quên", "Xem lại. Muốn bỏ nền thì dùng clean_docx.py --remove-shading"))
     phan = {n: d.chu(n) for n in sorted(d.ten) if re.fullmatch(r"word/(document|header\d*|footer\d*)\.xml", n)}
-    chim = [n for n, b in phan.items() if re.search(rb"PowerPlusWaterMark|WordPictureWatermark|(?i:<[^<>]*=\"[^\"<>]*watermark)", b)]
     if n := bang_lech_luoi(phan.get("word/document.xml", b"").decode("utf-8", "replace")):
         r.append((XEM, f"{n} bảng có độ rộng ô không khớp lưới cột", "Đặt w:gridCol bằng đúng w:tcW, nếu không PDF có thể vẽ các cột rộng bằng nhau"))
     if m := dem_lech_bang(d):
@@ -111,33 +107,19 @@ def rui_ro_docx(p):
         r.append((XEM, f"Bảng phân công nói khác thân bài: {'; '.join(m[:5])}", "Gọi đúng tên và số mà thân bài dùng. Việc chưa có trong thân bài thì viết thêm, hoặc bỏ khỏi bảng"))
     if muc_luc_trong(phan.get("word/document.xml", b"").decode("utf-8", "replace")):
         r.append((XEM, "Mục lục trong tệp Word còn trống", "Điền sẵn các dòng theo số trang của PDF, hoặc mở Word bấm Ctrl+A rồi F9 trước khi gửi"))
-    if chim:
-        r.append((XEM, f"Có hình chìm (watermark) trong {', '.join(chim)}", "Của mẫu hoặc của bên khác thì hỏi họ; của mình mà không cần nữa thì bỏ trong Word, thẻ Design"))
     lien = b" ".join(d.chu(n) for n in d.ten if n.endswith(".rels")).decode("utf-8", "replace")
-    if m := sorted({x for x in re.findall(MA_AI[0], lien)}):
-        r.append((CAO, f"Liên kết mang mã của trợ lý AI: {', '.join(m)}", "Mở từng liên kết, đọc nguồn thật, rồi dẫn lại bằng địa chỉ gốc"))
-    anh = {}
-    for n in d.ten:
-        if n.startswith("word/media/"):
-            b = d.zip.read(n)
-            for dau, ten in ANH_AI.items():
-                if dau in b:
-                    anh.setdefault(ten, []).append(Path(n).name)
-    for ten, tep in anh.items():
-        r.append((XEM, f"{len(tep)} ảnh mang thông tin nguồn gốc {ten}: {', '.join(tep[:4])}", "Để nguyên và ghi nguồn ảnh. C2PA có cả ở ảnh chụp, nên không tự nó nói ảnh do AI tạo"))
-    if t["cong_cu"]:
-        r.append((GHI, f"Thông tin tệp ghi công cụ: {', '.join(t['cong_cu'])}", "Đúng thực tế thì để nguyên"))
-    if t["co_ten_nguoi_tao"] or t["co_ten_nguoi_sua"]:
-        r.append((GHI, "Thông tin tệp có tên người tạo hoặc người sửa", "Gửi ra ngoài thì xem lại bằng File, Info, Inspect Document"))
+    if m := sorted({x for x in re.findall(MA_LINK, lien)}):
+        r.append((CAO, f"Địa chỉ liên kết mang mã của chatbot: {', '.join(m)}", "Mở từng liên kết, đọc nguồn thật, rồi dẫn lại bằng địa chỉ gốc"))
     d.zip.close()
     return r
 
 
 def rui_ro_chu(doan, goc, nguon, tep_nguon_co):
     r, toan = [], "\n".join(t for _, t, *_ in doan)
-    for mau in MA_AI:
+    for mau in (MA_LINK, *MA_CHAT, *CAU_CHAT):
+        lam = "Bỏ nếu không phải ý của bạn, hoặc bảo trợ lý bỏ giúp" if mau in CAU_CHAT else "Mở nguồn đi kèm ra đọc, rồi dẫn lại bằng địa chỉ gốc"
         if m := re.findall(mau, toan, re.M):
-            r.append((CAO, f"Còn câu hoặc mã của trợ lý AI trong bài: {str(m[0])[:60]!r} ({len(m)} chỗ)", "Xóa, và kiểm tra nguồn mà nó trỏ tới"))
+            r.append((CAO, f"Còn câu hoặc mã của trợ lý AI trong bài: {str(m[0])[:60]!r} ({len(m)} chỗ)", lam))
     if nguon and (m := re.findall(r"\bS\d{2}\b", toan)):
         r.append((CAO, f"Mã tài liệu nội bộ còn trong bài: {', '.join(sorted(set(m))[:6])} ({len(m)} chỗ)", "Người đọc không biết S01 là gì. Thay bằng tên tài liệu, hoặc bỏ"))
     if m := re.findall(CHO_TRONG, toan):
@@ -238,7 +220,7 @@ def rui_ro_trinh_bay(kq, ws, notebook, mau, rieng=None):
     """Mỗi loại lỗi trình bày một dòng, kèm điểm trừ. Notebook tìm trong không gian làm việc nếu không chỉ rõ."""
     k = cham(kq, notebook or (sorted(Path(ws).rglob("*.ipynb")) if ws else []), mau, rieng)
     r = [(x["muc"], f"Trình bày, trừ {x['tru']}: {x['ten']}, {x['so']} chỗ. Ví dụ {x['vi_du'][0]}", x["sua"]) for x in k["loi"]]
-    return r, f"Điểm trình bày: **{k['diem']}/100**, {'đạt' if k['dat'] else 'chưa đạt'} (cần {k['muc_dat']} và không còn lỗi CAO)." + (
+    return r, f"Điểm trình bày: **{k['diem']}/100**, {'đạt' if k['dat'] else 'chưa đạt'} (cần {k['muc_dat']} và không còn lỗi nặng)." + (
         f" Theo evaluation riêng: {'; '.join(k['evaluation']['doi']) or 'chưa đổi gì'}." if k["evaluation"] else "")
 
 
@@ -270,7 +252,7 @@ def rui_ro_tep(b, ws):
         r.append((XEM, f"{s['id']} ({s['origin']}): {s['note']}", "Bài viết chưa dùng tài liệu này. Gửi thẳng tệp nếu cần"))
     md = [k for k, v in b["answers"].items() if v["from"] == "default"]
     if md:
-        r.append((XEM, f"{len(md)} điều trợ lý tự chọn vì bạn chưa trả lời", "Xem mục 4, sai thì báo để sửa"))
+        r.append((XEM, f"{len(md)} điều trợ lý tự chọn vì bạn chưa trả lời", "Xem mục 5, sai thì báo để sửa"))
     return r, doi
 
 
@@ -295,7 +277,7 @@ def bao_cao(ket_qua, goc=None, ws=None, trich=None, notebook=None, mau="office/g
         r += them
     r.sort(key=lambda x: (CAO, XEM, GHI).index(x[0]))
     o = lambda s: str(s).replace("|", "/").replace("\n", " ")
-    md = [f"# Báo cáo thay đổi: {kq.name}", "", f"Còn **{sum(x[0] == CAO for x in r)} mục CAO**, {sum(x[0] == XEM for x in r)} mục cần xem.", "", *([diem, ""] if diem else []), "## 1. Tệp", ""]
+    md = [f"# Báo cáo thay đổi: {kq.name}", "", f"**{sum(x[0] == CAO for x in r)} việc nên làm trước khi gửi**, {sum(x[0] == XEM for x in r)} chỗ nên xem lại.", "", *([diem, ""] if diem else []), "## 1. Tệp", ""]
     md.append(f"- Kết quả: {kq.name}")
     if doi is not None and b.get("watch"):
         md.append("\nTrong thư mục của bạn, không tính `writing-workspace/`:\n")
@@ -311,32 +293,41 @@ def bao_cao(ket_qua, goc=None, ws=None, trich=None, notebook=None, mau="office/g
         md += [f"- Độ dài: {s['chu_goc']} chữ thành {s['chu_sua']} chữ", f"- Số bị mất: {', '.join(s['mat'][:30]) or 'không'}", f"- Số thêm vào: {', '.join(s['them'][:30]) or 'không'}",
                f"- Đoạn thay đổi: {sum(max(len(i), len(j)) for i, j in cap)}", ""]
         if cap:
-            cat = lambda t: o(t if len(t) <= 220 else t[:220] + "...")
+            hien = lambda t: "".join(f"[ký tự ẩn U+{ord(c):04X}]" if c in AN_THEM else c for c in t)
+            cat = lambda t: o(hien(t if len(t) <= 220 else t[:220] + "..."))
             md += ["| Trước | Sau |", "|---|---|"]
             md += [f"| {cat(' / '.join(i)) or '(thêm mới)'} | {cat(' / '.join(j)) or '(đã xóa)'} |" for i, j in cap[:60]]
             if len(cap) > 60:
                 md.append(f"\nCòn {len(cap) - 60} chỗ nữa, so bằng Review, Compare trong Word.")
     else:
         md.append("Bài viết mới, không có bản gốc để so.")
-    md += ["", "## 3. Rủi ro", ""]
-    md += ["| Mức | Vấn đề | Nên làm |", "|---|---|---|", *(f"| {a} | {o(x)} | {o(y)} |" for a, x, y in r)] if r else ["Script không thấy gì bất thường."]
-    md += ["", "## 4. Điều trợ lý tự chọn", ""]
+    md += ["", "## 3. Việc nên làm", ""]
+    md += ["| Mức | Vấn đề | Cách làm |", "|---|---|---|", *(f"| {NHAN[a]} | {o(x)} | {o(y)} |" for a, x, y in r)] if r else ["Script không thấy gì cần nhắc. Bạn đọc lại một lượt là được."]
+    dau = tim(kq)
+    md += ["", "## 4. Dấu vết trong tệp", "", "Phần này để bạn biết trong tệp có gì. Có dấu vết không chứng minh được ai viết bài.", "", bang(dau, mat(tim(goc), dau) if goc else [])]
+    md += ["", "## 5. Điều trợ lý tự chọn", ""]
     md += [f"- {HOI[k][0]} **Tự chọn:** {v['value']}" for k, v in b["answers"].items() if v["from"] == "default"] or ["Không có."] if b else ["Không dùng không gian làm việc nên không có bản ghi."]
-    md += ["", "## 5. Cảnh báo và giới hạn trách nhiệm", "", CANH_BAO, ""]
+    md += ["", "## 6. Trước khi gửi", "", LUU_Y.format(CAU_CONG_BO), ""]
     return "\n".join(md), r
 
 
-def tin_nhan(r, ws, tep):
-    """Phần cảnh báo để trợ lý dán vào câu trả lời, vì người dùng hay không mở báo cáo."""
+def tin_nhan(r, ws, tep, kq=None, goc=None):
+    """Phần giao cho người dùng: văn bản trước, rồi việc nên làm, dấu vết, câu công bố dùng sẵn. Họ hay không mở báo cáo."""
     cao, khac = [x for x in r if x[0] == CAO], sum(x[0] == XEM for x in r)
-    ra = [f"**Chưa phải bản cuối: còn {len(cao)} việc bạn cần xử lý trước khi gửi**"] if cao else ["**Script không thấy mục rủi ro cao.** Bạn vẫn nên đọc lại một lượt."]
+    ra = [f"**Văn bản của bạn:** `{kq}`\n"] if kq else []
+    ra += [f"**Trước khi gửi, còn {len(cao)} việc nên làm**"] if cao else ["**Trước khi gửi:** script không thấy việc nào cần làm ngay, bạn đọc lại một lượt."]
     ra += [f"{i}. {vd}. *{lam}.*" for i, (_, vd, lam) in enumerate(cao, 1)]
     if khac:
-        ra.append(f"\nCòn {khac} mục nên xem trong `{tep}`.")
+        ra.append(f"\nCó {khac} chỗ nhỏ nên xem lại, ghi trong `{tep}`.")
+    dau = tim(kq) if kq else []
+    if ke := [x for x in dau if x["loai"] not in ("ma_chat", "cau_chat")]:  # hai loại kia đã nằm trong việc nên làm
+        ra += ["\n**Trong tệp đang có:**"] + [f"- {x['ten']}, {cho(x, 3)}. {x['nhac']}." for x in ke]
+    if goc and (m := mat(tim(goc), dau)):
+        ra += ["\n**Có ở bản gốc nhưng bản này không còn hoặc ít hơn:** " + "; ".join(m) + "."]
     md = [(k, v) for k, v in json.loads((Path(ws) / "brief.json").read_text(encoding="utf-8"))["answers"].items() if v["from"] == "default"] if ws else []
     if md:
         ra += ["\n**Bạn chưa trả lời nên mình tự chọn,** sai chỗ nào thì nói để mình sửa:"] + [f"- {HOI[k][0]} **Tự chọn:** {v['value']}" for k, v in md]
-    return "\n".join(ra + ["\n⚠️ AI đã viết hoặc sửa tệp này. Bạn kiểm tra số liệu, trích dẫn trước khi gửi; người gửi chịu trách nhiệm về nội dung."])
+    return "\n".join(ra + ["\nVăn bản có AI tham gia, bạn là người quyết định bản cuối. Nơi nhận cần công bố dùng AI thì chép câu này và sửa cho đúng việc bạn đã làm:", f"> {CAU_CONG_BO}"])
 
 
 def main():
@@ -360,9 +351,9 @@ def main():
     except (LoiTep, OSError, ValueError, KeyError) as e:
         sys.exit(f"Lỗi: {e}")
     if a.output:
-        print(f"Đã ghi {a.output}\n\n--- DÁN NGUYÊN VĂN PHẦN DƯỚI VÀO TIN NHẮN CHO NGƯỜI DÙNG ---\n")
-        print(tin_nhan(r, a.workspace, a.output))
-        print("\n--- HẾT PHẦN DÁN. Tin nhắn cuối thiếu phần trên thì chưa được gửi ---")
+        print(f"Đã ghi {a.output}\n\n--- ĐƯA NGUYÊN VĂN PHẦN DƯỚI VÀO TIN NHẮN GIAO BÀI ---\n")
+        print(tin_nhan(r, a.workspace, a.output, a.tep, a.original))
+        print("\n--- HẾT. Tin nhắn giao bài có đủ phần trên thì người dùng mới biết cần làm gì tiếp ---")
     else:
         print(md)
     sys.exit(1 if a.strict and any(x[0] == CAO for x in r) else 0)

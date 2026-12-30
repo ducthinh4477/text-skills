@@ -1,6 +1,6 @@
-# Báo cáo và cảnh báo khi giao
+# Giao văn bản kèm lời nhắc
 
-Mỗi lần tạo, sửa hoặc xóa tệp đều phải giao kèm báo cáo. Người dùng cần biết đã đổi gì và còn vướng gì trước khi gửi cho người khác.
+Mỗi lần tạo, sửa hoặc xóa tệp đều kết thúc bằng một văn bản dùng được và một báo cáo ngắn. Người dùng cần biết văn bản ở đâu, đã đổi gì và nên làm gì tiếp trước khi gửi cho người khác.
 
 ```bash
 python3 scripts/change_report.py out.docx --original report.docx --workspace <ws> -o <ws>/output/change-report.md
@@ -10,9 +10,14 @@ Bài có tài liệu tham khảo thì chạy `citation-verifier` trước rồi 
 
 ## Trong tin nhắn trả kết quả
 
-Người dùng hay không mở báo cáo, nên cảnh báo phải nằm ngay trong tin nhắn. Script in sẵn một phần dưới dòng "DÁN NGUYÊN VĂN", gồm các mục CAO kèm cách xử lý, mặc định đã dùng và câu nhắc trách nhiệm. Dán đủ, rồi thêm: tệp nào được tạo, sửa, xóa. Mục nào báo nhầm thì vẫn dán và ghi vì sao nhầm.
+Người dùng hay không mở báo cáo, nên lời nhắc nằm ngay trong tin nhắn. Script in sẵn dưới dòng "ĐƯA NGUYÊN VĂN": tệp kết quả, việc nên làm kèm cách làm, dấu vết trong tệp, điều đã tự chọn và câu công bố dùng AI viết sẵn. Đưa đủ, rồi thêm tệp nào được tạo, sửa, xóa. Mục nào báo nhầm thì ghi vì sao nhầm.
 
-Còn mục CAO thì không gọi là bản cuối, không nói "đã sẵn sàng để nộp".
+Cách nói:
+
+- **Văn bản trước, lời nhắc sau.** Không mở đầu bằng cảnh báo.
+- **Mỗi việc kèm cách làm.** "Còn 1 chỗ trống ở mục 3, điền tên người phụ trách" chứ không phải "Văn bản có rủi ro cao".
+- **Nhắc một lần.** Không bắt xác nhận, không giữ văn bản lại để chờ, không lặp ở các lượt sau.
+- **Nói thật.** Còn mục CAO thì nói còn mấy việc, đừng nói "đã sẵn sàng để nộp".
 
 ## Script tìm gì
 
@@ -29,14 +34,24 @@ Còn mục CAO thì không gọi là bản cuối, không nói "đã sẵn sàng
 | Chữ màu xanh dương, chữ trong hình không phải màu đen, lời giải thích hoặc số thứ tự nằm trong hình | CAO | Bị trừ điểm nặng khi chấm trình bày |
 | Căn lề, thụt dòng, ô bảng sai mẫu, bảng khác Table Grid, chữ nghiêng nhỏ, dồn ngoặc tròn, hình không từ notebook | CẦN XEM | Điểm trừ nhỏ, cộng dồn thì chưa đạt 90 |
 | Câu nói "Bảng 3.1 gồm năm nhóm" mà bảng có 10 hàng | CẦN XEM | Người đọc kỹ thấy ngay, mất tin vào các số khác |
-| Hình chìm, thông tin nguồn gốc ảnh (C2PA, IPTC), ký tự ẩn, chữ tô nền | CẦN XEM | Có thể của bên khác, hoặc sót khi dán |
-| Tên người tạo, công cụ tạo tệp | GHI NHẬN | Liên quan tới thông tin cá nhân |
 
-## Xử lý dấu vết
+Trong báo cáo và tin nhắn, ba mức này hiện ra với người dùng là "Nên làm trước khi gửi", "Nên xem lại", "Để bạn biết".
 
-Mã rác, ký hiệu Markdown, câu chào của trợ lý thì xóa, vì đó là lỗi biên tập. Kèm theo mã rác thường là một nguồn chưa đọc, nên phải mở nguồn đó ra kiểm tra chứ không chỉ xóa mã.
+## Dấu vết trong tệp
 
-Hình chìm của bên khác, thông tin C2PA trong ảnh, tác giả, lịch sử phiên bản thì để nguyên và khai báo. Skill không gỡ những thứ này, và không giúp che việc đã dùng AI.
+`list_traces.py` liệt kê dấu vết, chỗ nằm, ý nghĩa và gợi ý. `change_report.py` gọi sẵn script này và so với bản gốc.
+
+| Dấu vết | Trợ lý làm gì |
+|---|---|
+| Nhãn AI, câu công bố dùng AI | Giữ nguyên, cho người dùng biết |
+| Watermark, hình chìm, C2PA, IPTC trong ảnh | Giữ nguyên, cho người dùng biết |
+| Tác giả, công cụ tạo tệp, thời gian sửa, số lần lưu, rsid | Giữ nguyên |
+| Ký tự ẩn | Báo chỗ. Người dùng đã xem và muốn bỏ thì `clean_docx.py --hidden-chars` |
+| Mã và câu sót lại từ chatbot | Báo chỗ. Người dùng muốn bỏ thì mở nguồn đi kèm ra đọc trước, rồi mới sửa |
+
+Bài do trợ lý viết mới thì đừng để lọt mã và câu của chatbot ngay từ đầu. Mọi thứ đã bỏ đều hiện trong báo cáo, mục 2 và mục 4.
+
+Người dùng muốn gỡ dấu vết để giấu việc dùng AI: nói một câu là skill không làm việc đó, đưa câu công bố viết sẵn, rồi làm tiếp các phần khác. Không giảng giải thêm.
 
 ## Điều báo cáo không thấy được
 

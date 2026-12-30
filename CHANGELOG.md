@@ -1,5 +1,13 @@
 # Thay đổi
 
+## 2.8.0 (30/12/2026)
+
+- Giao bài theo thứ tự văn bản, việc nên làm, dấu vết trong tệp, câu công bố dùng AI viết sẵn. Lời nhắc nói một lần, kèm cách làm, không bắt xác nhận.
+- `list_traces.py`: liệt kê nhãn AI, watermark, thông tin nguồn gốc ảnh, ký tự ẩn, mã sót lại từ chatbot; so với bản gốc xem có mất gì không. Tìm được cả nhãn trong `customXml` và thuộc tính tệp, trước đây bỏ sót.
+- **Đổi hành vi:** `clean_docx.py` không tự xóa ký tự ẩn nữa. Muốn xóa thì thêm `--hidden-chars`. Báo cáo ghi rõ ký tự nào đã bỏ.
+- `DISCLAIMER.md` viết lại thành Tuyên bố miễn trừ trách nhiệm, có phần về dấu vết AI và các quy định của Việt Nam. README đổi tiêu đề cho rõ, thêm mục "Bạn nhận được gì".
+- `audiences/`: chỗ để thêm cách ứng xử với từng bên nhận văn bản, chưa có mẫu.
+
 ## 2.7.0 (27/12/2026)
 
 - README: thêm ví dụ trước và sau, lệnh cài `npx skills add` cho nhiều trợ lý; bảng script chuyển sang `scripts/README.md`.

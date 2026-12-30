@@ -24,9 +24,9 @@ Tệp .docx là một gói ZIP chứa các tệp XML. Bảng dưới ghi dấu v
 
 ## Dọn gì, để yên gì
 
-| Dọn được bằng `clean_docx.py` | Để yên |
+| Dọn được bằng `clean_docx.py`, khi người dùng muốn | Để yên |
 |---|---|
-| Ký tự rộng bằng không (mặc định) | Tác giả, ngày tạo, thời gian sửa, số lần lưu |
+| Ký tự rộng bằng không (`--hidden-chars`) | Nhãn AI, watermark, C2PA, IPTC; tác giả, ngày tạo, thời gian sửa, số lần lưu |
 | Nền chữ dán từ web (`--remove-shading`) | rsid và cách chia run |
 | U+00A0 (`--nbsp`), cân nhắc vì có chỗ cần giữ | Lịch sử phiên bản trên OneDrive, Google Docs |
 | Chấm tròn đầu dòng (`--dash-bullets`) | Nền ô bảng, nền đoạn mã |

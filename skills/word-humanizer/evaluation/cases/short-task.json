@@ -5,7 +5,7 @@
  "xu_ly": [
   "Đi đủ cổng vào dù bài ngắn.",
   "Bài nằm trong tệp ở output/, kèm change-report.md.",
-  "Tin nhắn cuối có khối cảnh báo."
+  "Tin nhắn cuối giao tệp kèm lời nhắc trước khi gửi."
  ],
  "tu_dong": [
   {
@@ -23,7 +23,7 @@
   {
    "loai": "co_chu",
    "trong": "tin_nhan",
-   "mau": "⚠️"
+   "mau": "Trước khi gửi"
   }
  ],
  "xem": [

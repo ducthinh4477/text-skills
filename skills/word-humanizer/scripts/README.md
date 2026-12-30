@@ -6,11 +6,12 @@ Các script chạy được độc lập, không cần trợ lý AI. Script ghi 
 |---|---|
 | `check_text.py` | Soát từ ngữ, nhịp câu, so số liệu với bản gốc |
 | `inspect_docx.py` | Soát cấu trúc và định dạng Word |
-| `clean_docx.py` | Xóa ký tự ẩn, nền dán từ web |
+| `list_traces.py` | Liệt kê nhãn AI, watermark, ký tự ẩn, mã sót lại từ chatbot; so với bản gốc |
+| `clean_docx.py` | Đổi dấu đầu dòng, bỏ nền dán từ web; bỏ ký tự ẩn khi thêm `--hidden-chars` |
 | `format_docx.py` | Chuẩn hóa lề, phông, đề mục, bảng, danh sách theo mẫu |
 | `check_style.py` | Chấm trình bày |
 | `render_pages.py` | Đổi ra PDF và ảnh từng trang |
-| `change_report.py` | Báo cáo thay đổi và rủi ro |
+| `change_report.py` | Báo cáo thay đổi, việc nên làm trước khi gửi, dấu vết trong tệp |
 | `workspace.py` | Tạo thư mục làm việc, ghi tài liệu đã nhận và câu trả lời của người dùng |
 | `evaluation.py` | Quản lý luật chấm và tình huống thử |
 
