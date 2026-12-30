@@ -466,12 +466,12 @@ class TrinhBay(CoTam):
         trai = lambda x: x.replace("<w:pPr>", '<w:pPr><w:jc w:val="left"/>', 1)
         a = self.tep(self.D, trai(p(DinhDang.DAI)), p("Ý thứ nhất trong danh sách.", so=1), self.hinh(), p("Hình 1.1. Số lượng"), p("Mục lục\t12"), p("- gõ tay"), anh=png((0, 0, 0)))
         k = self.loi(a)
-        self.assertEqual((k["can_doan"], k["thut"], k["danh_sach"]), (1, 2, 1))
+        self.assertEqual((k["can_doan"], k["thut"], k["danh_sach"]), (1, 2, 2))
         b = self.t / "b.docx"
         format_docx.chuan_hoa(a, b, DinhDang.Q)
         self.assertEqual({"can_doan", "thut", "danh_sach"} & set(self.loi(b)), set())
         d = Docx(b)
-        self.assertEqual([x.thut() for x in d.doan[:7]], [(0, 0), (0, 720), (720, -363), (0, 0), (0, 0), (0, 0), (0, 0)])
+        self.assertEqual([x.thut() for x in d.doan[:7]], [(0, 0), (0, 720), (720, -363), (0, 0), (0, 0), (0, 0), (499, -142)])
         jc = lambda x: format_docx.gia_tri(x.pp("jc"))
         self.assertEqual([jc(d.doan[i]) for i in (0, 1, 3, 4)], ["left", "both", "center", "center"])
         self.assertFalse(+format_docx.chuan_hoa(b, None, DinhDang.Q)[0])
@@ -652,6 +652,20 @@ class XepChu(CoTam):
         cu = {**DinhDang.Q, "danh_sach": {"dau": 0.63, "chu": 1.27}}  # mẫu không ghi cau_dan thì giữ cách cũ
         format_docx.chuan_hoa(tao(self.t / "a.docx", self.H, p("Đội cam kết:"), y), self.t / "b.docx", cu, ["indent"])
         self.assertEqual(Docx(self.t / "b.docx").doan[1].thut(), (0, 720))
+
+    def test_cam_cham_tron(self):
+        than = [p("Cấp một", so=1), p("Cấp hai", so=1, cap=1), p("• Gõ tay"), p("•Dính chữ"), p("◦ Cấp nhỏ"), p("• A &amp; B", rpr=self.DAM), p("Có • ở giữa câu"), p("* Ghi chú"), p("- Đã đúng"), p("☐ Đồng ý"), p("Khoản một", so=2)]
+        loi, d, _ = self.sua(self.H, *than, self.bg([self.o("• Trong ô"), self.o("x")], pr=self.LUOI))
+        self.assertEqual(len(loi["cham_tron"]), 7)
+        self.assertEqual([x.danh_sach()[3] for x in d.doan[1:3]], ["-", "+"])
+        self.assertEqual([x.chu for x in d.doan[3:13]], ["- Gõ tay", "- Dính chữ", "+ Cấp nhỏ", "- A & B", "Có • ở giữa câu", "* Ghi chú", "- Đã đúng", "☐ Đồng ý", "Khoản một", "- Trong ô"])
+        self.assertNotIn("cham_tron", check_style.soat_trinh_bay(self.t / "b.docx")[0])
+        self.assertEqual([x.chu for x in self.sua(self.H, p("• Gõ tay"), pv=["indent"])[1].doan][1], "• Gõ tay")  # không chọn bullets thì không đụng chữ
+
+    def test_list_bullet_2_la_cap_hai(self):
+        lvl = lambda k: f'<w:lvl w:ilvl="0"><w:numFmt w:val="bullet"/>{k}<w:lvlText w:val="\uf0b7"/></w:lvl>'
+        moi, n = clean_docx.gach(lvl("") + lvl('<w:pStyle w:val="ListBullet2"/>') + lvl("").replace("\uf0b7", "☐") + lvl("").replace("\uf0b7", "-"))
+        self.assertEqual((n, re.findall(r'lvlText w:val="(.)"', moi)), (2, ["-", "+", "☐", "-"]))
 
     def test_khoi_chu_ky_khong_roi_mot_minh(self):
         d = self.sua(self.H, p("Đoạn cuối."), self.mot_hang(self.KY, self.AN), pv=["table-rows"])[1]

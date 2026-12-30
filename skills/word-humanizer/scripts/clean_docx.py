@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Dọn rác định dạng trong .docx và ghi ra tệp mới. Không đụng vào câu chữ, hình, bảng.
 
-  python3 clean_docx.py essay.docx -o clean.docx --dash-bullets    # chấm tròn thành - (cấp 1) và + (cấp 2)
+  python3 clean_docx.py essay.docx -o clean.docx --dash-bullets    # chấm tròn của Word thành - (cấp 1) và + (cấp 2)
   python3 clean_docx.py essay.docx -o clean.docx --hidden-chars    # xóa ký tự rộng bằng không, khi người dùng đã xem và muốn bỏ
   python3 clean_docx.py essay.docx -o clean.docx --remove-shading --nbsp    # bỏ nền chữ, đổi U+00A0 thành khoảng trắng
 
@@ -9,12 +9,14 @@ Không có tùy chọn nào thì tệp mới giống tệp gốc; ký tự ẩn 
 Script không sửa siêu dữ liệu, thời gian chỉnh sửa hay rsid. Các mục đó phải phản ánh đúng quá trình làm bài.
 """
 import argparse
+import html
 import re
 import sys
 import zipfile
 from pathlib import Path
 
 from docx_reader import Docx, LoiTep
+from inspect_docx import dau_cam
 
 # U+200C, U+200D có nghĩa trong emoji và một số chữ viết nên chỉ báo ở inspect_docx.py, không tự xóa.
 RONG = "\u200b\u2060\ufeff"
@@ -70,7 +72,12 @@ def gach(x):
         c = m[0]
         if 'w:numFmt w:val="bullet"' not in c:
             return c
+        dau = re.search(r'<w:lvlText [^>]*w:val="([^"]*)"', c)
+        if "<w:lvlPicBulletId" not in c and not dau_cam(html.unescape(dau[1]) if dau else ""):
+            return c
         so = int(re.search(r'w:ilvl="(\d+)"', c)[1])
+        if k := re.search(r'<w:pStyle w:val="ListBullet(\d)"', c):  # List Bullet 2 là cấp hai dù khai báo ở ilvl 0
+            so = int(k[1]) - 1
         moi = re.sub(r"<w:lvlText [^>]*/>", f'<w:lvlText w:val="{"-" if so % 2 == 0 else "+"}"/>', c)
         moi = re.sub(r"<w:lvlPicBulletId [^>]*/>", "", moi)
         phong = '<w:rFonts w:ascii="Times New Roman" w:hAnsi="Times New Roman" w:cs="Times New Roman" w:hint="default"/>'

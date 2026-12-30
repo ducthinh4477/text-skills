@@ -38,7 +38,7 @@ Bảng dùng để tra số và so sánh nhiều thứ theo cùng tiêu chí. Kh
 Dùng công cụ có sẵn: `python-docx`, `docx` của npm, hoặc `pandoc`. Yêu cầu tối thiểu:
 
 - Đề mục dùng kiểu `Heading 1`, `Heading 2` có sẵn, không tô đậm bằng tay. Mục lục là trường TOC thật.
-- Danh sách dùng kiểu danh sách, không gõ dấu `-` đầu dòng. Hàng đầu của bảng đặt lặp lại khi sang trang.
+- Danh sách dùng kiểu danh sách, không gõ dấu đầu dòng bằng tay. Dấu là `-`, cấp nhỏ hơn là `+`, hoặc đánh số; cấm chấm tròn. Hàng đầu của bảng đặt lặp lại khi sang trang.
 - Bảng tạo với kiểu `Table Grid` (python-docx: `doc.add_table(r, c, style="Table Grid")`), không tô nền, không đặt viền riêng.
 - Căn lề, thụt đầu dòng, lùi danh sách, căn ô bảng để `format_docx.py` làm. Đừng tự đặt lại sau khi đã chạy.
 - Không đặt màu chữ ở bất cứ đâu, kể cả bìa. Không dùng chữ nghiêng nhỏ cho lưu ý, nguồn, đầu trang.

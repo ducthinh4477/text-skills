@@ -29,7 +29,7 @@ Tệp .docx là một gói ZIP chứa các tệp XML. Bảng dưới ghi dấu v
 | Ký tự rộng bằng không (`--hidden-chars`) | Nhãn AI, watermark, C2PA, IPTC; tác giả, ngày tạo, thời gian sửa, số lần lưu |
 | Nền chữ dán từ web (`--remove-shading`) | rsid và cách chia run |
 | U+00A0 (`--nbsp`), cân nhắc vì có chỗ cần giữ | Lịch sử phiên bản trên OneDrive, Google Docs |
-| Chấm tròn đầu dòng (`--dash-bullets`) | Nền ô bảng, nền đoạn mã |
+| Chấm tròn đầu dòng (`--dash-bullets`, hoặc `format_docx.py --scope bullets`) | Nền ô bảng, nền đoạn mã |
 
 Cột phải phản ánh quá trình làm bài. Sửa cho đẹp là làm giả, và nếu bị hỏi thì chính lịch sử thật mới là thứ bảo vệ người viết. Cách tốt hơn là viết ngay trong một tệp có lưu phiên bản và giữ lại các bản nháp.
 

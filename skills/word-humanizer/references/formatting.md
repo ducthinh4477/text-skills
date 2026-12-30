@@ -37,8 +37,17 @@ LibreOffice ngắt trang gần giống Word, không giống hẳn. Cần số tr
 
 ## Danh sách
 
-- Dùng `-` cho cấp 1 và `+` cho cấp 2, không dùng chấm tròn.
-- Các bước có thứ tự thì đánh số.
+**Cấm chấm tròn, ô vuông, mũi tên, ngôi sao ở đầu dòng.** Chỉ dùng một trong hai cách:
+
+| Cách | Dùng khi | Viết |
+|---|---|---|
+| Gạch đầu dòng | Các ý ngang nhau, không cần nhắc lại bằng số | `-` cho cấp 1, `+` cho cấp nhỏ hơn |
+| Đánh thứ tự | Các bước, điều khoản, ý sẽ được nhắc lại ở chỗ khác | Chương, Mục, Tiểu mục, Điều, Khoản, Điểm; hoặc 1, 2, 3 rồi a), b), c) |
+
+Thứ tự theo Phụ lục I Nghị định 30/2020/NĐ-CP, áp cho văn bản hành chính: phần, chương dùng số La Mã; mục, tiểu mục, điều, khoản dùng số Ả Rập, sau số của điều và khoản có dấu chấm; điểm dùng chữ cái tiếng Việt có dấu đóng ngoặc: a), b), c), d), đ), e). Word tự đánh thì nhảy từ d) sang e), thiếu đ), nên phải gõ hoặc sửa tay. Nghị định dùng gạch đầu dòng (-) ở phần Kính gửi và Nơi nhận. Dấu `+` cho cấp nhỏ hơn là quy ước của skill.
+
+- Một danh sách chỉ dùng một cách. Không quá hai cấp; cần cấp thứ ba thì tách thành mục.
+- Kiểu `List Bullet` của Word và `python-docx` ra chấm tròn. `format_docx.py --scope bullets` đổi thành `-` và `+`, kể cả chấm tròn gõ tay; ô để tích trong biểu mẫu thì giữ. Còn sót là lỗi nặng, `check_style.py` không cho đạt.
 - Viết hoa chữ đầu. Dấu câu cuối dòng thống nhất trong cả bài: hoặc có hết, hoặc không có.
 - Danh sách dài liên tục khó đọc. Các ý có quan hệ với nhau thì viết thành đoạn.
 

@@ -19,7 +19,7 @@ Hai mục trái nhau thì theo mục đứng trước.
 | Nêu nguyên nhân thế nào? | "do ... nên ..." |
 | Dùng từ đủ hay rút gọn? | "tiền lương" hay "lương" |
 | Có thuật ngữ nào họ tránh? | "live" trong câu văn |
-| Dấu đầu dòng? | "-" hay chấm tròn |
+| Danh sách? | Gạch đầu dòng hay đánh số. Người viết quen dùng chấm tròn thì vẫn đổi thành "-" |
 
 Mỗi quy tắc cần thấy ít nhất hai lần. Thấy một lần thì coi là phỏng đoán và nói rõ với người dùng.
 

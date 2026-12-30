@@ -251,9 +251,32 @@ def uoc_dong(x, rong):
     return sum(max(1, math.ceil(len(c) * co * 20 * RONG_CHU / max(rong, 200))) for c in x.chu.strip().split("\n"))
 
 
+DAU_DUNG = "-–+"  # dấu đầu dòng được dùng; \uf02d là dấu gạch trong phông Symbol
+O_DANH_DAU = "☐☑☒□❑❏\uf0a8\uf06f\uf071\uf0fe\uf052"  # ô để tích trong biểu mẫu, không phải dấu đầu dòng
+GO_TAY = re.compile(r"^(\s*)([•●⚫∙·‣▪■◾◆♦➢➤►▶❖\uf0b7\uf0a7\uf0d8]|[○◦])(\s*)(?=\S)")
+
+
+def dau_cam(dau):
+    """Dấu đầu dòng tự động không phải -, +: chấm tròn, ô vuông, mũi tên, hình."""
+    return (dau or "").strip() not in ("", *DAU_DUNG, "\uf02d", *O_DANH_DAU)
+
+
+def doi_dau_go_tay(chu):
+    """Đoạn mở đầu bằng chấm tròn gõ tay thì đổi thành "- ", chấm rỗng thành "+ ". Đoạn khác giữ nguyên."""
+    m = GO_TAY.match(chu)
+    if not m:
+        return chu
+    return m[1] + ("+" if m[2] in "○◦" else "-") + (m[3] or " ") + chu[m.end():]
+
+
+def co_dau_cam(x):
+    n = x.danh_sach()
+    return bool(x.chu.strip()) and (n is not None and n[2] == "bullet" and dau_cam(n[3]) or doi_dau_go_tay(x.chu) != x.chu)
+
+
 def la_y(x):
     """Ý trong danh sách, kể cả dấu gạch gõ tay."""
-    return bool(x.danh_sach() or re.match(r"[-–+•]\s", x.chu.strip()))
+    return bool(x.danh_sach() or re.match(r"[-–+]\s", doi_dau_go_tay(x.chu.strip())))
 
 
 def la_cau_dan(d, x, q):
@@ -264,7 +287,7 @@ def la_cau_dan(d, x, q):
     sau = next((y for y in d.doan[x.so + 1:] if y.chu.strip() or co_hinh(y)), None)
     if sau is None or sau.trong_bang or not la_y(sau):
         return False
-    return max(sum(sau.thut()), 567 * ds["dau"] if sau.danh_sach() else 0) < 567 * (thut[0] if isinstance(thut, list) else thut) - 60
+    return max(sum(sau.thut()), 567 * ds["dau"]) < 567 * (thut[0] if isinstance(thut, list) else thut) - 60
 
 
 def phan_loai(d):
@@ -313,6 +336,11 @@ def lech_doan(d, q):
             bac = max(n[1], int(m[1]) - 1 if (m := re.search(r"list (?:bullet|number) (\d)$", kieu)) else 0)
             if ds and trai + dau < 567 * (ds["dau"] + ds["chu"] * bac) - 170:
                 yield "danh_sach", x, round(567 * ds["chu"] * (bac + 1)), -round(567 * (ds["chu"] - ds["dau"]))
+        elif ds and (m := re.match(r"([-–+])\s", doi_dau_go_tay(x.chu.strip()))) and canh not in ("center", "right", "end"):
+            vi_tri = ds["chu"] if m[1] == "+" else ds["dau"]  # dấu gõ tay đứng thẳng hàng với dấu của danh sách tự động
+            if trai + dau < 567 * vi_tri - 60:
+                treo = 0.34 if m[1] == "+" else 0.25
+                yield "danh_sach", x, round(567 * (vi_tri + treo)), -round(567 * treo)
         elif la_cau_dan(d, x, q):
             if canh not in ("center", "right", "end") and not trai and abs(dau / 567 - ds["cau_dan"]) > 0.06:
                 yield "cau_dan", x, 0, round(567 * ds["cau_dan"])

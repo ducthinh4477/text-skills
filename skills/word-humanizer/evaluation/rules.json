@@ -154,6 +154,13 @@
    "muc": "CẦN XEM",
    "sua": "format_docx.py --scope indent"
   },
+  "cham_tron": {
+   "ten": "Danh sách dùng chấm tròn, ô vuông, mũi tên",
+   "tru": 10,
+   "toi_da": 30,
+   "muc": "CAO",
+   "sua": "format_docx.py --scope bullets đổi thành - và +; việc có thứ tự thì đánh số"
+  },
   "danh_sach": {
    "ten": "Danh sách sát lề trái",
    "tru": 3,

@@ -106,7 +106,7 @@ python3 scripts/check_style.py out.docx --profile office/general --notebook <ws>
 ```
 
 1. **Chữ chỉ màu đen,** kể cả chữ trong hình; xanh dương bị trừ nặng nhất. Khối, mũi tên, cột, đường trong hình thì ngược lại, phải có màu.
-2. Đoạn văn căn đều hai bên, thụt đầu dòng 1,27 cm. Đề mục căn trái. Danh sách lùi vào, dấu ở giữa khoảng tab; câu dẫn một dòng ngay trên danh sách thì sát lề. Hình và tên hình căn giữa.
+2. Đoạn văn căn đều hai bên, thụt đầu dòng 1,27 cm. Đề mục căn trái. **Cấm chấm tròn đầu dòng:** chỉ dùng `-`, cấp nhỏ hơn `+`, hoặc đánh thứ tự Chương, Mục, Tiểu mục, Điều, Khoản, Điểm. Danh sách lùi vào, dấu ở giữa khoảng tab; câu dẫn một dòng ngay trên danh sách thì sát lề. Hình và tên hình căn giữa.
 3. Bảng dùng kiểu `Table Grid` có sẵn, không tô nền. Hàng đầu, cột số, cột chữ ngắn căn giữa; cột chữ dài căn trái. Theo chiều dọc: mặc định căn giữa; hai cột chữ dài đọc song song thì để trên; dưới rất hiếm. Quốc hiệu, chữ ký, hai khối chữ cạnh nhau thì xếp bằng bảng rồi ẩn viền.
 4. Không dùng chữ nghiêng cỡ nhỏ hơn thân bài. Lưu ý, nguồn, đầu trang viết chữ đứng.
 5. Hình tự vẽ phải tạo từ notebook `templates/figures.ipynb`. **Cấm tiêu đề, lời giải thích, số thứ tự trong khối.** Câu dẫn kết bằng dấu hai chấm, rồi hình, tên hình, đoạn giải thích. Sơ đồ là bản nháp: nói lại các khối và mũi tên bằng chữ cho người dùng sửa. Hình họ đưa thì giữ nguyên, thêm `--own-figures`.

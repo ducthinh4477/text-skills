@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Chuẩn hóa định dạng .docx theo một mẫu trong profiles/, ghi ra tệp mới. Không đổi chữ, hình, số liệu.
+"""Chuẩn hóa định dạng .docx theo một mẫu trong profiles/, ghi ra tệp mới. Không đổi chữ, hình, số liệu; riêng chấm tròn gõ tay thành dấu gạch.
 
   python3 format_docx.py report.docx -o out.docx --profile office/general
   python3 format_docx.py essay.docx -o out.docx --profile university/general --scope headings-2,captions,table-rows
@@ -13,10 +13,12 @@
   references    tài liệu tham khảo          black-white  chữ, đường kẻ về đen, bỏ tô nền (cả bìa, đầu trang, chân trang)
   table-grid    bảng về Table Grid trơn      italics      chữ nghiêng nhỏ hơn thân bài thành chữ đứng
   cell-align    căn ô bảng theo loại dữ liệu indent       thụt đầu dòng, danh sách không sát lề, hình căn giữa
+  bullets       chấm tròn, ô vuông đầu dòng thành - (cấp 1) và + (cấp 2)
 Mặc định là tất cả. Phần không chọn được giữ nguyên từng byte. Bìa (trước đề mục cấp 1 đầu tiên) chỉ chịu tác động của lề trang,
 black-white, table-grid và italics.
 """
 import argparse
+import html
 import re
 import sys
 import zipfile
@@ -25,11 +27,12 @@ from pathlib import Path
 from xml.parsers import expat
 
 from check_style import PHAN_CHU, bang_lech, cac_phan, co_than, dinh_bang, het_bia, la_nghieng_nho, lech_dem, lech_o, ma_luoi, o_can_giua
+from clean_docx import gach
 from docx_reader import Docx, LoiTep, bat, gia_tri, w
 from evaluation import nap_luat
-from inspect_docx import CHU_KY, DON_CACH, TEN_LE, TEN_LOAI, co_hinh, dich, khung_hien, la_bo_cuc, lech_doan, nap_mau, phan_loai, quy_cach
+from inspect_docx import CHU_KY, DON_CACH, TEN_LE, TEN_LOAI, co_hinh, dich, khung_hien, la_bo_cuc, doi_dau_go_tay, lech_doan, nap_mau, phan_loai, quy_cach
 
-PHAM_VI = ("margins", "font", "headings", "captions", "tables", "table-rows", "body", "references", "black-white", "table-grid", "italics", "cell-align", "indent")
+PHAM_VI = ("margins", "font", "headings", "captions", "tables", "table-rows", "body", "references", "black-white", "table-grid", "italics", "cell-align", "indent", "bullets")
 PHAN = {"ten_bang": "captions", "ten_hinh": "captions", "bang": "tables", "than_bai": "body", "tai_lieu_tham_khao": "references"}
 HANG_GIU = 30  # bảng dài hơn mức này thì cho sang trang, chỉ lặp hàng đầu
 RPR = ("rStyle rFonts b bCs i iCs caps smallCaps strike dstrike outline shadow emboss imprint noProof snapToGrid vanish webHidden color "
@@ -108,7 +111,7 @@ class Sua:
     """Gom các chỗ sửa trên một phần XML rồi áp một lượt."""
 
     def __init__(self, b):
-        self.b, self.goc, self.dat = b, cay(b), {}
+        self.b, self.goc, self.dat, self.chu = b, cay(b), {}, []
         if b'xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"' not in b:
             raise LoiTep("tệp dùng tiền tố XML lạ, không tự sửa được. Mở bằng Word rồi lưu lại thành .docx")
 
@@ -117,7 +120,7 @@ class Sua:
         self.dat.setdefault((id(nut), hop), (nut, hop, {}))[2][ten] = moi
 
     def ap(self):
-        sua = []
+        sua = list(self.chu)  # các chỗ đổi chữ: (từ byte, tới byte, nội dung mới)
         for nut, hop, tt in self.dat.values():
             h = nut.tim("w:" + hop)
             thu_tu = {"rPr": RPR, "pPr": PPR, "tblPr": TBLPR, "tcPr": TCPR}.get(hop)
@@ -350,6 +353,19 @@ def trinh_bay(tep, pv, dem, q):
     for n, doan in cac_phan(d):
         s = Sua(d.chu(n))
         P = list(cac_nut(s.goc, "w:p"))
+        if "bullets" in pv:
+            for x, p in zip(doan, P):
+                if (moi := doi_dau_go_tay(x.chu)) == x.chu:
+                    continue
+                t = next((t for r in cac_run(p) for t in r.con if t.ten == "w:t" and s.b[t.than:t.cuoi].strip()), None)
+                cu = html.unescape(s.b[t.than:t.cuoi].decode()) if t else ""
+                i = len(cu) - len(cu.lstrip())
+                j = len(moi) - len(moi.lstrip())
+                if not cu[i:]:
+                    continue
+                them = " " if len(moi) > len(x.chu) else ""  # chấm tròn dính liền chữ thì thêm một khoảng trắng
+                s.chu.append((t.dau, t.het, f'<w:t xml:space="preserve">{html.escape(cu[:i] + moi[j] + them + cu[i + 1:], quote=False)}</w:t>'.encode()))
+                dem["chấm tròn gõ tay thành dấu gạch"] += 1
         if "italics" in pv:
             for x, p in zip(doan, P):
                 for r, nr in zip(x.run, cac_run(p)):
@@ -419,9 +435,14 @@ def trinh_bay(tep, pv, dem, q):
                     s.them(nt, "tblPr", "tblCellMar", "<w:tblCellMar>" + "".join(
                         f'<w:{c} w:w="{v}" w:type="dxa"/>' for c, v in (("top", dem_doc), ("left", 108), ("bottom", dem_doc), ("right", 108))) + "</w:tblCellMar>")
                     dem["bảng: chừa khoảng trống giữa chữ và viền"] += 1
-        thay[n] = s.ap() if s.dat else d.chu(n)
+        thay[n] = s.ap() if s.dat or s.chu else d.chu(n)
     if (kieu := d.chu("word/styles.xml")) and dem["bảng về Table Grid"] and not luoi:
         thay["word/styles.xml"] = kieu.replace(b"</w:styles>", TABLE_GRID + b"</w:styles>")
+    if "bullets" in pv and (so := d.chu("word/numbering.xml")):
+        moi, k = gach(so.decode("utf-8"))
+        if k:
+            thay["word/numbering.xml"] = moi.encode("utf-8")
+            dem["danh sách: chấm tròn thành - và +, tính theo cấp khai báo"] += k
     if "black-white" in pv:
         for n in [x for x in d.ten if re.fullmatch(PHAN_CHU + r"|word/(?:styles|numbering)\.xml", x)]:
             thay[n] = den_trang(thay.get(n) or d.chu(n), n == "word/styles.xml", dem)
@@ -453,11 +474,12 @@ def chuan_hoa(vao, ra, q, pv=PHAM_VI):
         thay = {"word/document.xml": b, **({"word/styles.xml": d2.chu("word/styles.xml")} if nguon is tam else {})}
         d2.zip.close()
         ghi(vao, tam, thay)
-        if pv & {"black-white", "table-grid", "italics", "cell-align", "indent"}:
+        if pv & {"black-white", "table-grid", "italics", "cell-align", "indent", "bullets"}:
             thay.update(trinh_bay(tam, pv, dem, q))
             ghi(vao, tam, thay)
         kq = Docx(tam)
-        if [x.chu for x in kq.doan] != [x.chu for x in d.doan]:
+        dung = doi_dau_go_tay if "bullets" in pv else str
+        if [x.chu for x in kq.doan] != [dung(x.chu) for x in d.doan]:
             raise LoiTep("chữ trong tệp bị thay đổi sau khi chỉnh, không ghi kết quả")
         con = quy_cach(kq, q)
         kq.zip.close()

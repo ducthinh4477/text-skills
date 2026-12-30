@@ -18,7 +18,7 @@ CÁCH VIẾT
 - Mỗi ý chỉ nói một lần. Phần kết luận không liệt kê lại phần nội dung.
 - Thuật ngữ nhắc lại thì dùng đúng một từ. Bỏ lời khen chung, câu mở đường, câu tổng kết lặp ý.
 - Tránh: "không chỉ... mà còn", "đóng vai trò then chốt", "trong bối cảnh", "Bên cạnh đó" và "Tóm lại" ở đầu đoạn.
-- Ít in đậm, ít gạch đầu dòng, không biểu tượng cảm xúc trong bài. Không dồn ngoặc tròn.
+- Ít in đậm, ít danh sách, không biểu tượng cảm xúc trong bài. Danh sách trong bài thì đánh số 1, 2, 3 hoặc a), b), c): khung chat hay hiện dấu gạch thành chấm tròn, chép sang Word là dính. Cấm chấm tròn đầu dòng. Không dồn ngoặc tròn.
 
 KẾT THÚC bằng đúng khối này, đủ ba dòng:
 **Trước khi gửi**

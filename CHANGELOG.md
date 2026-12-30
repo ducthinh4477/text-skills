@@ -1,5 +1,12 @@
 # Thay đổi
 
+## 2.10.0 (30/12/2026)
+
+- **Đổi hành vi:** cấm chấm tròn, ô vuông, mũi tên ở đầu dòng. `check_style.py` coi là lỗi CAO, trước đây bỏ sót nên tệp còn chấm tròn vẫn được 100. Chỉ dùng `-`, `+` hoặc đánh thứ tự.
+- `format_docx.py --scope bullets`, mặc định bật: đổi cả danh sách tự động lẫn chấm tròn gõ tay. `List Bullet 2` được hiểu là cấp hai. Ô để tích trong biểu mẫu giữ nguyên.
+- Hướng dẫn đánh thứ tự Chương, Mục, Điều, Khoản, Điểm theo Phụ lục I Nghị định 30/2020/NĐ-CP.
+- `web-prompt.md`: danh sách trong bài đánh số, vì khung chat hiện dấu gạch thành chấm tròn.
+
 ## 2.9.0 (30/12/2026)
 
 - `scan_input.py`: soát tài liệu nhận vào trước khi đọc, gồm macro, tệp giả dạng, liên kết tải ngoài, chữ ẩn, câu ra lệnh cho AI. `workspace.py add` tự gọi; trợ lý chỉ đọc chữ, báo một lần rồi làm tiếp.
