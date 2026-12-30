@@ -1,5 +1,14 @@
 # Thay đổi
 
+## 2.11.0 (30/12/2026)
+
+- Markdown và LaTeX: `check_text.py`, `list_traces.py`, `change_report.py` đọc `.tex`; với cả `.md` và `.tex` thì bỏ qua khối mã, khai báo đầu tệp, công thức, và báo phần nào trong đó khác bản gốc. Trước đây `.md` bị báo nhầm `**in đậm**` là lỗi gõ, khối `~~~` bị tính là lời văn.
+- `document-parser` nhận thêm `.tex`, `.md`. `citation-verifier` đọc thẳng `.bib`.
+- Mẫu `office/government`: thêm cỡ và nét chữ đề mục, kèm bảng thể thức theo Phụ lục I Nghị định 30/2020/NĐ-CP để đối chiếu tay.
+- Sửa lỗi `format_docx.py` đổi dòng địa danh, ngày tháng in nghiêng thành chữ đứng, trái Nghị định 30.
+- Sửa lỗi bỏ qua kiểu chữ gắn riêng cho run, làm dòng mã phông Consolas bị đổi thành Times New Roman.
+- README: ảnh trước và sau, báo cáo thay đổi mẫu.
+
 ## 2.10.0 (30/12/2026)
 
 - **Đổi hành vi:** cấm chấm tròn, ô vuông, mũi tên ở đầu dòng. `check_style.py` coi là lỗi CAO, trước đây bỏ sót nên tệp còn chấm tròn vẫn được 100. Chỉ dùng `-`, `+` hoặc đánh thứ tự.

@@ -1,6 +1,6 @@
 {
  "ten": "Văn bản hành chính",
- "nguon": "Phụ lục I, Nghị định 30/2020/NĐ-CP. Phần quốc hiệu, số hiệu, chữ ký phải đối chiếu tay với phụ lục",
+ "nguon": "Phụ lục I, Nghị định 30/2020/NĐ-CP. Đề mục chỉ ghi cỡ và nét chữ vì cách căn khác nhau theo cấp. Quốc hiệu, số ký hiệu, chữ ký, nơi nhận đối chiếu tay theo bảng trong references/office-genres.md",
  "le": {
   "tren": [
    2.0,
@@ -20,7 +20,40 @@
   ]
  },
  "phong": "Times New Roman",
- "de_muc": {},
+ "de_muc": {
+  "1": {
+   "co": [
+    13,
+    14
+   ],
+   "dam": true,
+   "nghieng": false
+  },
+  "2": {
+   "co": [
+    13,
+    14
+   ],
+   "dam": true,
+   "nghieng": false
+  },
+  "3": {
+   "co": [
+    13,
+    14
+   ],
+   "dam": true,
+   "nghieng": false
+  },
+  "4": {
+   "co": [
+    13,
+    14
+   ],
+   "dam": true,
+   "nghieng": false
+  }
+ },
  "than_bai": {
   "co": [
    13,

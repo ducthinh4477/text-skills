@@ -166,14 +166,20 @@ class Doan:
                 return g.find(w(ten))
         return None
 
+    def _nguon_rpr(self, r):
+        """Các nơi đặt định dạng chữ, gần nhất trước: ngay trên run, kiểu chữ của run (mã lệnh, Strong), kiểu đoạn, mặc định."""
+        rieng = r.find(w("rPr")) if r is not None else None
+        ma = gia_tri(rieng.find(w("rStyle"))) if rieng is not None else None
+        return [rieng, *(k["rPr"] for k in (self.doc.chuoi_kieu(ma) if ma in self.doc._kieu else ())), *(k["rPr"] for k in self.chuoi), self.doc._mac_dinh[1]]
+
     def rp(self, r, ten):
-        for g in [r.find(w("rPr")) if r is not None else None, *(k["rPr"] for k in self.chuoi), self.doc._mac_dinh[1]]:
+        for g in self._nguon_rpr(r):
             if g is not None and g.find(w(ten)) is not None:
                 return g.find(w(ten))
         return None
 
     def phong(self, r):
-        for g in [r.find(w("rPr")), *(k["rPr"] for k in self.chuoi), self.doc._mac_dinh[1]]:
+        for g in self._nguon_rpr(r):
             f = g.find(w("rFonts")) if g is not None else None
             if f is None:
                 continue

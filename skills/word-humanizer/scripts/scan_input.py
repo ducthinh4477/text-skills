@@ -204,7 +204,7 @@ def quet(p, chu=None, ten=None):
                     ra.append(muc("ma", "ô có công thức gọi ra bên ngoài khi mở bằng Excel", f"dòng {i}", o))
     except (zipfile.BadZipFile, RuntimeError, NotImplementedError, EOFError, OSError, ValueError) as e:
         ra.append(muc("ma", f"tệp hỏng hoặc nén lạ, không soát hết được: {str(e)[:80]}"))
-    if chu is None and duoi in (".txt", ".md", ".csv", ".json", ".docx", ".pdf", ".html", ".htm"):
+    if chu is None and duoi in (".txt", ".md", ".tex", ".bib", ".csv", ".json", ".docx", ".pdf", ".html", ".htm"):
         from workspace import chu_cua
         try:
             chu = chu_cua(p)

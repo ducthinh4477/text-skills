@@ -80,9 +80,12 @@ def co_than(d):
     return dem.most_common(1)[0][0] if dem else None
 
 
+# Các dòng Nghị định 30/2020/NĐ-CP bắt buộc in nghiêng dù cỡ chữ nhỏ hơn thân bài: nơi nhận, địa danh và ngày tháng, dòng kèm theo của phụ lục.
+NGHIENG_DUNG = re.compile(r"(?i)^(?:nơi nhận|\(?kèm theo\b|(?=.{0,80}$)[^,.;]{2,40}, ngày\b.{0,14}tháng\b.{0,14}năm\b)")
+
+
 def la_nghieng_nho(x, r, co):
-    # "Nơi nhận" in nghiêng cỡ 12 là đúng Nghị định 30/2020/NĐ-CP.
-    return bool(co and x.chu_cua(r).strip() and bat(x.rp(r, "i")) and (x.co_chu(r) or co) < co and not x.chu.strip().startswith("Nơi nhận"))
+    return bool(co and x.chu_cua(r).strip() and bat(x.rp(r, "i")) and (x.co_chu(r) or co) < co and not NGHIENG_DUNG.match(x.chu.strip()))
 
 
 def ma_luoi(d):

@@ -21,13 +21,32 @@ npx skills add ducthinh4477/text-skills
 
 Số liệu giữ nguyên. Thông tin còn thiếu được đánh dấu để người viết điền.
 
+Tệp Word cũng được chuẩn hóa. Bên trái là bản nháp, bên phải là bản đã sửa:
+
+![Báo cáo mẫu trước và sau: đề mục xanh thành đen, chấm tròn thành gạch đầu dòng, bảng có viền và căn giữa](docs/images/before-after.png)
+
+<details>
+<summary>Báo cáo thay đổi đi kèm tệp trên</summary>
+
+- Độ dài: 135 chữ thành 118 chữ
+- Số bị mất: không
+- Số thêm vào: không
+- Đoạn thay đổi: 2
+
+| Trước | Sau |
+|---|---|
+| Trong bối cảnh khối lượng công việc tăng cao, tổ kỹ thuật đã kiểm tra 42 máy và thay 5 máy in, góp phần nâng cao hiệu quả vận hành. | Tổ kỹ thuật đã kiểm tra 42 máy và thay 5 máy in trong tháng 9. |
+| Bên cạnh đó, hệ thống đặt lịch dừng 3 lần, tổng cộng 61 phút: | Hệ thống đặt lịch dừng 3 lần, tổng cộng 61 phút: |
+
+</details>
+
 ## Danh sách skill và chức năng
 
 | Skill | Chức năng |
 |---|---|
-| [word-humanizer](skills/word-humanizer/SKILL.md) | Viết và sửa theo người đọc và giọng của người viết, giữ nguyên số liệu; chuẩn hóa tệp Word và xem lại từng trang |
-| [document-parser](skills/document-parser/SKILL.md) | Chuyển `.docx`, `.pdf` thành Markdown có mốc trang; tách tài liệu tham khảo |
-| [citation-verifier](skills/citation-verifier/SKILL.md) | Đối chiếu tài liệu tham khảo với CrossRef, DataCite, doi.org, arXiv |
+| [word-humanizer](skills/word-humanizer/SKILL.md) | Viết và sửa theo người đọc và giọng của người viết, giữ nguyên số liệu; chuẩn hóa tệp Word và xem lại từng trang; soát tệp Markdown, LaTeX mà không đụng tới mã, công thức |
+| [document-parser](skills/document-parser/SKILL.md) | Chuyển `.docx`, `.pdf`, `.tex`, `.md` thành Markdown; tách tài liệu tham khảo |
+| [citation-verifier](skills/citation-verifier/SKILL.md) | Đối chiếu tài liệu tham khảo hoặc tệp `.bib` với CrossRef, DataCite, doi.org, arXiv |
 | [rubric-evaluator](skills/rubric-evaluator/SKILL.md) | Chấm thử theo rubric, mỗi điểm kèm trích dẫn; gộp kết quả thành CSV |
 
 ## Bạn nhận được gì
@@ -64,7 +83,7 @@ Cần Python 3.9 trở lên. Các chức năng sau cần cài thêm:
 | Chức năng | Cần thêm |
 |---|---|
 | Đọc PDF | `pip install pymupdf`, hoặc lệnh `pdftotext` |
-| Xem trang tài liệu Word | `pip install pymupdf`, cùng với LibreOffice hoặc Docker |
+| Xem trang tài liệu Word | `pip install pymupdf`, cùng với LibreOffice hoặc Docker. Đã xuất PDF từ Word thì chỉ cần `pymupdf` |
 | Vẽ hình | `pip install nbconvert ipykernel matplotlib` |
 
 ## Chạy script không cần trợ lý AI
@@ -105,6 +124,7 @@ skills/word-humanizer/
   audiences/                   cách ứng xử với từng bên nhận văn bản
   profiles/                    mẫu lề, phông, cỡ chữ theo cơ quan, trường
   templates/                   notebook vẽ hình
+docs/images/                   ảnh minh họa
 tools/                         đo số liệu, sinh tài liệu
 tests/                         kiểm thử, không cần mạng
 ```

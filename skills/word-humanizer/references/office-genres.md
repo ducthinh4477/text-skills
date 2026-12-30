@@ -33,6 +33,26 @@ Hỏi trước bảng này để làm gì: kế hoạch thực hiện và thứ 
 
 `change_report.py` báo tên riêng và con số có trong cột nhiệm vụ mà thân bài không có. Từ ngữ thường như "định kỳ" thì script không thấy, phải tự dò.
 
+## Văn bản hành chính theo Nghị định 30/2020/NĐ-CP
+
+Áp cho văn bản của cơ quan nhà nước. Doanh nghiệp, trường học có mẫu riêng thì theo mẫu riêng. Mẫu `office/government` lo lề, phông, cỡ chữ, thụt dòng, giãn dòng. Phần dưới đây máy không kiểm được, đọc và đối chiếu bằng mắt:
+
+| Thành phần | Quy định ở Phụ lục I |
+|---|---|
+| Quốc hiệu, Tiêu ngữ | Bên phải trang đầu. Quốc hiệu in hoa, đậm, cỡ 12 đến 13. Tiêu ngữ in thường, đậm, cỡ 13 đến 14, có gạch nối và đường kẻ dài bằng dòng chữ |
+| Tên cơ quan | Bên trái. Cơ quan chủ quản in hoa, không đậm; cơ quan ban hành in hoa, đậm, đường kẻ bằng 1/3 đến 1/2 dòng chữ. Cỡ 12 đến 13 |
+| Số, ký hiệu | `Số: 08/BC-SKH`, cỡ 13. Số nhỏ hơn 10 thêm số 0 đằng trước, giữa các nhóm chữ viết tắt là gạch nối không cách |
+| Địa danh, ngày tháng | Chữ nghiêng, cỡ 13 đến 14. Ngày nhỏ hơn 10 và tháng 1, 2 thêm số 0 |
+| Tên loại, trích yếu | Giữa trang, đậm, cỡ 13 đến 14; tên loại in hoa. Công văn không có tên loại, ghi `V/v ...` dưới số ký hiệu, cỡ 12 đến 13, không đậm |
+| Căn cứ | Chữ nghiêng, mỗi căn cứ một dòng, cuối dòng dấu chấm phẩy, dòng cuối dấu chấm |
+| Phần, chương, mục | Số thứ tự và tiêu đề ở hai dòng, căn giữa, đậm. Phần, chương dùng số La Mã |
+| Điều, khoản, điểm | `Điều 1.` đậm, lùi đầu dòng 1 hoặc 1,27 cm; khoản `1.`; điểm `a)`, có cả `đ)` |
+| Chữ ký | Quyền hạn, chức vụ in hoa, đậm; họ tên in thường, đậm, không ghi học hàm, học vị trừ đơn vị được phép |
+| Nơi nhận | Sát lề trái, ngang hàng chức vụ người ký. Chữ "Nơi nhận" nghiêng, đậm, cỡ 12; danh sách cỡ 11, gạch đầu dòng, dòng cuối là `Lưu: VT, ...` |
+| Số trang | Giữa lề trên, cỡ 13 đến 14, không hiện ở trang đầu |
+
+Số văn bản, căn cứ, người ký là dữ liệu của người dùng: thiếu thì ghi `[cần bổ sung: ...]`, không tự đặt.
+
 ## Đề mục
 
 Đọc riêng mục lục, người khác phải đoán được bài nói gì. Mục lục mà mục nào cũng cùng một nhịp thì trông như điền khuôn.
@@ -48,4 +68,8 @@ Hỏi trước bảng này để làm gì: kế hoạch thực hiện và thứ 
 
 ## Tệp không phải Word
 
-`check_text.py` đọc `.docx`, `.md`, `.txt`. `render_pages.py` xem được cả `.pptx`, `.xlsx`. Các script sửa định dạng chỉ dùng cho `.docx`.
+`check_text.py`, `list_traces.py`, `change_report.py` đọc `.docx`, `.md`, `.tex`, `.txt`. `render_pages.py` xem được cả `.pptx`, `.xlsx`. Các script sửa định dạng chỉ dùng cho `.docx`.
+
+Với `.md` và `.tex`, script chỉ soát lời văn. Khối mã, phần khai báo đầu tệp, ghi chú ẩn, công thức không tính vào số chữ; chạy với `--original` thì phần nào trong đó bị đổi sẽ được nêu tên. Lệnh LaTeX tự đặt bằng `\newcommand` bị bỏ qua, nên chữ nằm trong định nghĩa lệnh phải tự đọc.
+
+Người dùng đưa `.md` mà cần Word: đổi bằng `pandoc report.md -o report.docx` hoặc tự tạo tệp Word, rồi chạy `format_docx.py` và xem trang như thường. Bản `pandoc` tạo ra có đề mục xanh, chấm tròn, bảng thiếu viền; `format_docx.py` sửa được cả ba.

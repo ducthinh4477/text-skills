@@ -89,6 +89,8 @@ python3 scripts/check_text.py edited.docx --original original.docx
 
 Mỗi số bị mất hoặc thêm vào phải giải thích được. Sau đó đọc lại một lượt **như chính người nhận**: câu nào họ phải hỏi lại "cái này là gì" thì viết lại.
 
+**Tệp `.md`, `.tex`:** chỉ sửa lời văn, giữ nguyên khối mã, bảng, liên kết, công thức, `\cite`, `\ref`. Các script soát chữ, báo cáo đọc thẳng được và báo phần mã nào khác bản gốc. Trả lại đúng loại tệp đã nhận, bỏ qua bước 5 và 6. Người dùng cần Word thì xem mục "Tệp không phải Word" trong `references/office-genres.md`.
+
 ### 5. Dọn và chuẩn hóa tệp Word
 
 ```bash
@@ -122,7 +124,7 @@ python3 scripts/check_style.py out.docx --profile office/general --notebook <ws>
 
 Chỉ đổi khi người dùng yêu cầu. **Không tự nới luật để bài đủ điểm.** Mục "Bốn điều không làm" không thuộc evaluation và không đổi được. Chi tiết: `evaluation/README.md`.
 
-Mẫu trình bày: `profiles/README.md`. Quy tắc: `references/formatting.md`. Ý nghĩa dấu vết trong tệp: `references/docx-traces.md`.
+Công văn, tờ trình, quyết định, báo cáo của cơ quan nhà nước thì dùng `--profile office/government`, theo Nghị định 30/2020/NĐ-CP, và tự đối chiếu phần thể thức theo `references/office-genres.md`. Mẫu trình bày: `profiles/README.md`. Quy tắc: `references/formatting.md`. Ý nghĩa dấu vết trong tệp: `references/docx-traces.md`.
 
 ### 6. Xem bằng mắt trước khi giao
 
@@ -132,7 +134,7 @@ python3 scripts/render_pages.py out.docx -o pages/
 
 Bước này bắt buộc với mọi tệp có sửa định dạng, chữ trong bảng hoặc độ dài. Mở ảnh ghép, rồi mở từng trang script nhắc tới. Thấy bảng bị cắt, trang trống, đề mục rơi cuối trang thì sửa trong `.docx`, chụp lại và xem lại. Chỉ đọc danh sách script in ra mà không mở ảnh thì chưa tính là đã xem.
 
-Không đổi được ra PDF thì nói rõ là chưa xem, và nhờ người dùng xuất PDF từ Word.
+Không đổi được ra PDF thì nói rõ là chưa xem, và nhờ người dùng xuất PDF từ Word; `render_pages.py` nhận thẳng tệp PDF đó, không cần LibreOffice.
 
 ### 7. Giao văn bản kèm lời nhắc
 

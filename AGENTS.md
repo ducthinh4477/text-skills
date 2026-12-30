@@ -21,7 +21,7 @@ Người dùng đưa link kho này kèm một việc thì làm theo đây. Khôn
 ## Khi sửa mã của kho
 
 - Tên tệp, thư mục bằng tiếng Anh; giải thích bằng tiếng Việt.
-- `docx_reader.py` có hai bản giống nhau để mỗi skill cài riêng vẫn chạy được. Sửa một bản thì chép sang bản kia.
+- `docx_reader.py` và `markup_reader.py` có hai bản giống nhau để mỗi skill cài riêng vẫn chạy được. Sửa một bản thì chép sang bản kia.
 - Sửa mục `hanh_vi` trong dữ liệu thì chạy `python3 tools/generate_docs.py`.
 - Chạy `python3 -m unittest discover -s tests` trước khi gửi.
 - Không đưa bài làm thật, thông tin cá nhân vào kho.

@@ -29,6 +29,7 @@ import summarize_scores as td  # noqa: E402
 import change_report  # noqa: E402
 import evaluation  # noqa: E402
 import check_style  # noqa: E402
+import make_docx  # noqa: E402
 import workspace as kg  # noqa: E402
 import format_docx  # noqa: E402
 import render_pages  # noqa: E402
@@ -61,8 +62,9 @@ class Kho(unittest.TestCase):
                 self.assertTrue((f.parent / d).exists(), f"{f}: {d}")
 
     def test_hai_ban_docx_reader_giong_nhau(self):
-        a, b = (SK / s / "scripts/docx_reader.py" for s in ("word-humanizer", "document-parser"))
-        self.assertEqual(a.read_bytes(), b.read_bytes())
+        for ten in ("docx_reader.py", "markup_reader.py"):
+            a, b = (SK / s / "scripts" / ten for s in ("word-humanizer", "document-parser"))
+            self.assertEqual(a.read_bytes(), b.read_bytes(), ten)
 
     def test_tai_lieu_sinh_ra_khop_du_lieu(self):
         self.assertEqual((SK / "word-humanizer/references/writing-behaviors.md").read_text(encoding="utf-8"), generate_docs.noi_dung())
@@ -203,6 +205,110 @@ class VanBan(CoTam):
         r = subprocess.run([sys.executable, s, str(f), "--json"], capture_output=True, text=True, encoding="utf-8")
         self.assertEqual(json.loads(r.stdout)["so_doan"], 1)
         self.assertNotEqual(subprocess.run([sys.executable, s, str(self.t / "khong-co.docx")], capture_output=True).returncode, 0)
+
+
+MD = """---
+title: Quý 3
+version: 1.2.3
+---
+# Báo cáo
+
+<!-- ghi chú 99 -->
+Hệ thống **dừng 3 lần**, xem [nhật ký](https://example.com/log/7) và `restart.sh`.
+
+~~~bash
+echo 777
+~~~
+
+| Lần | Phút |
+|---|---|
+| 1 | 12 |
+
+Đoạn này dài và bị ngắt giữa câu để vừa khung soạn thảo của người viết
+nên phần sau nằm ở dòng dưới.
+"""
+TEX = r"""\documentclass{article} % 111
+\newcommand{\x}{222}
+\begin{document}
+\section{Giới thiệu}\label{sec:a}
+Nhóm đo \textbf{thời gian} trên 3 máy, giảm $12{,}5\%$ so với
+bản cũ \cite{an2020,binh2021}. % 333
+Lỗi còn 4\% khi $n \to 5$.
+
+\begin{equation} E = 444 \end{equation}
+\begin{itemize}
+  \item Ý một\footnote{Đo ngày 9.}.
+\end{itemize}
+\begin{tabular}{|l|c|} \hline
+Máy & Giây \\ \hline
+A & 12 \\
+\end{tabular}
+\begin{lstlisting}
+print(555)
+\end{lstlisting}
+\begin{thebibliography}{9}
+\bibitem{an2020} An Nguyen, \emph{Bài báo thứ nhất}, 2020.
+\bibitem{binh2021} Bình Trần, Bài báo thứ hai, 2021.
+\end{thebibliography}
+\end{document}
+"""
+
+
+class MarkdownLatex(CoTam):
+    def tep(self, ten, chu):
+        (self.t / ten).write_text(chu, encoding="utf-8")
+        return self.t / ten
+
+    def test_md_chi_lay_loi_van(self):
+        f = self.tep("a.md", MD)
+        d = sv.doc_tep(f)
+        chu = " ".join(t for _, t, *_ in d)
+        for x in ("777", "1.2.3", "99"):
+            self.assertNotIn(x, chu)
+        self.assertEqual([t for _, t, de_muc, _ in d if de_muc], ["# Báo cáo"])
+        self.assertEqual(sum(bang for *_, bang in d), 3)
+        self.assertTrue(d[-1][1].endswith("người viết nên phần sau nằm ở dòng dưới."))
+        self.assertTrue(all(MD.splitlines()[i].strip()[:9] == t[:9] for i, t, *_ in d))
+        k = sv.soat(d, DL, f)
+        self.assertEqual((k["loi_go"], k["ngoac"]["so_cap"]), ([], 0))
+        self.assertEqual(sv.soat(d, DL, self.t / "a.txt")["loi_go"][0]["loai"], "ký hiệu Markdown")
+
+    def test_tex_chi_lay_loi_van(self):
+        d = sv.doc_tep(self.tep("a.tex", TEX))
+        chu = [t for _, t, *_ in d]
+        self.assertEqual(chu[:3], ["## Giới thiệu", "Nhóm đo thời gian trên 3 máy, giảm 12,5% so với bản cũ [trích dẫn]. Lỗi còn 4% khi [công thức].", "- Ý một."])
+        self.assertIn("Đo ngày 9.", chu)
+        self.assertIn("| A | 12 |", chu)
+        for x in ("111", "222", "333", "444", "555", "\\", "{"):
+            self.assertNotIn(x, " ".join(chu))
+        self.assertEqual(TEX.splitlines()[d[1][0]][:7], "Nhóm đo")
+
+    def test_bao_phan_ma_bi_doi(self):
+        a, b = self.tep("a.tex", TEX), self.tep("b.tex", TEX.replace("binh2021}.", "khac}.").replace("print(555)", "print(556)").replace("trên 3 máy", "trên ba máy"))
+        self.assertEqual({x[0] for x in sv.ma_doi(b, a)}, {"trích dẫn", "khối mã"})
+        self.assertEqual(sv.ma_doi(a, a), [])
+        c, e = self.tep("c.md", MD), self.tep("e.md", MD.replace("log/7", "log/8").replace("dừng 3", "nghỉ 3"))
+        self.assertEqual(sv.ma_doi(e, c), [("liên kết, ảnh", ["https://example.com/log/7"], ["https://example.com/log/8"])])
+        self.assertEqual(sv.ma_doi(a, c), [])
+        md, r = change_report.bao_cao(b, a)
+        self.assertTrue(any("Phần mã khác bản gốc" in x[1] for x in r))
+
+    def test_dau_vet_nam_trong_khoi_ma_va_ghi_chu_van_thay(self):
+        f = self.tep("a.md", "Bài.\n\n<!-- turn0search1 -->\n\n```\nhttps://a.org/?utm_source=chatgpt.com\n```\n")
+        self.assertEqual({x["loai"] for x in list_traces.tim(f)}, {"ma_chat"})
+
+    def test_kieu_chu_rieng_cua_run(self):
+        k = make_docx.KIEU.replace("</w:styles>", '<w:style w:type="character" w:styleId="Ma"><w:name w:val="Code Char"/><w:rPr><w:rFonts w:ascii="Consolas"/></w:rPr></w:style></w:styles>')
+        with mock.patch.object(make_docx, "KIEU", k):
+            f = tao(self.t / "a.docx", p("systemctl restart app", rpr='<w:rStyle w:val="Ma"/>'), p("Chữ thường"))
+        d = Docx(f)
+        self.assertEqual([x.phong(x.run[0]) for x in d.doan], ["Consolas", "Times New Roman"])
+
+    def test_dong_nghieng_theo_nghi_dinh_30(self):
+        nho = '<w:i/><w:sz w:val="24"/>'
+        f = tao(self.t / "a.docx", p("Tỉnh Mẫu, ngày 05 tháng 02 năm 2026", rpr=nho), p("Nơi nhận:", rpr=nho), p("Lưu ý viết nghiêng nhỏ", rpr=nho), *[p("Thân bài đủ dài để lấy cỡ chữ chính. " * 3)] * 3)
+        loi = check_style.soat_trinh_bay(f, (), "office/government", check_style.nap_luat(f)[0], ())[0]
+        self.assertEqual(len(loi["nghieng_nho"]), 1)
 
 
 class TepWord(CoTam):
@@ -996,6 +1102,21 @@ class DocBai(CoTam):
         self.assertIn("<!-- TRANG 2/3 | tr. in: 2 -->", k["than"])
 
 
+    def test_tex_va_md(self):
+        (self.t / "a.tex").write_text(TEX, encoding="utf-8")
+        k, muc = parse_essay.doc_latex(self.t / "a.tex")
+        self.assertEqual(muc, ["[1] An Nguyen, Bài báo thứ nhất, 2020.", "[2] Bình Trần, Bài báo thứ hai, 2021."])
+        self.assertIn("[an2020; binh2021]", k["than"])
+        self.assertIn("| Máy | Giây |\n|---|---|\n| A | 12 |", k["than"])
+        (self.t / "a.md").write_text("# Bài\n\n```\n# References\n```\n\n## Tài liệu tham khảo\n\n1. A. Nguyen, Bài báo dài\n   hai dòng, 2020.\n2. B. Tran, Sách, 2021.\n\n## Phụ lục\n\nHết.\n", encoding="utf-8")
+        k, muc = parse_essay.doc_markdown(self.t / "a.md")
+        self.assertEqual(muc, ["1. A. Nguyen, Bài báo dài hai dòng, 2020.", "2. B. Tran, Sách, 2021."])
+        self.assertIn("Phụ lục", k["than"])
+        with self.assertRaises(parse_essay.LoiTep):  # không ghi đè tệp gốc
+            parse_essay.xu_ly(self.t / "a.md", self.t)
+        self.assertIn("```", (self.t / "a.md").read_text(encoding="utf-8"))
+
+
 def may_chu(**tra):
     """Dịch vụ giả: khóa là một phần URL. Kiểm thử không gọi mạng."""
     def tai(url, lan=4):
@@ -1044,6 +1165,18 @@ class TrichDan(unittest.TestCase):
 
     def test_nam_khong_lay_tu_ma_hay_ngay_truy_cap(self):
         self.assertEqual(vc.tach("[1] A. B., “Tên bài báo dài”, 2019. arXiv:2010.11929. Truy cập 5/2026")["nam"], 2019)
+
+    def test_doc_bib(self):
+        d = vc.doc_bib(r"""@string{hn = "Hội nghị Mẫu"}
+@inproceedings{an2020, title={{GPU} và "taxi" ở Hà Nội}, author={M{\"u}ller, K. and Nguyễn, An and others}, booktitle=hn # { 5}, year=2020, eprint={2010.11929}}
+@comment{bỏ}
+@article{b21, title="Bài thứ hai", author="Trần Bình", date={2021-05-01}, doi={10.1/a\_b}}""")
+        self.assertEqual([x["id"] for x in d], ["an2020", "b21"])
+        self.assertEqual(d[0]["raw_citation"], "Müller, K., Nguyễn, An et al., \"GPU và 'taxi' ở Hà Nội\", Hội nghị Mẫu 5, 2020, arXiv:2010.11929")
+        self.assertEqual(d[1]["raw_citation"], 'Trần Bình, "Bài thứ hai", 2021, doi:10.1/a_b')
+        self.assertEqual(vc.tach(d[0]["raw_citation"])["nam"], 2020)
+        with self.assertRaises(ValueError):
+            vc.doc_bib("không phải bib")
 
     def test_ten_nguoi_viet(self):
         c = vc.tach('Nguyễn Văn An, "Dự báo nhu cầu taxi", 2022')

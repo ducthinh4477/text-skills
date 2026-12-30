@@ -3,6 +3,7 @@
 
   python3 check_text.py essay.docx
   python3 check_text.py edited.docx --original original.docx    # báo con số bị mất hoặc thêm
+  python3 check_text.py README.md --original README-old.md       # .md, .tex: báo cả khối mã, liên kết, công thức bị đổi
   python3 check_text.py bai.txt --json
 
 Kết quả là gợi ý để đọc lại, không phải kết luận ai viết bài.
@@ -16,6 +17,7 @@ from collections import Counter
 from pathlib import Path
 
 from evaluation import nap_luat
+from markup_reader import doc, phan_doi
 
 DU_LIEU = Path(__file__).resolve().parent.parent / "data/behavior-and-structure.json"
 XUNG = {"nhóm em": r"\bnhóm em\b", "nhóm": r"\b[Nn]hóm(?= (?:đã|chỉ|cần|dùng|chọn|xây|sử|thực|chưa|sẽ|có thể|nhận|tự))",
@@ -31,16 +33,21 @@ MA_KY_THUAT = re.compile(r"[\w./-]+\.(?:py|js|ts|json|ya?ml|md|xml|sh|sql|ini|to
 NGUONG_BANG, NGUONG_MA = 0.4, 8
 
 
-def doc_tep(duong_dan):
-    """Trả về danh sách (số đoạn, chữ, là_đề_mục, trong_bảng)."""
+def doc_tep(duong_dan, tho=False):
+    """Trả về danh sách (số đoạn, chữ, là_đề_mục, trong_bảng). Tệp chữ thì số đoạn là số dòng, đếm từ 0.
+
+    tho=True lấy mọi dòng của .md, .tex, kể cả khối mã và ghi chú ẩn, để dò dấu vết."""
     p = Path(duong_dan)
     if p.suffix.lower() == ".docx":
         from docx_reader import Docx
         return [(d.so, d.chu.strip(), d.cap_de_muc() > 0, d.trong_bang) for d in Docx(p).doan if d.chu.strip()]
-    if p.suffix.lower() not in (".txt", ".md"):
-        raise ValueError(f"Chỉ đọc .docx, .txt, .md; không đọc {p.suffix or 'tệp không đuôi'}")
+    if p.suffix.lower() not in (".txt", ".md", ".tex"):
+        raise ValueError(f"Chỉ đọc .docx, .txt, .md, .tex; không đọc {p.suffix or 'tệp không đuôi'}")
+    chu = p.read_text(encoding="utf-8-sig")
+    if p.suffix.lower() != ".txt":
+        return [(i, d.strip(), False, False) for i, d in enumerate(chu.splitlines()) if d.strip()] if tho else doc(chu, p.suffix)
     ra, ma = [], False
-    for i, dong in enumerate(p.read_text(encoding="utf-8-sig").splitlines()):
+    for i, dong in enumerate(chu.splitlines()):
         if dong.lstrip().startswith("```"):
             ma = not ma
         elif not ma and dong.strip():
@@ -70,7 +77,8 @@ def cac_so(chu):
 
 
 def ngoac(van, nguong):
-    """Đếm cặp ngoặc tròn có chữ bên trong. Bỏ qua trích dẫn có năm và lời gọi hàm như f()."""
+    """Đếm cặp ngoặc tròn có chữ bên trong. Bỏ qua trích dẫn có năm, lời gọi hàm như f() và địa chỉ liên kết Markdown."""
+    van = [(i, re.sub(r"\]\([^()\s]*\)", "]", t)) for i, t in van]
     dem = [(i, len([m for m in re.findall(r"\(([^()]*)\)", t) if re.search(r"\w", m) and not re.search(r"\b(?:19|20)\d\d[a-z]?$", m)])) for i, t in van]
     chuoi, lien = [], []
     for i, n in [*dem, (None, 0)]:
@@ -122,13 +130,15 @@ def soat(doan, du_lieu, tep=None):
                           if t.lower().startswith(k.lower())]
     kq["xung_ho"] = {k: n for k, r in XUNG.items() if (n := len(re.findall(r, toan)))}
 
-    loi = []
+    loi, la_md = [], bool(tep) and Path(tep).suffix.lower() == ".md"
     for i, t in van:
         for m in re.finditer(r"\b([^\W\d_]+) \1\b", t, re.I):
             if m[1].lower() not in LAY:
                 loi.append(dict(doan=i, loai="lặp chữ", cho=m[0]))
         for r, ten in ((r" {2,}", "thừa khoảng trắng"), (r"\w (?=[,;:!?](?:\s|$))|\w (?=\.(?:\s|$))", "khoảng trắng trước dấu câu"),
                        (r",,|;;|(?<!\.)\.\.(?!\.)", "lặp dấu câu"), (r"\*\*[^*\s][^*]*\*\*|(?:^|\s)#{2,}\s|```", "ký hiệu Markdown")):
+            if la_md and "Markdown" in ten:  # trong tệp .md thì đó là cú pháp đúng
+                continue
             for m in re.finditer(r, t):
                 loi.append(dict(doan=i, loai=ten, cho=t[max(0, m.start() - 12):m.end() + 12]))
     kq["loi_go"] = loi
@@ -143,6 +153,21 @@ def so_voi_goc(sua, goc):
     # So theo tập hợp trước: rút gọn hay nhắc lại một số không phải là lỗi.
     return dict(mat=sorted(set(a) - set(b)), them=sorted(set(b) - set(a)),
                 chu_goc=sum(len(t.split()) for _, t, *_ in goc), chu_sua=sum(len(t.split()) for _, t, *_ in sua))
+
+
+def ma_doi(sua, goc):
+    """Khối mã, liên kết, công thức, trích dẫn khác bản gốc. Chỉ so được khi hai tệp cùng là .md hoặc cùng là .tex."""
+    s, g = Path(sua), Path(goc)
+    if s.suffix.lower() != g.suffix.lower() or s.suffix.lower() not in (".md", ".tex"):
+        return []
+    return phan_doi(*(f.read_text(encoding="utf-8-sig") for f in (g, s)), s.suffix)
+
+
+def ke_ma_doi(x, n=3):
+    """'liên kết, ảnh: mất a, b; thêm c'."""
+    loai, mat, them = x
+    cat = lambda ds: ", ".join(f"`{c[:60]}{'...' if len(c) > 60 else ''}`" for c in (" ".join(d.split()) for d in ds[:n])) + (f" và {len(ds) - n} chỗ nữa" if len(ds) > n else "")
+    return f"{loai}: " + "; ".join(f"{t} {cat(d)}" for t, d in (("mất", mat), ("thêm", them)) if d)
 
 
 def in_ra(k, pp):
@@ -190,6 +215,8 @@ def in_ra(k, pp):
         print(f"\nSo với bản gốc: {s['chu_goc']} chữ thành {s['chu_sua']} chữ")
         print("  Số bị mất: " + (", ".join(s["mat"]) or "không"))
         print("  Số thêm vào: " + (", ".join(s["them"]) or "không"))
+        for x in k.get("ma_doi", []):
+            print("  Đổi " + ke_ma_doi(x))
     print("\nĐây là gợi ý để đọc lại, không phải kết luận ai viết bài.")
 
 
@@ -205,6 +232,7 @@ def main():
         k = soat(doan, du_lieu, a.tep)
         if a.original:
             k["so_voi_goc"] = so_voi_goc(doan, doc_tep(a.original))
+            k["ma_doi"] = ma_doi(a.tep, a.original)
     except Exception as e:  # tệp hỏng, sai đuôi, không có quyền đọc
         sys.exit(f"Lỗi: {e}")
     print(json.dumps(k, ensure_ascii=False, indent=2)) if a.json else in_ra(k, du_lieu["phan_phoi"])

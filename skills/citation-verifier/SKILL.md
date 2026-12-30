@@ -8,9 +8,10 @@ license: MIT
 
 ```bash
 python3 scripts/verify_citations.py essay_references.json -o output.json
+python3 scripts/verify_citations.py references.bib -o output.json
 ```
 
-Đầu vào là tệp `_references.json` do `document-parser` tạo. Script gửi nội dung từng trích dẫn tới các dịch vụ tra cứu; tài liệu chưa công bố hoặc cần giữ kín thì hỏi người dùng trước. arXiv yêu cầu cách nhau 3 giây mỗi lần tra, nên danh mục dài sẽ mất vài phút.
+Đầu vào là tệp `_references.json` do `document-parser` tạo, hoặc tệp `.bib`; với `.bib`, mã mục trong kết quả là khóa trích dẫn như `nguyen2020`. Script gửi nội dung từng trích dẫn tới các dịch vụ tra cứu; tài liệu chưa công bố hoặc cần giữ kín thì hỏi người dùng trước. arXiv yêu cầu cách nhau 3 giây mỗi lần tra, nên danh mục dài sẽ mất vài phút.
 
 ## Đọc kết quả
 

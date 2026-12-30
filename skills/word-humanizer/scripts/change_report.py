@@ -15,7 +15,7 @@ import sys
 from pathlib import Path
 
 from check_style import cham
-from check_text import DU_LIEU, cac_so, doc_tep, so_voi_goc, soat, tach_cau
+from check_text import DU_LIEU, cac_so, doc_tep, ke_ma_doi, ma_doi, so_voi_goc, soat, tach_cau
 from docx_reader import Docx, LoiTep, w
 from inspect_docx import ky_tu, phan_cau_truc
 from list_traces import AN_THEM, CAU_CHAT, MA_CHAT, MA_LINK, bang, cho, mat, tim
@@ -237,7 +237,7 @@ def rui_ro_trich_dan(toan, f):
         xau = {k: n for k, n in dem.items() if k != "VERIFIED_VALID"}
         return [(CAO, "Trích dẫn chưa ổn: " + ", ".join(f"{k} {n}" for k, n in xau.items()), "Mở từng mục, sửa hoặc bỏ")] if xau else \
             [(GHI, f"{len(kq)} trích dẫn khớp với cơ sở dữ liệu", "Có thật chưa chắc đã ủng hộ câu dẫn nó, vẫn phải đọc")]
-    if re.search(r"(?im)^\W*(?:danh mục )?tài liệu tham khảo\W*$|^references$|\bdoi\.org/|\[\d{1,3}\]|\(\w[^()]{2,40}, (?:19|20)\d\d\)", toan):
+    if re.search(r"(?im)^\W*(?:danh mục )?tài liệu tham khảo\W*$|^references$|\bdoi\.org/|\[\d{1,3}\]|\[trích dẫn\]|\(\w[^()]{2,40}, (?:19|20)\d\d\)", toan):
         return [(CAO, "Bài có trích dẫn nhưng chưa kiểm tra có thật và đúng không", "Chạy document-parser rồi citation-verifier")]
     return []
 
@@ -277,6 +277,8 @@ def bao_cao(ket_qua, goc=None, ws=None, trich=None, notebook=None, mau="office/g
     if kq.suffix.lower() == ".docx":
         them, diem = rui_ro_trinh_bay(kq, ws, notebook, mau, rieng, goc)
         r += rui_ro_docx(kq) + them
+    if doi_ma := ma_doi(kq, goc) if goc else []:
+        r.append((XEM, f"Phần mã khác bản gốc: {'; '.join(ke_ma_doi(x, 2) for x in doi_ma)}", "Sửa lời văn thì phần này giữ y nguyên. Bạn chủ ý đổi thì bỏ qua"))
     doi = None
     if b:
         them, doi = rui_ro_tep(b, ws)
@@ -304,7 +306,7 @@ def bao_cao(ket_qua, goc=None, ws=None, trich=None, notebook=None, mau="office/g
             md += ["| Trước | Sau |", "|---|---|"]
             md += [f"| {cat(' / '.join(i)) or '(thêm mới)'} | {cat(' / '.join(j)) or '(đã xóa)'} |" for i, j in cap[:60]]
             if len(cap) > 60:
-                md.append(f"\nCòn {len(cap) - 60} chỗ nữa, so bằng Review, Compare trong Word.")
+                md.append(f"\nCòn {len(cap) - 60} chỗ nữa, so bằng " + ("Review, Compare trong Word." if kq.suffix.lower() == ".docx" else "`git diff --word-diff`."))
     else:
         md.append("Bài viết mới, không có bản gốc để so.")
     md += ["", "## 3. Việc nên làm", ""]

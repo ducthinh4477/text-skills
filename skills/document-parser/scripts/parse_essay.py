@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Chuyển tiểu luận .docx hoặc .pdf thành Markdown có mốc trang và tách danh mục tài liệu tham khảo.
+"""Chuyển tiểu luận .docx, .pdf, .tex hoặc .md thành Markdown và tách danh mục tài liệu tham khảo. .docx, .pdf có mốc trang.
 
   python3 parse_essay.py essay.docx -o output/
   python3 parse_essay.py bai1.pdf bai2.docx -o output/
 
-.docx chỉ cần Python. .pdf cần PyMuPDF (pip install pymupdf) hoặc lệnh pdftotext của Poppler.
+.docx, .tex, .md chỉ cần Python. .pdf cần PyMuPDF (pip install pymupdf) hoặc lệnh pdftotext của Poppler.
 Kết quả: <name>.md và <name>_references.json.
 """
 import argparse
@@ -16,6 +16,7 @@ import sys
 from pathlib import Path
 
 from docx_reader import Docx, LoiTep, w
+from markup_reader import _md, doc_tex
 
 DE_MUC_TLTK = re.compile(r"(?i)^(?:#+\s*)?(?:(?:chương\s+)?\d+[.:]?\s+)?(?:danh mục\s+)?"
                          r"(?:tài liệu tham khảo|references|bibliography)\s*:?$")
@@ -192,14 +193,80 @@ def doc_pdf(tep):
     return dict(dinh_dang="pdf", so_trang=len(dong), trang_gan_dung=False, than="\n".join(than), tham_khao="\n".join(tk)), muc
 
 
+# ---------- .md, .tex ----------
+
+def doc_chu(tep):
+    try:
+        return tep.read_text(encoding="utf-8-sig")
+    except UnicodeDecodeError as e:
+        raise LoiTep("Tệp không phải UTF-8; mở bằng trình soạn thảo rồi lưu lại dạng UTF-8") from e
+
+
+def ghep_muc(dong):
+    """Gộp các dòng của danh mục thành từng mục. Có đánh số hoặc gạch đầu dòng thì dòng không có dấu là phần nối của mục trước."""
+    dau = re.compile(MUC.pattern + r"|^[-*+]\s+")
+    co_dau, muc, moi = any(dau.match(d.strip()) for d in dong), [], True
+    for d in (x.strip() for x in dong):
+        if not d:
+            moi = True
+        elif dau.match(d) or not muc or (moi and not co_dau):
+            muc.append(re.sub(r"^[-*+]\s+", "", d))
+            moi = False
+        else:
+            muc[-1] += " " + d
+    return [m for m in muc if len(m) > 10]
+
+
+def doc_markdown(tep):
+    """Giữ nguyên Markdown gốc, kể cả bảng và khối mã; chỉ tách danh mục tham khảo cuối cùng."""
+    chu = doc_chu(tep)
+    dong, van = chu.splitlines(), _md(chu)[0]
+    tim = lambda t: DE_MUC_TLTK.match(re.sub(r"[*_]{2}", "", (t or "").strip()))
+    dau = max((i for i, t in enumerate(van) if tim(t)), default=None)
+    if dau is None:
+        return dict(dinh_dang="md", so_trang=None, trang_gan_dung=False, than=chu, tham_khao=""), []
+    cuoi = next((i for i in range(dau + 1, len(dong)) if van[i] and (re.match(r"#{1,6}\s", van[i]) or HET_TLTK.match(van[i].strip()))), len(dong))
+    return dict(dinh_dang="md", so_trang=None, trang_gan_dung=False, than="\n".join(dong[:dau] + dong[cuoi:]),
+                tham_khao="\n".join(dong[dau:cuoi])), ghep_muc([t or "" for t in van[dau + 1:cuoi]])
+
+
+def doc_latex(tep):
+    chu = re.sub(r"(?m)(?<!\\)((?:\\\\)*)%.*$", r"\1", doc_chu(tep))
+    muc = []
+    if m := re.search(r"(?s)\\begin\{thebibliography\}\s*(?:\{[^{}]*\})?(.*?)\\end\{thebibliography\}", chu):
+        for i, x in enumerate(re.split(r"\\bibitem\s*(?:\[[^\]]*\])?\s*\{[^{}]*\}", m[1])[1:], 1):
+            muc.append(f"[{i}] " + " ".join(t for _, t, *_ in doc_tex(x)))
+    ra, truoc = [], False
+    for _, t, _, bang in doc_tex(re.sub(r"(?s)\\begin\{thebibliography\}.*?\\end\{thebibliography\}", "", doc_chu(tep)), khoa=True):
+        if bang and truoc:
+            ra[-1] += "\n" + t
+        else:
+            ra.append(t + ("\n|" + "---|" * (t.count(" | ") + 1) if bang else ""))
+        truoc = bang
+    ngoai = [x.strip() for m in re.findall(r"\\(?:bibliography|addbibresource)\s*(?:\[[^\]]*\])?\{([^{}]*)\}", chu) for x in m.split(",")]
+    if ngoai:
+        print("  Danh mục nằm ở tệp riêng: " + ", ".join(x if x.endswith(".bib") else x + ".bib" for x in ngoai) + ". Đưa thẳng tệp .bib cho verify_citations.py", file=sys.stderr)
+    if con := re.findall(r"\\(?:input|include|subfile)\s*\{([^{}]*)\}", chu):
+        print(f"  [!] Bài còn nằm ở {len(con)} tệp khác: {', '.join(con[:8])}. Chạy script với cả các tệp đó", file=sys.stderr)
+    return dict(dinh_dang="tex", so_trang=None, trang_gan_dung=False, than="\n\n".join(ra),
+                tham_khao="\n\n".join(["## Tài liệu tham khảo", *muc]) if muc else ""), muc
+
+
+DOC = {".docx": doc_docx, ".pdf": doc_pdf, ".md": doc_markdown, ".tex": doc_latex}
+
+
 def xu_ly(tep, ra):
     duoi = tep.suffix.lower()
-    if duoi not in (".docx", ".pdf"):
+    if duoi == ".bib":
+        raise LoiTep("Tệp .bib không cần chuyển, đưa thẳng cho verify_citations.py của citation-verifier")
+    if duoi not in DOC:
         raise LoiTep(f"Không hỗ trợ {duoi or 'tệp không đuôi'}; tệp .doc phải lưu lại thành .docx")
-    k, muc = (doc_docx if duoi == ".docx" else doc_pdf)(tep)
+    k, muc = DOC[duoi](tep)
     ra.mkdir(parents=True, exist_ok=True)
     md, js = ra / f"{tep.stem}.md", ra / f"{tep.stem}_references.json"
-    trang = f"{k['so_trang']}" + (" (ước lượng theo lần Word lưu gần nhất)" if k["trang_gan_dung"] else "")
+    if md.resolve() == tep.resolve():
+        raise LoiTep("Thư mục kết quả trùng với thư mục chứa tệp gốc, ghi vào sẽ mất bản gốc. Chọn thư mục khác bằng -o")
+    trang = "không có, dẫn theo mục" if k["so_trang"] is None else f"{k['so_trang']}" + (" (ước lượng theo lần Word lưu gần nhất)" if k["trang_gan_dung"] else "")
     md.write_text(f"# {tep.name}\n\n- Số trang: {trang}\n- Định dạng: {k['dinh_dang']}\n\n{k['than']}\n\n"
                   + (k["tham_khao"] or "<!-- Không thấy mục tài liệu tham khảo -->") + "\n", encoding="utf-8")
     js.write_text(json.dumps(dict(source_file=tep.name, total_citations_found=len(muc),

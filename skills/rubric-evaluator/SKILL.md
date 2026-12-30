@@ -10,7 +10,7 @@ Kết quả là bản tham khảo. Điểm chính thức do giảng viên quyế
 
 ## Nguyên tắc
 
-1. **Có bằng chứng mới có nhận xét.** Mỗi lời khen, chê kèm câu trích nguyên văn và vị trí `[Trang X, Mục Y.Z]`.
+1. **Có bằng chứng mới có nhận xét.** Mỗi lời khen, chê kèm câu trích nguyên văn và vị trí `[Trang X, Mục Y.Z]`. Bài `.md`, `.tex` không có trang thì ghi `[Mục Y.Z]`.
 2. **Không đoán hộ tác giả.** Kết luận không có số liệu đi kèm thì ghi `[THIẾU MINH CHỨNG]`.
 3. **Không nói quá điều bài viết.** Bài ghi "thử nghiệm nội bộ" thì không viết thành "đã kiểm chứng".
 4. **Không kết tội.** Nghi số liệu hoặc trích dẫn không thật thì nêu chỗ đáng ngờ và cách kiểm tra. Việc kết luận gian lận thuộc về người có thẩm quyền.

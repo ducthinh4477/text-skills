@@ -2,6 +2,7 @@
 """Đối chiếu tài liệu tham khảo với CrossRef, DataCite, doi.org và arXiv.
 
   python3 verify_citations.py essay_references.json -o output.json
+  python3 verify_citations.py references.bib                      # đọc thẳng BibTeX, BibLaTeX
   python3 verify_citations.py essay_references.json --manual manual-checks.json
 
 Nội dung từng trích dẫn được gửi tới các dịch vụ trên để tra. Chỉ dùng thư viện chuẩn.
@@ -221,6 +222,75 @@ def kiem(raw, tai=tai):
     return ra("NEEDS_MANUAL_SEARCH", "Tra tự động không khớp, cần tra tay")
 
 
+# ---------- .bib ----------
+
+DAU = dict(zip("'`^\"~=.uvHckrdb", "\u0301\u0300\u0302\u0308\u0303\u0304\u0307\u0306\u030c\u030b\u0327\u0328\u030a\u0323\u0331"))
+CHU_LATEX = {"ss": "ß", "o": "ø", "O": "Ø", "l": "ł", "L": "Ł", "ae": "æ", "AE": "Æ", "oe": "œ", "OE": "Œ", "aa": "å", "AA": "Å", "dj": "đ", "DJ": "Đ", "i": "i", "j": "j"}
+
+
+def bo_latex(s):
+    """{\\"o} thành ö, \\emph{x} thành x, {GPU} thành GPU."""
+    s = re.sub(r"\\(ss|ae|AE|oe|OE|aa|AA|dj|DJ|[oOlLij])(?![a-zA-Z])\s*(?:\{\})?", lambda m: CHU_LATEX[m[1]], s)
+    s = re.sub(r"\\(['`^\"~=.]|[uvHckrdb](?=[\s{]))\s*\{?\s*([a-zA-ZÀ-ỹ])\s*\}?", lambda m: unicodedata.normalize("NFC", m[2] + DAU[m[1]]), s)
+    s = re.sub(r"\\url\s*", "", s)
+    s = re.sub(r"\\[a-zA-Z]+\s*", "", re.sub(r"\\([&%_#$])", r"\1", s))
+    return " ".join(re.sub(r"[{}\\]", "", s.replace("~", " ").replace("--", "-")).split())
+
+
+def doc_bib(chu):
+    """Mỗi mục trong .bib thành {id: khóa trích dẫn, raw_citation}. Dạng chữ giống bản tách từ Word nên dùng chung cách tra."""
+    chuoi, ra = {}, []
+
+    def gia_tri(s, i):
+        """Đọc giá trị {..}, "..", số hoặc tên @string, có thể nối bằng dấu #."""
+        manh = []
+        while True:
+            i = re.compile(r"\s*").match(s, i).end()
+            if s[i:i + 1] in ("{", '"'):
+                dau, j, sau = s[i], i + 1, 0
+                while j < len(s) and not (sau == 0 and s[j] == ("}" if dau == "{" else '"')):
+                    sau += (s[j] == "{") - (s[j] == "}")
+                    j += 2 if s[j] == "\\" else 1
+                manh.append(s[i + 1:j])
+                i = j + 1
+            else:
+                m = re.compile(r"[^\s,#})]*").match(s, i)
+                manh.append(chuoi.get(m[0].lower(), m[0]))
+                i = m.end()
+            m = re.compile(r"\s*#").match(s, i)
+            if not m:
+                return "".join(manh), i
+            i = m.end()
+
+    dau = [(m.start(), m.end(), m[1].lower()) for m in re.finditer(r"(?m)^[ \t]*@\s*(\w+)\s*[{(]", chu)]
+    for n, (_, i, loai) in enumerate(dau):
+        het = dau[n + 1][0] if n + 1 < len(dau) else len(chu)
+        s, truong = chu[i:het], {}
+        if loai in ("comment", "preamble"):
+            continue
+        khoa, j = "", 0
+        if loai != "string":
+            m = re.match(r"\s*([^,\s]*)\s*,?", s)
+            khoa, j = m[1], m.end()
+        while m := re.compile(r"[\s,]*([\w-]+)\s*=").match(s, j):
+            v, j = gia_tri(s, m.end())
+            truong[m[1].lower()] = v
+        if loai == "string":
+            chuoi.update(truong)
+            continue
+        f = {k: bo_latex(v) if k not in ("doi", "url", "eprint") else v.strip().strip("{}").replace("\\_", "_").replace("\\%", "%") for k, v in truong.items()}
+        lay = lambda *k: next((f[x] for x in k if f.get(x)), "")
+        tg = re.sub(r"\s+and\s+others$", " et al.", lay("author", "editor", "organization", "institution"))
+        ma = lay("eprint")
+        phan = [re.sub(r"\s+and\s+", ", ", tg), f'"{t}"' if (t := lay("title").replace('"', "'")) else "", lay("journal", "journaltitle", "booktitle", "publisher", "school", "howpublished"),
+                (re.findall(r"(?:19|20)\d\d", lay("year", "date")) or [""])[0], f"doi:{f['doi']}" if f.get("doi") else "",
+                f"arXiv:{ma}" if ma and ("arxiv" in lay("archiveprefix", "eprinttype").lower() or re.fullmatch(r"\d{4}\.\d{4,5}(?:v\d+)?", ma)) else "", f.get("url", "")]
+        ra.append(dict(id=khoa or str(len(ra) + 1), raw_citation=", ".join(x for x in phan if x)))
+    if not ra:
+        raise ValueError("tệp .bib không có mục nào")
+    return ra
+
+
 def tong_ket(kq):
     dem = {t: sum(r["status"] == t for r in kq) for t in TRANG_THAI}
     n = len(kq)
@@ -230,12 +300,12 @@ def tong_ket(kq):
 
 def main():
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("tep", type=Path, help="tệp *_references.json do parse_essay.py tạo")
+    p.add_argument("tep", type=Path, help="tệp *_references.json do parse_essay.py tạo, hoặc tệp .bib")
     p.add_argument("-o", "--output", type=Path)
     p.add_argument("--manual", type=Path, help='{"<id>": {"status": "...", "evidence": "..."}}; mục thiếu evidence bị bỏ qua')
     a = p.parse_args()
     try:
-        ds = json.loads(a.tep.read_text(encoding="utf-8"))["citations"]
+        ds = doc_bib(a.tep.read_text(encoding="utf-8-sig")) if a.tep.suffix.lower() == ".bib" else json.loads(a.tep.read_text(encoding="utf-8"))["citations"]
         tay = json.loads(a.manual.read_text(encoding="utf-8")) if a.manual else {}
     except (OSError, ValueError, KeyError) as e:
         sys.exit(f"Lỗi đọc đầu vào: {e!r}")

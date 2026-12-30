@@ -53,7 +53,7 @@ def tim(tep):
         m[0] += so
         m[1] += [cho] if cho not in m[1] else []
 
-    for i, t, *_ in doc_tep(tep):
+    for i, t, *_ in doc_tep(tep, tho=True):
         o = f"đoạn {i}"
         for loai, mau in (("cong_bo", (CONG_BO,)), ("ma_chat", (MA_LINK, *MA_CHAT)), ("cau_chat", CAU_CHAT)):
             if n := sum(len(re.findall(x, t)) for x in mau):

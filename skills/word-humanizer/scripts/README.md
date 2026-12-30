@@ -4,7 +4,7 @@ Các script chạy được độc lập, không cần trợ lý AI. Script ghi 
 
 | Script | Chức năng |
 |---|---|
-| `check_text.py` | Soát từ ngữ, nhịp câu, so số liệu với bản gốc |
+| `check_text.py` | Soát từ ngữ, nhịp câu, so số liệu với bản gốc. Đọc `.docx`, `.md`, `.tex`, `.txt` |
 | `inspect_docx.py` | Soát cấu trúc và định dạng Word |
 | `list_traces.py` | Liệt kê nhãn AI, watermark, ký tự ẩn, mã sót lại từ chatbot; so với bản gốc |
 | `clean_docx.py` | Đổi dấu đầu dòng, bỏ nền dán từ web; bỏ ký tự ẩn khi thêm `--hidden-chars` |

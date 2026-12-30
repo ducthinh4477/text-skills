@@ -146,7 +146,7 @@ class ChuHTML(HTMLParser):
             self.ra.append(d)
 
 
-VAN_BAN = {".txt", ".md", ".json", ".py", ".js", ".ts", ".java", ".c", ".cpp", ".cs", ".go", ".r", ".sql", ".sh", ".yml", ".yaml", ".toml", ".ini", ".xml", ".css", ".tex", ".log"}
+VAN_BAN = {".txt", ".md", ".json", ".py", ".js", ".ts", ".java", ".c", ".cpp", ".cs", ".go", ".r", ".sql", ".sh", ".yml", ".yaml", ".toml", ".ini", ".xml", ".css", ".tex", ".bib", ".log"}
 
 
 def chu_cua(p):
