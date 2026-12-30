@@ -97,7 +97,7 @@ def chup(goc, tru):
     """Dấu của từng tệp trong thư mục đang làm, để báo cáo sau biết tệp nào bị sửa, xóa, thêm."""
     ra = {}
     for d, con, tep in os.walk(goc):
-        con[:] = sorted(c for c in con if c not in BO_QUA and (Path(d) / c).resolve() != tru)
+        con[:] = sorted(c for c in con if c not in BO_QUA and not c.startswith(".") and (Path(d) / c).resolve() != tru)
         for t in sorted(tep):
             p = Path(d) / t
             if p.is_symlink() or not p.is_file():

@@ -72,6 +72,8 @@ cp -r text-skills/skills/* ~/.claude/skills/
 
 Skill trùng tên sẽ bị ghi đè.
 
+Trợ lý thường tự chọn skill khi bạn nhờ viết hoặc sửa văn bản. Nếu nó không chọn, nhất là trên Codex hoặc khi máy có nhiều skill, hãy gọi thẳng tên: "Dùng skill document-writer, sửa email này giúp mình".
+
 ### Dùng trên chatbot web
 
 Gửi link kho cùng việc cần làm, yêu cầu làm theo [web-prompt.md](web-prompt.md). Nếu chatbot không mở được link, chép nội dung tệp đó vào khung chat. Các script kiểm tra tệp Word chỉ chạy được trên trợ lý có terminal.

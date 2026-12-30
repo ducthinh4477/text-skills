@@ -247,8 +247,9 @@ def rui_ro_tep(b, ws):
     doi = dict(moi=[], sua=[], xoa=[])
     if tw and Path(tw["root"]).is_dir():
         nay = chup(Path(tw["root"]), Path(ws).resolve())
-        doi = dict(moi=sorted(set(nay) - set(tw["files"])), sua=sorted(k for k in nay if k in tw["files"] and nay[k] != tw["files"][k]),
-                   xoa=sorted(set(tw["files"]) - set(nay)))
+        cu = {k: v for k, v in tw["files"].items() if not any(x.startswith(".") for x in k.split("/")[:-1])}  # bản trước 2.12.1 có ghi cả thư mục ẩn
+        doi = dict(moi=sorted(set(nay) - set(cu)), sua=sorted(k for k in nay if k in cu and nay[k] != cu[k]),
+                   xoa=sorted(set(cu) - set(nay)))
     if doi["sua"] or doi["xoa"]:
         r.append((CAO, f"Tệp có sẵn của bạn đã đổi: sửa {len(doi['sua'])}, xóa hoặc đổi tên {len(doi['xoa'])}", "Xem danh sách ở mục 1. Không phải bạn làm thì lấy lại từ bản sao lưu"))
     for s in hong(b):
@@ -299,6 +300,7 @@ def bao_cao(ket_qua, goc=None, ws=None, trich=None, notebook=None, mau="office/g
         x, y = [t for _, t, *_ in goc_doan], [t for _, t, *_ in doan]
         cap = [(x[a:b_], y[c:d]) for ten, a, b_, c, d in difflib.SequenceMatcher(None, x, y, False).get_opcodes() if ten != "equal"]
         md += [f"- Độ dài: {s['chu_goc']} chữ thành {s['chu_sua']} chữ", f"- Số bị mất: {', '.join(s['mat'][:30]) or 'không'}", f"- Số thêm vào: {', '.join(s['them'][:30]) or 'không'}",
+               *([f"- Không còn thấy, dù số đó vẫn có ở chỗ khác: {', '.join(s['bot'][:15])}. Xem có ý nào bị bỏ không"] if s["bot"] else []),
                f"- Đoạn thay đổi: {sum(max(len(i), len(j)) for i, j in cap)}", ""]
         if cap:
             hien = lambda t: "".join(f"[ký tự ẩn U+{ord(c):04X}]" if c in AN_THEM else c for c in t)

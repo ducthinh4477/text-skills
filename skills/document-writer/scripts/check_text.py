@@ -83,6 +83,11 @@ def cac_so(chu):
     return Counter(re.findall(r"\d+(?:[.,:/]\d+)*%?", chu))
 
 
+def so_kem_chu(chu):
+    """{'6 phòng': 1, ...}: con số cùng chữ đứng ngay sau nó."""
+    return Counter(" ".join(x).lower() for x in re.findall(r"(?<![\w.,:/-])(\d+(?:[.,:/]\d+)*%?)[ \u00a0]+([^\W\d_]+)", chu))
+
+
 def ngoac(van, nguong):
     """Đếm cặp ngoặc tròn có chữ bên trong. Bỏ qua trích dẫn có năm, lời gọi hàm như f() và địa chỉ liên kết Markdown."""
     van = [(i, re.sub(r"\]\([^()\s]*\)", "]", t)) for i, t in van]
@@ -159,9 +164,13 @@ def soat(doan, du_lieu, tep=None):
 
 
 def so_voi_goc(sua, goc):
-    a, b = (cac_so("\n".join(t for _, t, *_ in d)) for d in (goc, sua))
+    chu_a, chu_b = ("\n".join(t for _, t, *_ in d) for d in (goc, sua))
+    a, b = cac_so(chu_a), cac_so(chu_b)
     # So theo tập hợp trước: rút gọn hay nhắc lại một số không phải là lỗi.
-    return dict(mat=sorted(set(a) - set(b)), them=sorted(set(b) - set(a)),
+    # Số vẫn còn ở chỗ khác nhưng một ý dùng nó có thể đã bị bỏ, như "6 phòng" mất mà dòng Tổng vẫn ghi 6.
+    y_a, y_b = so_kem_chu(chu_a), so_kem_chu(chu_b)
+    bot = sorted(y for y in y_a if y not in y_b and (n := y.split()[0]) in b and b[n] < a[n])
+    return dict(mat=sorted(set(a) - set(b)), them=sorted(set(b) - set(a)), bot=bot,
                 chu_goc=sum(len(t.split()) for _, t, *_ in goc), chu_sua=sum(len(t.split()) for _, t, *_ in sua))
 
 
@@ -230,6 +239,8 @@ def in_ra(k, pp):
         print(f"\nSo với bản gốc: {s['chu_goc']} chữ thành {s['chu_sua']} chữ")
         print("  Số bị mất: " + (", ".join(s["mat"]) or "không"))
         print("  Số thêm vào: " + (", ".join(s["them"]) or "không"))
+        if s["bot"]:
+            print("  Không còn thấy, dù số đó vẫn có ở chỗ khác: " + ", ".join(s["bot"][:15]) + ". Xem có ý nào bị bỏ không.")
         for x in k.get("ma_doi", []):
             print("  Đổi " + ke_ma_doi(x))
     print("\nĐây là gợi ý để đọc lại, không phải kết luận ai viết bài.")

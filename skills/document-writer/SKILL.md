@@ -18,7 +18,7 @@ Mục tiêu là văn bản đúng người đọc, đọc như chính người v
 
 Link tới chính kho skill này không tính là tài liệu. Đang đi lối nhanh mà họ gửi tệp hoặc cần tệp Word thì chuyển sang cổng vào.
 
-**Lối nhanh:** không tạo thư mục làm việc, không hỏi trước, không chờ. Đọc mục "Bốn điều không làm" và bước 3, viết luôn, trả bài ngay trong chat. Tự so lại từng con số, tên, ngày với tin nhắn của họ. Sau bài là khối "Trước khi gửi" ba dòng trong `references/source-intake.md`; điều gì họ trả lời sẽ làm bài khác đi thì hỏi ở đó, tối đa hai câu.
+**Lối nhanh:** không tạo thư mục làm việc, không hỏi trước, không chờ. Đọc mục "Bốn điều không làm" và bước 3, viết luôn, trả bài ngay trong chat. Tự so lại từng con số, tên, ngày với tin nhắn của họ. Thiếu điều phụ như mã đơn, số điện thoại, khung giờ thì bỏ qua; chỉ để `[cần bổ sung: ...]` khi thiếu nó thì bài không gửi được. Không thêm nguyên nhân, đền bù, lời hứa mà họ chưa nói; ý họ đã nối với nhau thì giữ mối nối đó. Sau bài là khối "Trước khi gửi" ba dòng trong `references/source-intake.md`, điền sẵn tên công cụ và việc đã làm; điều gì họ trả lời sẽ làm bài khác đi thì hỏi ở đó, tối đa hai câu.
 
 ## CỔNG VÀO: người dùng gửi tệp hoặc link tham khảo
 
@@ -95,7 +95,7 @@ Các thói quen viết và cách xử lý: `references/writing-behaviors.md`. Vi
 python3 scripts/check_text.py edited.docx --original original.docx
 ```
 
-Mỗi số bị mất hoặc thêm vào phải giải thích được. Câu nêu số lượng rồi kể tên, như "gồm 16 mô-đun: ...", thì đếm lại số tên đã kể. Chuyển bảng thành đoạn văn thì tách đoạn, đừng dồn cả bảng vào một đoạn. Sau đó đọc lại một lượt **như chính người nhận**: câu nào họ phải hỏi lại "cái này là gì" thì viết lại.
+Mỗi số bị mất hoặc thêm vào phải giải thích được. Câu nêu số lượng rồi kể tên, như "gồm 16 mô-đun: ...", thì đếm lại số tên đã kể; lệch thì giữ nguyên cả hai và báo người dùng, đừng tự bỏ ý đó. Chuyển bảng thành đoạn văn thì tách đoạn, đừng dồn cả bảng vào một đoạn. Sau đó đọc lại một lượt **như chính người nhận**: câu nào họ phải hỏi lại "cái này là gì" thì viết lại.
 
 **Tệp `.md`, `.tex`:** chỉ sửa lời văn, giữ nguyên khối mã, bảng, liên kết, công thức, `\cite`, `\ref`. Các script soát chữ, báo cáo đọc thẳng được và báo phần mã nào khác bản gốc. Trả lại đúng loại tệp đã nhận, bỏ qua bước 5 và 6. Người dùng cần Word thì xem mục "Tệp không phải Word" trong `references/office-genres.md`.
 
@@ -144,7 +144,7 @@ Không đổi được ra PDF thì nói rõ là chưa xem, và nhờ người d�
 python3 scripts/change_report.py out.docx --original essay.docx --workspace <ws> -o <ws>/output/change-report.md
 ```
 
-**Chạy mỗi khi tạo, sửa hoặc xóa tệp.** Tin nhắn giao bài theo thứ tự:
+**Chạy mỗi khi tạo, sửa hoặc xóa tệp,** sau lần sửa cuối. Muốn ghi thêm thì viết tiếp xuống cuối báo cáo, không thay bằng bản tự viết. Tin nhắn giao bài theo thứ tự:
 
 1. **Văn bản:** tệp ở đâu, đã sửa gì, đã xem những trang nào, tệp nào khác được tạo hay xóa.
 2. **Câu tự suy ra:** nguyên nhân, đánh giá, đề nghị trong bài mà nguồn không ghi. Đọc lại từng câu có "do", "vì", "nên", "cho thấy" và từng đề nghị, đối chiếu với nguồn. Máy không bắt được lỗi này, kể cả khi điểm là 100.

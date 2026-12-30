@@ -1,5 +1,15 @@
 # Thay đổi
 
+## 2.12.1 (30/12/2026)
+
+Sửa sau khi giao việc thử cho Codex và Antigravity bằng dữ liệu tự đặt.
+
+- Lối nhanh: không chèn chỗ trống cho điều phụ như mã đơn, khung giờ; không thêm nguyên nhân, đền bù, lời hứa; câu công bố dùng AI được điền sẵn.
+- `check_text.py`, `change_report.py`: báo khi một ý như "6 phòng" bị bỏ mà số 6 vẫn còn ở chỗ khác. Trước đây ghi là "Số bị mất: không".
+- Báo cáo thay đổi không còn báo nhầm tệp tạm trong thư mục ẩn là tệp của bạn bị xóa.
+- Số lượng trong câu lệch với danh sách kể tên thì trợ lý giữ nguyên và báo lại, không tự bỏ.
+- README: cách gọi thẳng tên skill khi trợ lý không tự chọn.
+
 ## 2.12.0 (30/12/2026)
 
 - **Đổi tên:** `word-humanizer` thành `document-writer`, vì skill viết và sửa mọi loại văn bản chứ không riêng tệp Word, và không dùng để che việc có AI. Đã cài bản cũ thì xóa thư mục `word-humanizer` rồi cài lại; `evaluation.json` của bạn vẫn dùng được. Tên script, tùy chọn và luật chấm giữ nguyên.

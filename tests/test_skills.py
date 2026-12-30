@@ -213,6 +213,20 @@ class VanBan(CoTam):
         k = sv.so_voi_goc([(0, "Còn 95% và 12 bảng")], [(0, "Còn 95% và 13 bảng")])
         self.assertEqual((k["mat"], k["them"]), (["13"], ["12"]))
 
+    def test_theo_doi_bo_qua_thu_muc_an(self):
+        """Tệp tạm trong .tmp, .cache từng bị báo thành "đã xóa tệp của bạn"."""
+        for t in (".tmp/a", "bai/.cache/b", "bai/c.docx", ".ghi-chu.txt"):
+            (self.t / t).parent.mkdir(parents=True, exist_ok=True)
+            (self.t / t).write_text("x")
+        self.assertEqual(set(kg.chup(self.t, None)), {"bai/c.docx", ".ghi-chu.txt"})
+
+    def test_mat_y_nhung_so_van_con_cho_khac(self):
+        so = lambda sua, goc: sv.so_voi_goc([(0, sua)], [(0, goc)])["bot"]
+        self.assertEqual(so("Kiểm tra 46 máy. Tổng 6", "Kiểm tra 46 máy tại 6 phòng. Tổng 6"), ["6 phòng"])
+        self.assertEqual(so("Tại 6 phòng ban. Tổng 6", "Tại 6 phòng. Tổng 6"), [])
+        self.assertEqual(so("Dừng 3 lần.", "Dừng 3 lần. Trong 3 lần đó"), [])
+        self.assertEqual(so("Có 5 việc", "Có 6 phòng"), [])  # đã nằm ở mục số bị mất
+
     def test_mot_lan_khong_vuot(self):
         self.assertFalse(self.soat("Kết quả đáng kể so với lần trước đó.")["dau_hieu"][0]["vuot"])
 
